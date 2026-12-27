@@ -99,6 +99,17 @@
     box-shadow: $shadow-lg;
   }
 
+  // For cards holding a dropdown: its options may extend past the card
+  &--overflow-visible {
+    position: relative;
+    z-index: 2;
+    overflow: visible;
+
+    .neo-window-card__header {
+      border-radius: calc(#{$radius-card} - 2px) calc(#{$radius-card} - 2px) 0 0;
+    }
+  }
+
   &__header {
     min-height: 40px;
     height: auto;

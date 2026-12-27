@@ -1,10 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { StatCard } from './common/StatCard.jsx';
 import { Chip } from './common/Chip.jsx';
 import { EmptyState } from './common/EmptyState.jsx';
 import { WindowCard, FolderCard } from '../../../components/common/WindowCard.jsx';
 import { FilterChips } from '../../../components/common/FilterControl/FilterChips.jsx';
 import { isBodyweightType, getMeasurementLabel } from '../utils/measurement.js';
+import { formatDay, formatNumber, formatRecorded, niceAxisMax } from '../utils/analytics.js';
+import { addDaysToDateString, getLocalDateString } from '../../../utils/date-utils.js';
+import { PerformanceDetailModal } from './analytics/PerformanceDetailModal.jsx';
+import { CardioHistoryModal } from './analytics/CardioHistoryModal.jsx';
 import {
   SegmentedFilter,
   FilterBar,
@@ -12,16 +16,22 @@ import {
 } from '../../../components/common/FilterControl/index.js';
 import {
   BarChartIcon,
-  FilterIcon,
-  MoonIcon,
+  ChevronRightIcon,
   DumbbellIcon,
   CheckCircleIcon,
-  ClockIcon,
   SparklesIcon
 } from '../../../components/common/Icons.jsx';
 
-export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
-  const [range, setRange] = useState('30d');
+const RANGE_DAYS = { '7d': 7, '30d': 30, '90d': 90 };
+
+function rangeDates(range) {
+  const today = getLocalDateString();
+  return { startDate: addDaysToDateString(today, -RANGE_DAYS[range]), endDate: today };
+}
+
+export function GymAnalyticsView({ analytics, status = 'ready', templates = [], onRefresh }) {
+  const [range, setRange] = useState('30d'); // '7d' | '30d' | '90d' | 'custom'
+  const [customDates, setCustomDates] = useState(() => rangeDates('30d'));
   const [sessionCountFilter, setSessionCountFilter] = useState('ALL');
   const [selectedParent, setSelectedParent] = useState('');
   const [selectedTemplate, setSelectedTemplate] = useState('');
@@ -31,6 +41,31 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
   const [selectedPoint, setSelectedPoint] = useState(null);
   const [showAllExercises, setShowAllExercises] = useState(false);
   const activeDetailRef = useRef(null);
+  const chartScrollRef = useRef(null);
+  const [detailTarget, setDetailTarget] = useState(null); // { exerciseName } | { bodyPart }
+  const [isCardioOpen, setIsCardioOpen] = useState(false);
+  const closeDetail = useCallback(() => setDetailTarget(null), []);
+  const closeCardio = useCallback(() => setIsCardioOpen(false), []);
+
+  const { startDate, endDate } = useMemo(
+    () => (range === 'custom' ? customDates : rangeDates(range)),
+    [range, customDates]
+  );
+  const isRangeValid = Boolean(startDate && endDate && startDate <= endDate);
+
+  const refresh = useCallback(() => {
+    if (!isRangeValid) return;
+    setSelectedPoint(null);
+    onRefresh({
+      startDate,
+      endDate,
+      parentWorkoutName: selectedParent || undefined,
+      templateId: selectedTemplate || undefined,
+      bodyPart: selectedBodyPart || undefined,
+      exerciseName: selectedExercise || undefined,
+      sessionCount: sessionCountFilter !== 'ALL' ? Number(sessionCountFilter) : undefined
+    });
+  }, [isRangeValid, startDate, endDate, sessionCountFilter, selectedParent, selectedTemplate, selectedBodyPart, selectedExercise, onRefresh]);
 
   useEffect(() => {
     if (selectedPoint && activeDetailRef.current) {
@@ -39,35 +74,20 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
   }, [selectedPoint]);
 
   // Sync refresh on filter changes
-  useEffect(() => {
-    let days = 30;
-    if (range === '7d') days = 7;
-    if (range === '90d') days = 90;
-
-    const end = new Date().toISOString().split('T')[0];
-    const d = new Date();
-    d.setDate(d.getDate() - days);
-    const start = d.toISOString().split('T')[0];
-
-    onRefresh({
-      startDate: start,
-      endDate: end,
-      parentWorkoutName: selectedParent || undefined,
-      templateId: selectedTemplate || undefined,
-      bodyPart: selectedBodyPart || undefined,
-      exerciseName: selectedExercise || undefined,
-      sessionCount: sessionCountFilter !== 'ALL' ? Number(sessionCountFilter) : undefined
-    });
-  }, [range, sessionCountFilter, selectedParent, selectedTemplate, selectedBodyPart, selectedExercise, onRefresh]);
+  useEffect(refresh, [refresh]);
 
   const overall = analytics?.overall || {};
   const treadmill = analytics?.treadmill || {};
-  const dailyVolumeTrend = analytics?.dailyVolumeTrend || [];
+  const scope = analytics?.scope || {};
+  const setRows = analytics?.detailedSessionTable || [];
+  // With a body part or exercise selected, workouts without a matching set are not part of the trend
+  const isExerciseScope = Boolean(scope.bodyPart || scope.exerciseName);
+  const dailyVolumeTrend = (analytics?.dailyVolumeTrend || []).filter((d) => !isExerciseScope || d.completedSets > 0);
   const templatesBreakdown = analytics?.templatesBreakdown || [];
   const bodyPartsBreakdown = analytics?.bodyPartsBreakdown || [];
   const exercisesBreakdown = analytics?.exercisesBreakdown || [];
 
-  const maxVolume = dailyVolumeTrend.reduce((max, d) => Math.max(max, d.volume || 0), 0) || 1;
+  const axisMax = niceAxisMax(dailyVolumeTrend.reduce((max, d) => Math.max(max, d.volume || 0), 0));
   const bestDay = dailyVolumeTrend.reduce((best, cur) => (cur.volume > (best?.volume || 0) ? cur : best), null);
 
   const activeFiltersCount = [selectedParent, selectedTemplate, selectedBodyPart, selectedExercise].filter(Boolean).length;
@@ -326,11 +346,12 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
     ? displayedExercises
     : displayedExercises.slice(0, 6);
 
-  // Format decimal values sensibly (e.g., 115.6 instead of 115.60000000000001)
-  const formatDecimal = (val, maxDecimals = 1) => {
-    const num = Number(val) || 0;
-    return num.toLocaleString(undefined, { maximumFractionDigits: maxDecimals });
-  };
+  // Open a long trend at the most recent workouts; older ones are a scroll to the left
+  useEffect(() => {
+    if (chartScrollRef.current) chartScrollRef.current.scrollLeft = chartScrollRef.current.scrollWidth;
+  }, [analytics]);
+
+  const isFirstLoad = status === 'loading' && !analytics;
 
   return (
     <div className="gymflow-analytics-page" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
@@ -341,7 +362,8 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
             options={[
               { id: '7d', label: 'Last 7 days' },
               { id: '30d', label: 'Last 30 days' },
-              { id: '90d', label: 'Last 90 days' }
+              { id: '90d', label: 'Last 90 days' },
+              { id: 'custom', label: 'Custom range' }
             ]}
             value={range}
             onChange={setRange}
@@ -397,6 +419,34 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
         </FilterBar>
       </div>
 
+      {range === 'custom' && (
+        <div className="gymflow-custom-range">
+          <label className="gymflow-custom-range__field">
+            <span>From</span>
+            <input
+              type="date"
+              value={customDates.startDate}
+              max={customDates.endDate || undefined}
+              onChange={(e) => setCustomDates((prev) => ({ ...prev, startDate: e.target.value }))}
+            />
+          </label>
+          <label className="gymflow-custom-range__field">
+            <span>To</span>
+            <input
+              type="date"
+              value={customDates.endDate}
+              min={customDates.startDate || undefined}
+              onChange={(e) => setCustomDates((prev) => ({ ...prev, endDate: e.target.value }))}
+            />
+          </label>
+          {!isRangeValid && (
+            <span className="gymflow-custom-range__error" role="alert">
+              Choose a start date that is on or before the end date.
+            </span>
+          )}
+        </div>
+      )}
+
       {/* Completed Session History Filter Chips */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
         <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', color: '#252943', letterSpacing: '0.04em' }}>
@@ -415,40 +465,78 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
         ))}
       </div>
 
-      {/* 2. KPI Grid (4 columns desktop, 2x2 mobile) */}
-      <div className="gymflow-kpi-grid">
+      {sessionCountFilter !== 'ALL' && (
+        <p className="gymflow-analytics-note">
+          Showing your last {sessionCountFilter} completed sessions{selectedTemplate || selectedParent ? ' of the selected workout' : ''}.
+          The date range is not applied.
+        </p>
+      )}
+
+      {status === 'error' && (
+        <div className="gymflow-analytics-error" role="alert">
+          <span>Your analytics could not be loaded.</span>
+          <button type="button" className="btn btn--sm btn--secondary" onClick={refresh}>
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isFirstLoad && (
+        <div className="gymflow-analytics-loading" role="status">
+          <span className="loader loader--sm" aria-hidden="true" />
+          Loading your analytics...
+        </div>
+      )}
+
+      {!isFirstLoad && status !== 'error' && (
+      <div className={`gymflow-analytics-results ${status === 'loading' ? 'gymflow-analytics-results--updating' : ''}`} aria-busy={status === 'loading'}>
+      {/* 2. KPI Grid: score first, then four metrics */}
+      <div className="gymflow-kpi-grid gymflow-kpi-grid--5">
         <StatCard
           isHero
-          label="Workout Score"
-          value={overall.averageScore || 0}
+          label="Average Workout Score"
+          value={overall.totalWorkouts > 0 ? overall.averageScore : '–'}
           unit="%"
-          progressPct={overall.averageScore || 0}
-          subtext={`${overall.totalWorkouts || 0} finished · Based on sets, reps & progression`}
-          tooltip="Quality score across finished workouts based on set completion, volume progression, and rep count."
+          progressPct={overall.totalWorkouts > 0 ? overall.averageScore : 0}
+          subtext={
+            overall.totalWorkouts > 0
+              ? `Across ${overall.totalWorkouts} completed ${overall.totalWorkouts === 1 ? 'workout' : 'workouts'}`
+              : 'No completed workouts in this selection'
+          }
+          tooltip="Sum of the scores of completed workouts ÷ number of completed workouts. Unfinished workouts and rest days are not included."
         />
 
         <StatCard
           label="Total Volume Lifted"
           value={overall.totalVolume || 0}
           unit="kg"
-          subtext={`Across ${overall.totalCompletedSets || 0} completed sets`}
-          tooltip="Cumulative training volume: Sum of (Actual Weight × Completed Reps) across eligible completed sets."
+          subtext={`Across ${formatNumber(overall.totalCompletedSets)} completed sets`}
+          tooltip="Sum of weight × reps over completed Weight & Reps sets. Bodyweight and duration sets add no volume."
           icon={<DumbbellIcon size={20} />}
         />
 
         <StatCard
-          label="Total Repetitions"
-          value={overall.totalReps || 0}
-          subtext="From completed sets only"
-          tooltip="Actual completed reps across all eligible sets. Incomplete or skipped sets are excluded."
+          label="Average Weight per Set"
+          value={overall.averageWeightPerSet ?? '–'}
+          unit="kg"
+          subtext={overall.weightedSetsCount > 0 ? `From ${formatNumber(overall.weightedSetsCount)} weighted sets` : 'No weighted sets'}
+          tooltip="Sum of the weights of completed Weight & Reps sets ÷ number of those sets. Bodyweight, added-load and duration sets are not included."
+          icon={<BarChartIcon size={20} />}
+        />
+
+        <StatCard
+          label="Average Reps per Set"
+          value={overall.averageRepsPerSet ?? '–'}
+          subtext={overall.repSetsCount > 0 ? `${formatNumber(overall.totalReps)} reps in ${formatNumber(overall.repSetsCount)} sets` : 'No sets counted in reps'}
+          tooltip="Completed reps ÷ completed sets that are counted in reps. Duration sets are not included."
           icon={<CheckCircleIcon size={20} />}
         />
 
         <StatCard
           label="Exercises Completed"
           value={overall.totalCompletedExercises || 0}
-          subtext="With completed sets"
-          tooltip="Distinct exercises matching the active filter with at least 1 completed set."
+          subtext={overall.distinctExercises > 0 ? `${overall.distinctExercises} different ${overall.distinctExercises === 1 ? 'exercise' : 'exercises'}` : 'With completed sets'}
+          tooltip="Exercises with at least one completed set, counted once per workout."
           icon={<SparklesIcon size={20} />}
         />
       </div>
@@ -462,16 +550,21 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
             title="Volume Progression Trend"
             action={
               bestDay && bestDay.volume > 0 ? (
-                <span className="neo-tag neo-tag--lime">
-                  Best: {bestDay.volume.toLocaleString()} kg ({bestDay.date.slice(5)})
+                <span className="neo-tag neo-tag--lime gymflow-chart-best-tag">
+                  Best: {bestDay.volume.toLocaleString()} kg ({formatDay(bestDay.date)})
                 </span>
               ) : null
             }
           >
             <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
-              Actual weight × reps completed per session
+              Weight × reps completed in each workout
             </p>
-            {dailyVolumeTrend.length === 0 ? (
+            {dailyVolumeTrend.length > 0 && axisMax === 0 ? (
+              <p className="gymflow-detail-empty">
+                These workouts have no weight volume. Bodyweight and duration exercises are measured in reps and minutes;
+                open an exercise below to see them.
+              </p>
+            ) : dailyVolumeTrend.length === 0 ? (
               <EmptyState
                 icon={<BarChartIcon size={32} />}
                 title="No Workout Records in Range"
@@ -482,52 +575,30 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                 <div className="gymflow-chart-container">
                   {/* Y-Axis Grid Lines */}
                   <div
-                    style={{
-                      position: 'absolute',
-                      inset: '24px 0 28px 0',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'space-between',
-                      pointerEvents: 'none',
-                      zIndex: 0
-                    }}
+                    className="gymflow-chart-axis"
+                    aria-hidden="true"
                   >
                     {[1, 0.75, 0.5, 0.25, 0].map((step, idx) => (
                       <div
                         key={idx}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          width: '100%'
-                        }}
+                        className="gymflow-chart-axis__line"
+                        style={{ top: `${(1 - step) * 100}%` }}
                       >
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            color: 'rgba(37, 41, 67, 0.45)',
-                            minWidth: '44px',
-                            textAlign: 'right'
-                          }}
-                        >
-                          {Math.round(maxVolume * step)}kg
-                        </span>
-                        <div style={{ flex: 1, height: '1.5px', backgroundColor: '#EDF0F7' }} />
+                        <span className="gymflow-chart-axis__label">{formatNumber(axisMax * step, 0)}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Chart Bars Scroll Area */}
                   <div
+                    ref={chartScrollRef}
                     className="gymflow-chart-scroll"
                     style={{
-                      paddingLeft: '52px',
                       justifyContent: dailyVolumeTrend.length <= 2 ? 'center' : 'flex-start'
                     }}
                   >
                     {dailyVolumeTrend.map((d, idx) => {
-                      const heightPct = Math.max(8, Math.round(((d.volume || 0) / maxVolume) * 100));
+                      const heightPct = d.volume > 0 ? Math.max(2, (d.volume / axisMax) * 100) : 0;
                       const isBest = bestDay && d.date === bestDay.date && d.volume > 0;
                       const isSelected = activePoint?.date === d.date;
                       const isHovered = hoveredPoint?.date === d.date;
@@ -537,7 +608,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                           key={idx}
                           role="button"
                           tabIndex={0}
-                          aria-label={`Workout on ${d.date}: ${d.volume.toLocaleString()} kg`}
+                          aria-label={`Workout on ${formatDay(d.date, { year: true })}: ${d.volume.toLocaleString()} kg`}
                           className={`gymflow-chart-col ${dailyVolumeTrend.length <= 2 ? 'gymflow-chart-col--sparse' : ''}`}
                           onMouseEnter={() => setHoveredPoint(d)}
                           onMouseLeave={() => setHoveredPoint(null)}
@@ -553,10 +624,9 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                           {isHovered && !isSelected && (
                             <div
                               className="gymflow-chart-tooltip"
-                              style={{
-                                bottom: heightPct > 55 ? `calc(${heightPct}% - 48px)` : `calc(${heightPct}% + 10px)`
-                              }}
+                              style={{ bottom: `calc(28px + (100% - 28px) * ${Math.min(heightPct, 72) / 100} + 6px)` }}
                             >
+                              <span className="gymflow-chart-tooltip__tag">{formatDay(d.date, { weekday: true })}</span>
                               <span className="gymflow-chart-tooltip__val">{d.volume.toLocaleString()} kg</span>
                               <span className="gymflow-chart-tooltip__tag">
                                 {d.setsCount || d.completedSets ? `${d.setsCount || d.completedSets} sets` : `${d.reps || 0} reps`}
@@ -573,7 +643,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                             />
                           </div>
                           <span className={`gymflow-chart-date ${isSelected ? 'gymflow-chart-date--active' : ''}`}>
-                            {d.date.slice(5)}
+                            {formatDay(d.date)}
                           </span>
                         </div>
                       );
@@ -587,19 +657,14 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                     <div className="gymflow-chart-active-detail__header">
                       <div className="gymflow-chart-active-detail__date-row">
                         <span className="gymflow-chart-active-detail__date">
-                          {new Date(`${activePoint.date}T00:00:00`).toLocaleDateString('en-US', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                          })}
+                          {formatDay(activePoint.date, { weekday: true, year: true })}
                         </span>
                         {bestDay && activePoint.date === bestDay.date && activePoint.volume > 0 && (
                           <span className="gymflow-chart-active-detail__badge">BEST IN RANGE</span>
                         )}
                       </div>
                       <span className="gymflow-chart-active-detail__hint">
-                        {selectedPoint?.date === activePoint.date ? 'Selected session' : 'Hovered session'}
+                        {selectedPoint?.date === activePoint.date ? 'Selected session' : hoveredPoint ? 'Hovered session' : 'Highest volume'}
                       </span>
                     </div>
 
@@ -647,7 +712,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                 )}
 
                 <div className="gymflow-chart-note-box">
-                  Tap any candle above to inspect detailed session breakdown.
+                  Select a bar to see that workout. Scroll sideways for more dates. Volume is in kg.
                 </div>
               </div>
             )}
@@ -692,7 +757,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                         </span>
                         <div>
                           <span className="gymflow-breakdown-row__score-chip">
-                            Score: {t.averageScore || 0}%
+                            Score: {t.averageScore === null ? '–' : `${t.averageScore || 0}%`}
                           </span>
                         </div>
                       </div>
@@ -710,7 +775,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
         {/* Body Part Volume */}
         <WindowCard title="Body Part Volume">
           <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
-            Volume lifted per muscle group
+            Volume lifted per muscle group. Select one to see its exercises.
           </p>
           {bodyPartsBreakdown.length === 0 ? (
             <p style={{ fontSize: '13px', color: 'rgba(37,41,67,0.5)', margin: 0 }}>
@@ -721,16 +786,24 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
               {bodyPartsBreakdown.map((bp) => {
                 const pct = Math.round(((bp.totalVolume || 0) / maxBpVol) * 100);
                 return (
-                  <div key={bp.name} className="gymflow-breakdown-row">
+                  <div key={bp.name} className="gymflow-breakdown-row gymflow-clickable">
                     <div className="gymflow-breakdown-row__top">
                       <div>
-                        <span className="gymflow-breakdown-row__title">{bp.name}</span>
+                        <button
+                          type="button"
+                          className="gymflow-breakdown-row__title gymflow-clickable__trigger"
+                          aria-haspopup="dialog"
+                          onClick={() => setDetailTarget({ bodyPart: bp })}
+                        >
+                          {bp.name}
+                        </button>
                         <span className="gymflow-breakdown-row__subtext">
-                          {bp.exercisesCount} exercises · {bp.totalReps} reps
+                          {bp.distinctExercises ?? bp.exercisesCount} {(bp.distinctExercises ?? bp.exercisesCount) === 1 ? 'exercise' : 'exercises'} · {bp.totalReps} reps
                         </span>
                       </div>
-                      <span className="gymflow-breakdown-row__val">
-                        {(bp.totalVolume || 0).toLocaleString()} kg
+                      <span className="gymflow-breakdown-row__val gymflow-breakdown-row__val--link">
+                        {bp.totalVolume > 0 ? `${bp.totalVolume.toLocaleString()} kg` : 'No weight volume'}
+                        <ChevronRightIcon size={16} />
                       </span>
                     </div>
                     <div className="gymflow-breakdown-row__bar-track">
@@ -779,12 +852,22 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                     key={ex.name}
                     tabLabel={ex.targetBodyPart || 'General'}
                     tabColor="blue"
-                    className="gymflow-exercise-folder-card"
+                    className="gymflow-exercise-folder-card gymflow-clickable"
                   >
                     <div className="gymflow-exercise-card__inner">
                       <div className="gymflow-exercise-card__top">
                         <div className="gymflow-exercise-card__title-col">
-                          <h4 className="gymflow-exercise-card__name">{ex.name}</h4>
+                          <h4 className="gymflow-exercise-card__name">
+                            <button
+                              type="button"
+                              className="gymflow-clickable__trigger"
+                              aria-haspopup="dialog"
+                              aria-label={`${ex.name}: see every set`}
+                              onClick={() => setDetailTarget({ exerciseName: ex.name })}
+                            >
+                              {ex.name}
+                            </button>
+                          </h4>
                           <span className="gymflow-exercise-card__sessions">
                             {ex.sessionsCount || ex.history?.length || 0} sessions
                           </span>
@@ -801,13 +884,13 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--white">
                               <span className="gymflow-exercise-card__stat-label">Max Weight</span>
                               <span className="gymflow-exercise-card__stat-val">
-                                {formatDecimal(ex.maxWeight, 1)} kg
+                                {formatNumber(ex.maxWeight, 1)} kg
                               </span>
                             </div>
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--lime">
                               <span className="gymflow-exercise-card__stat-label">Total Volume</span>
                               <span className="gymflow-exercise-card__stat-val">
-                                {formatDecimal(ex.totalVolume, 0)} kg
+                                {formatNumber(ex.totalVolume, 0)} kg
                               </span>
                             </div>
                           </>
@@ -822,9 +905,15 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                               </span>
                             </div>
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--lime">
-                              <span className="gymflow-exercise-card__stat-label">Max Added Load</span>
+                              <span className="gymflow-exercise-card__stat-label">
+                                {ex.maxExtraWeight > 0 || mType === 'BODYWEIGHT_LOAD' ? 'Max Added Load' : 'Total Reps'}
+                              </span>
                               <span className="gymflow-exercise-card__stat-val">
-                                +{formatDecimal(ex.maxExtraWeight, 1)} kg
+                                {ex.maxExtraWeight > 0
+                                  ? `+${formatNumber(ex.maxExtraWeight, 1)} kg`
+                                  : mType === 'BODYWEIGHT_LOAD'
+                                  ? '–'
+                                  : formatNumber(ex.totalReps, 0)}
                               </span>
                             </div>
                           </>
@@ -835,18 +924,21 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--white">
                               <span className="gymflow-exercise-card__stat-label">Best Duration</span>
                               <span className="gymflow-exercise-card__stat-val">
-                                {formatDecimal(ex.maxDurationMinutes, 2)} mins
+                                {formatNumber(ex.maxDurationMinutes, 2)} mins
                               </span>
                             </div>
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--lime">
                               <span className="gymflow-exercise-card__stat-label">Total Duration</span>
                               <span className="gymflow-exercise-card__stat-val">
-                                {formatDecimal(ex.totalDurationMinutes, 1)} mins
+                                {formatNumber(ex.totalDurationMinutes, 1)} mins
                               </span>
                             </div>
                           </>
                         )}
                       </div>
+                      <span className="gymflow-exercise-card__more" aria-hidden="true">
+                        See every set <ChevronRightIcon size={14} />
+                      </span>
                     </div>
                   </FolderCard>
                 );
@@ -875,92 +967,68 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
         )}
       </WindowCard>
 
-      {/* 6. Treadmill & Cardio History (Clean 4-stat grid, properly formatted decimals) */}
-      <WindowCard title="Treadmill & Cardio History">
-        <div className="gymflow-treadmill-grid">
-          <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--sessions">
-            <span className="gymflow-treadmill-grid__label">Total Sessions</span>
-            <span className="gymflow-treadmill-grid__val">{treadmill.totalSessions || 0}</span>
-          </div>
-
-          <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--time">
-            <span className="gymflow-treadmill-grid__label">Total Time</span>
-            <span className="gymflow-treadmill-grid__val">{formatDecimal(treadmill.totalMinutes, 1)} mins</span>
-          </div>
-
-          <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--calories">
-            <span className="gymflow-treadmill-grid__label">Calories Burned</span>
-            <span className="gymflow-treadmill-grid__val">{formatDecimal(treadmill.caloriesBurned, 1)} kcal</span>
-          </div>
-
-          <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--status">
-            <span className="gymflow-treadmill-grid__label">Completed / Part / Skip</span>
-            <span className="gymflow-treadmill-grid__val">
-              {treadmill.completedCount || 0} / {treadmill.partialCount || 0} / {treadmill.skippedCount || 0}
-            </span>
-          </div>
-        </div>
-      </WindowCard>
-
-      {/* 7. Detailed Historical Session Progression Table */}
-      {Array.isArray(analytics?.detailedSessionTable) && analytics.detailedSessionTable.length > 0 && (
-        <WindowCard title="Session History & Set Log">
-          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
-            Set-by-set breakdown across completed workouts
-          </p>
-          <div style={{ overflowX: 'auto', width: '100%', WebkitOverflowScrolling: 'touch' }}>
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                fontSize: '13px',
-                textAlign: 'left',
-                border: '2px solid #252943',
-                backgroundColor: '#FFFFFF',
-                borderRadius: '6px'
-              }}
+      {/* 6. Treadmill & Cardio History */}
+      <WindowCard
+        title="Treadmill & Cardio History"
+        action={
+          treadmill.trend?.length > 0 ? (
+            <button
+              type="button"
+              className="btn btn--sm btn--secondary dashboard-section-link"
+              aria-haspopup="dialog"
+              onClick={() => setIsCardioOpen(true)}
             >
-              <thead>
-                <tr style={{ backgroundColor: '#252943', color: '#FFFFFF', fontSize: '11px', textTransform: 'uppercase' }}>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em' }}>Date</th>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em' }}>Variation / Routine</th>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em' }}>Exercise</th>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em', textAlign: 'center' }}>Set</th>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em' }}>Performance</th>
-                  <th style={{ padding: '8px 12px', letterSpacing: '0.04em', textAlign: 'center' }}>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {analytics.detailedSessionTable.slice(0, 50).map((row, rIdx) => (
-                  <tr
-                    key={rIdx}
-                    style={{
-                      borderBottom: '1.5px solid #DEE0ED',
-                      backgroundColor: rIdx % 2 === 0 ? '#FFFFFF' : '#F5F7FB'
-                    }}
-                  >
-                    <td style={{ padding: '8px 12px', fontWeight: 700, whiteSpace: 'nowrap' }}>{row.date}</td>
-                    <td style={{ padding: '8px 12px', fontWeight: 600 }}>{row.templateName || '—'}</td>
-                    <td style={{ padding: '8px 12px', fontWeight: 700, color: '#252943' }}>{row.exerciseName}</td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>S{row.setNumber}</td>
-                    <td style={{ padding: '8px 12px', fontWeight: 700 }}>
-                      {row.weightKg ? `${row.weightKg} kg × ${row.reps} reps` : row.reps ? `${row.reps} reps${row.extraWeightKg ? ` (+${row.extraWeightKg} kg)` : ''}` : row.durationMinutes ? `${row.durationMinutes} mins` : '—'}
-                    </td>
-                    <td style={{ padding: '8px 12px', textAlign: 'center' }}>
-                      <span
-                        className={`neo-tag ${row.status === 'COMPLETED' ? 'neo-tag--lime' : 'neo-tag--subtle'}`}
-                        style={{ fontSize: '10px', padding: '1px 6px' }}
-                      >
-                        {row.status}
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+              See all
+            </button>
+          ) : null
+        }
+      >
+        {isExerciseScope ? (
+          <p className="gymflow-detail-empty">
+            Cardio is recorded per workout, not per body part or exercise. Clear those two filters to see it.
+          </p>
+        ) : (
+          <div className="gymflow-treadmill-grid">
+            <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--sessions">
+              <span className="gymflow-treadmill-grid__label">Total Sessions</span>
+              <span className="gymflow-treadmill-grid__val">{treadmill.totalSessions || 0}</span>
+            </div>
+
+            <div
+              className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--time"
+              title="Average over sessions with a recorded time"
+            >
+              <span className="gymflow-treadmill-grid__label">Average Time</span>
+              <span className="gymflow-treadmill-grid__val">{formatRecorded(treadmill.averageMinutes, 'mins')}</span>
+            </div>
+
+            <div
+              className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--calories"
+              title="Average over sessions with recorded calories"
+            >
+              <span className="gymflow-treadmill-grid__label">Average Calories Burned</span>
+              <span className="gymflow-treadmill-grid__val">{formatRecorded(treadmill.averageCalories, 'kcal', 0)}</span>
+            </div>
+
+            <div className="gymflow-treadmill-grid__tile gymflow-treadmill-grid__tile--status">
+              <span className="gymflow-treadmill-grid__label">Completed / Part / Skipped</span>
+              <span className="gymflow-treadmill-grid__val">
+                {treadmill.completedCount || 0} / {treadmill.partialCount || 0} / {treadmill.skippedCount || 0}
+              </span>
+            </div>
           </div>
-        </WindowCard>
+        )}
+      </WindowCard>
+      </div>
       )}
+
+      <PerformanceDetailModal target={detailTarget} rows={setRows} scope={scope} onClose={closeDetail} />
+      <CardioHistoryModal
+        isOpen={isCardioOpen}
+        sessions={treadmill.trend || []}
+        scope={scope}
+        onClose={closeCardio}
+      />
     </div>
   );
 }

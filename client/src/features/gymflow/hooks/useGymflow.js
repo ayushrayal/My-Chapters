@@ -20,6 +20,7 @@ export function useGymflow() {
 
   const [selectedDate, setSelectedDate] = useState(currentDate);
   const [analytics, setAnalytics] = useState(null);
+  const [analyticsStatus, setAnalyticsStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
 
   // 1. Templates Query (5-minute stale time)
   const {
@@ -107,17 +108,30 @@ export function useGymflow() {
   );
 
   // 5. Analytics Fetcher with TanStack Cache (2-minute stale time)
+  const latestAnalyticsRef = useRef(null);
   const fetchAnalytics = useCallback(async (params = {}) => {
+    const requestId = Symbol('analytics');
+    latestAnalyticsRef.current = requestId;
+    const isLatest = () => latestAnalyticsRef.current === requestId;
+    setAnalyticsStatus('loading');
     try {
       const data = await queryClient.fetchQuery({
         queryKey: queryKeys.gymflow.analytics(spaceId, params),
         queryFn: () => gymflowApi.getAnalytics(params),
         staleTime: 2 * 60 * 1000
       });
-      setAnalytics(data || null);
+      // A slower answer for filters the user already changed must not replace the current one
+      if (isLatest()) {
+        setAnalytics(data || null);
+        setAnalyticsStatus('ready');
+      }
       return data;
     } catch (err) {
       console.error('Failed to load gym analytics', err);
+      if (isLatest()) {
+        setAnalytics(null);
+        setAnalyticsStatus('error');
+      }
       return null;
     }
   }, [spaceId]);
@@ -332,6 +346,7 @@ export function useGymflow() {
     weeklySchedule,
     comparisons,
     analytics,
+    analyticsStatus,
     isLoadingSession,
     isLoadingTemplates,
     error,

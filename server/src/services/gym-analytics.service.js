@@ -3,6 +3,15 @@ import { GymWorkoutSession } from '../models/gym-workout-session.model.js';
 import { GymTemplate } from '../models/gym-template.model.js';
 import { GYM_SET_STATUS } from '../constants/gymflow.js';
 
+/** Case-insensitive exact match that is safe for names such as "Leg Day (heavy) + abs". */
+function exactName(name) {
+  return new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
+}
+
+function average(sum, count, decimals = 1) {
+  return count > 0 ? Number((sum / count).toFixed(decimals)) : null;
+}
+
 export class GymAnalyticsService {
   /**
    * Generates comprehensive gym analytics with multi-dimensional filtering
@@ -33,21 +42,46 @@ export class GymAnalyticsService {
 
     const query = { spaceId, isRestDay: false };
 
-    // 2. Handle completed session filters (e.g. Last 2, 3, 5, 7, 14, 30 sessions or custom selected dates)
+    // 2. Workout scope: Parent Workout AND Routine. The same conditions select the sessions
+    //    to analyse and, below, which sessions count as the "last N completed" ones.
+    const workoutScope = [];
+
+    const rawParent = parentWorkoutName?.trim();
+    const hasParent = Boolean(rawParent) && !['ALL', 'All Parents', 'All Routines'].includes(rawParent);
+    if (hasParent) {
+      // Match parent name or fallback to template name
+      workoutScope.push({
+        $or: [{ parentWorkoutName: exactName(rawParent) }, { templateName: exactName(rawParent) }]
+      });
+    }
+
+    // Routine / Template variation filter (supports ID or name)
+    const rawRoutine = (routine || templateName || templateId)?.trim();
+    const hasRoutine = Boolean(rawRoutine) && !['ALL', 'All Templates', 'All Routines'].includes(rawRoutine);
+    if (hasRoutine) {
+      const routineMatches = [{ templateName: exactName(rawRoutine) }];
+      if (mongoose.Types.ObjectId.isValid(rawRoutine)) {
+        routineMatches.push({ templateId: new mongoose.Types.ObjectId(rawRoutine) });
+      } else if (rawRoutine.toLowerCase() === 'custom routine') {
+        routineMatches.push({ templateName: '' }, { templateName: null, templateId: null });
+      }
+      const matchedTpl = userTemplates.find((t) => t.name.toLowerCase() === rawRoutine.toLowerCase());
+      if (matchedTpl) routineMatches.push({ templateId: matchedTpl._id });
+      workoutScope.push({ $or: routineMatches });
+    }
+
+    if (workoutScope.length > 0) query.$and = workoutScope;
+
+    // 3. Handle completed session filters (e.g. Last 2, 3, 5, 7, 14, 30 sessions or custom selected dates)
     if (Array.isArray(selectedSessionDates) && selectedSessionDates.length > 0) {
       query.date = { $in: selectedSessionDates };
     } else if (sessionCount && Number(sessionCount) > 0) {
       const recentSessionsQuery = {
         spaceId,
         isRestDay: false,
-        isFinished: true
+        isFinished: true,
+        ...(workoutScope.length > 0 ? { $and: workoutScope } : {})
       };
-      if (parentWorkoutName && parentWorkoutName !== 'ALL' && parentWorkoutName !== 'All Parents') {
-        recentSessionsQuery.$or = [
-          { parentWorkoutName: new RegExp(`^${parentWorkoutName}$`, 'i') },
-          { templateName: new RegExp(`^${parentWorkoutName}$`, 'i') }
-        ];
-      }
       const recentSessions = await GymWorkoutSession.find(recentSessionsQuery)
         .select('date')
         .sort({ date: -1 })
@@ -67,50 +101,18 @@ export class GymAnalyticsService {
       }
     }
 
-    // 3. Parent Workout Level 1 Filter
-    const rawParent = parentWorkoutName?.trim();
-    if (rawParent && rawParent !== 'ALL' && rawParent !== 'All Parents' && rawParent !== 'All Routines') {
-      // Match parent name or fallback to template name
-      query.$or = [
-        { parentWorkoutName: new RegExp(`^${rawParent}$`, 'i') },
-        { templateName: new RegExp(`^${rawParent}$`, 'i') }
-      ];
-    }
-
-    // 4. Routine / Template variation filter (supports ID or name)
-    const rawRoutine = (routine || templateName || templateId)?.trim();
-    if (rawRoutine && rawRoutine !== 'ALL' && rawRoutine !== 'All Templates' && rawRoutine !== 'All Routines') {
-      if (mongoose.Types.ObjectId.isValid(rawRoutine)) {
-        query.$or = [
-          { templateId: new mongoose.Types.ObjectId(rawRoutine) },
-          { templateName: new RegExp(`^${rawRoutine}$`, 'i') }
-        ];
-      } else if (rawRoutine.toLowerCase() === 'custom routine') {
-        query.$or = [
-          { templateName: new RegExp(`^${rawRoutine}$`, 'i') },
-          { templateName: '' },
-          { templateName: null, templateId: null }
-        ];
-      } else {
-        const matchedTpl = userTemplates.find(
-          (t) => t.name.toLowerCase() === rawRoutine.toLowerCase()
-        );
-        if (matchedTpl) {
-          query.$or = [
-            { templateId: matchedTpl._id },
-            { templateName: new RegExp(`^${rawRoutine}$`, 'i') }
-          ];
-        } else {
-          query.templateName = new RegExp(`^${rawRoutine}$`, 'i');
-        }
-      }
-    }
-
     // Fetch matching workout sessions with targeted projections (including parentWorkoutName & set details)
     const sessions = await GymWorkoutSession.find(query)
       .select('date parentWorkoutName templateName templateId isFinished scoreBreakdown.totalScore treadmill bodyParts.name bodyParts.exercises.name bodyParts.exercises.exerciseIdentityId bodyParts.exercises.measurementType bodyParts.exercises.sets.status bodyParts.exercises.sets.setNumber bodyParts.exercises.sets.weightKg bodyParts.exercises.sets.reps bodyParts.exercises.sets.extraWeightKg bodyParts.exercises.sets.durationMinutes')
       .sort({ date: 1 })
       .lean();
+
+    // A session keeps its saved name; older records without one use their template's current name
+    const routineNameOf = (session) =>
+      session.templateName?.trim() ||
+      (session.templateId &&
+        userTemplates.find((t) => t._id.toString() === session.templateId.toString())?.name) ||
+      'Custom Routine';
 
     // Fetch all sessions in the date window (including rest days) with minimal fields
     const allSessionsInWindow = await GymWorkoutSession.find({
@@ -130,6 +132,9 @@ export class GymAnalyticsService {
     let totalReps = 0;
     let totalCompletedSets = 0;
     let totalCompletedExercises = 0;
+    let repSetsCount = 0; // completed sets of exercises measured in reps
+    let weightSum = 0;
+    let weightedSetsCount = 0; // completed Weight & Reps sets with a recorded weight
     let matchingFinishedWorkouts = 0;
     let matchingScoreSum = 0;
 
@@ -140,6 +145,10 @@ export class GymAnalyticsService {
     let treadmillCompletedCount = 0;
     let treadmillPartialCount = 0;
     let treadmillSkippedCount = 0;
+    let treadmillTimedCount = 0;
+    let treadmillTimedMinutes = 0;
+    let treadmillCaloriesCount = 0;
+    let treadmillCountedCalories = 0;
     const treadmillTrend = [];
 
     // Trend & Breakdown Maps
@@ -150,6 +159,7 @@ export class GymAnalyticsService {
     const exercisePerformanceMap = new Map();
 
     for (const session of sessions) {
+      const routineName = routineNameOf(session);
       let sessionFilteredVolume = 0;
       let sessionFilteredReps = 0;
       let sessionFilteredCompletedSets = 0;
@@ -160,12 +170,27 @@ export class GymAnalyticsService {
         treadmillSessionsCount += 1;
         treadmillTotalMinutes += session.treadmill.actualMinutes || 0;
         treadmillCaloriesBurned += session.treadmill.caloriesBurned || 0;
+        // Averages use only what was recorded: 0 is the form's default for "not entered",
+        // and a skipped session was not done
+        if (session.treadmill.status !== 'SKIPPED') {
+          if (session.treadmill.actualMinutes > 0) {
+            treadmillTimedCount += 1;
+            treadmillTimedMinutes += session.treadmill.actualMinutes;
+          }
+          if (session.treadmill.caloriesBurned > 0) {
+            treadmillCaloriesCount += 1;
+            treadmillCountedCalories += session.treadmill.caloriesBurned;
+          }
+        }
         if (session.treadmill.status === 'COMPLETED') treadmillCompletedCount += 1;
         else if (session.treadmill.status === 'PARTIAL') treadmillPartialCount += 1;
         else if (session.treadmill.status === 'SKIPPED') treadmillSkippedCount += 1;
 
         treadmillTrend.push({
           date: session.date,
+          templateName: routineName,
+          targetMinutes: session.treadmill.targetMinutes || null,
+          skippedReason: session.treadmill.skippedReason || '',
           minutes: session.treadmill.actualMinutes || 0,
           calories: session.treadmill.caloriesBurned || 0,
           status: session.treadmill.status
@@ -186,6 +211,8 @@ export class GymAnalyticsService {
           const mType = ex.measurementType || 'WEIGHT_REPS';
           let exVol = 0;
           let exReps = 0;
+          let exMaxSetReps = 0;
+          let exMaxSetDuration = 0;
           let exMaxWeight = 0;
           let exDuration = 0;
           let exExtraWeight = 0;
@@ -194,6 +221,17 @@ export class GymAnalyticsService {
           // Only eligible COMPLETED sets contribute based on measurement type
           for (const s of ex.sets || []) {
             if (s.status === GYM_SET_STATUS.COMPLETED) {
+              if (mType === 'DURATION') {
+                exMaxSetDuration = Math.max(exMaxSetDuration, Number(s.durationMinutes) || 0);
+              } else {
+                repSetsCount += 1;
+                exMaxSetReps = Math.max(exMaxSetReps, Number(s.reps) || 0);
+              }
+              if (mType === 'WEIGHT_REPS' && Number(s.weightKg) > 0) {
+                weightSum += Number(s.weightKg);
+                weightedSetsCount += 1;
+              }
+
               if (mType === 'WEIGHT_REPS') {
                 const weight = Math.max(0, Number(s.weightKg) || 0);
                 const reps = Math.max(0, Number(s.reps) || 0);
@@ -224,8 +262,9 @@ export class GymAnalyticsService {
               // Populate Detailed Historical Session Table row
               detailedSessionTable.push({
                 date: session.date,
+                isFinished: Boolean(session.isFinished),
                 parentWorkoutName: session.parentWorkoutName || session.templateName || 'Workout',
-                templateName: session.templateName || 'Custom Workout',
+                templateName: routineName,
                 templateId: session.templateId?.toString() || null,
                 bodyPart: bpName,
                 exerciseName: exName,
@@ -255,13 +294,17 @@ export class GymAnalyticsService {
             bodyPartPerformanceMap.set(bpName, {
               name: bpName,
               exercisesCount: 0,
+              exerciseNames: new Set(),
               setsCount: 0,
               totalReps: 0,
               totalVolume: 0
             });
           }
           const bpData = bodyPartPerformanceMap.get(bpName);
-          if (exCompletedSets > 0) bpData.exercisesCount += 1;
+          if (exCompletedSets > 0) {
+            bpData.exercisesCount += 1;
+            bpData.exerciseNames.add(exName);
+          }
           bpData.setsCount += exCompletedSets;
           bpData.totalReps += exReps;
           bpData.totalVolume += exVol;
@@ -282,6 +325,8 @@ export class GymAnalyticsService {
             volume: exVol,
             maxWeight: exMaxWeight,
             reps: exReps,
+            maxSetReps: exMaxSetReps,
+            maxSetDuration: exMaxSetDuration,
             durationMinutes: exDuration,
             extraWeightKg: exExtraWeight,
             completedSets: exCompletedSets
@@ -290,15 +335,7 @@ export class GymAnalyticsService {
       }
 
       // Aggregate into templatePerformanceMap (resolving template name if templateId exists)
-      let tName = session.templateName ? session.templateName.trim() : '';
-      if (!tName && session.templateId) {
-        const matched = userTemplates.find(
-          (t) => t._id.toString() === session.templateId.toString()
-        );
-        if (matched) tName = matched.name;
-      }
-      if (!tName) tName = 'Custom Routine';
-
+      const tName = routineName;
       if (!templatePerformanceMap.has(tName)) {
         templatePerformanceMap.set(tName, {
           name: tName,
@@ -306,7 +343,8 @@ export class GymAnalyticsService {
           totalVolume: 0,
           totalReps: 0,
           totalSets: 0,
-          scoreSum: 0
+          scoreSum: 0,
+          finishedCount: 0
         });
       }
       const tData = templatePerformanceMap.get(tName);
@@ -315,7 +353,10 @@ export class GymAnalyticsService {
         tData.totalVolume += sessionFilteredVolume;
         tData.totalReps += sessionFilteredReps;
         tData.totalSets += sessionFilteredCompletedSets;
-        tData.scoreSum += session.scoreBreakdown?.totalScore || 0;
+        if (session.isFinished) {
+          tData.finishedCount += 1;
+          tData.scoreSum += session.scoreBreakdown?.totalScore || 0;
+        }
       }
 
       // Roll up to overall totals
@@ -495,10 +536,31 @@ export class GymAnalyticsService {
       totalReps,
       totalVolume,
       averageScore,
-      restDaysCount
+      restDaysCount,
+      distinctExercises: Array.from(exercisePerformanceMap.values()).filter((ex) =>
+        ex.history.some((h) => h.completedSets > 0)
+      ).length,
+      repSetsCount,
+      averageRepsPerSet: average(totalReps, repSetsCount),
+      weightedSetsCount,
+      averageWeightPerSet: average(weightSum, weightedSetsCount)
+    };
+
+    // What was actually applied, so the page can label its details with the server's own scope.
+    // Choosing "last N completed sessions" takes the place of the date range.
+    const bySessionCount = Boolean(sessionCount) && Number(sessionCount) > 0;
+    const scope = {
+      startDate: bySessionCount ? null : startDate || null,
+      endDate: bySessionCount ? null : endDate || null,
+      sessionCount: bySessionCount ? Number(sessionCount) : null,
+      parentWorkoutName: hasParent ? rawParent : null,
+      routine: hasRoutine ? rawRoutine : null,
+      bodyPart: filterBp ? bodyPart.trim() : null,
+      exerciseName: filterEx ? exerciseName.trim() : null
     };
 
     return {
+      scope,
       overall,
       summary: overall,
       treadmill: {
@@ -506,6 +568,10 @@ export class GymAnalyticsService {
         totalMinutes: Number(treadmillTotalMinutes.toFixed(1)),
         averageDuration: Number(averageTreadmillDuration.toFixed(1)),
         caloriesBurned: Number(treadmillCaloriesBurned.toFixed(1)),
+        averageMinutes: average(treadmillTimedMinutes, treadmillTimedCount),
+        timedSessions: treadmillTimedCount,
+        averageCalories: average(treadmillCountedCalories, treadmillCaloriesCount),
+        calorieSessions: treadmillCaloriesCount,
         completedCount: treadmillCompletedCount,
         partialCount: treadmillPartialCount,
         skippedCount: treadmillSkippedCount,
@@ -523,9 +589,11 @@ export class GymAnalyticsService {
         .filter((t) => t.sessionsCount > 0)
         .map((t) => ({
           ...t,
-          averageScore: t.sessionsCount > 0 ? Math.round(t.scoreSum / t.sessionsCount) : 0
+          averageScore: average(t.scoreSum, t.finishedCount, 0)
         })),
-      bodyPartsBreakdown: Array.from(bodyPartPerformanceMap.values()).filter((bp) => bp.setsCount > 0 || bp.totalVolume > 0),
+      bodyPartsBreakdown: Array.from(bodyPartPerformanceMap.values())
+        .filter((bp) => bp.setsCount > 0 || bp.totalVolume > 0)
+        .map(({ exerciseNames, ...bp }) => ({ ...bp, distinctExercises: exerciseNames.size })),
       exercisesBreakdown: Array.from(exercisePerformanceMap.values())
         .filter((ex) => ex.history.some((h) => h.completedSets > 0 || h.volume > 0 || h.durationMinutes > 0 || h.reps > 0))
         .map((ex) => {
@@ -541,10 +609,10 @@ export class GymAnalyticsService {
           ex.history.forEach((h) => {
             totalVol += h.volume || 0;
             if ((h.maxWeight || 0) > maxWt) maxWt = h.maxWeight;
-            if ((h.reps || 0) > maxRps) maxRps = h.reps;
+            if ((h.maxSetReps || 0) > maxRps) maxRps = h.maxSetReps;
             if ((h.extraWeightKg || 0) > maxExWt) maxExWt = h.extraWeightKg;
             totalDur += h.durationMinutes || 0;
-            if ((h.durationMinutes || 0) > maxDur) maxDur = h.durationMinutes;
+            if ((h.maxSetDuration || 0) > maxDur) maxDur = h.maxSetDuration;
             totalRps += h.reps || 0;
             totalSets += h.completedSets || 0;
           });

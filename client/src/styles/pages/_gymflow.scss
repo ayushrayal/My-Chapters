@@ -801,13 +801,37 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
   }
+
+  // Score leads; the four metrics sit beside it on desktop and below it on smaller screens
+  &--5 {
+    .gymflow-stat-card--hero {
+      grid-column: 1 / -1;
+    }
+
+    .gymflow-stat-card:not(.gymflow-stat-card--hero) {
+      justify-content: flex-start;
+    }
+
+    .gymflow-stat-card__val {
+      font-size: 22px;
+      white-space: nowrap;
+    }
+
+    @include respond-to('laptop') {
+      grid-template-columns: minmax(0, 1.4fr) repeat(4, minmax(0, 1fr));
+
+      .gymflow-stat-card--hero {
+        grid-column: auto;
+      }
+    }
+  }
 }
 
 .gymflow-stat-card {
   min-width: 0;
   background-color: #ffffff;
   border: $border-navy;
-  border-radius: 16px;
+  border-radius: $radius-card;
   padding: 16px;
   box-shadow: $shadow-xs;
   display: flex;
@@ -823,9 +847,10 @@
     justify-content: center;
     width: 36px;
     height: 36px;
-    border-radius: 50%;
-    background-color: rgba(58, 78, 251, 0.08);
-    color: $color-primary-blue;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-accent-lime;
+    color: $color-deep-navy;
     margin-bottom: 8px;
   }
 
@@ -842,7 +867,7 @@
     min-width: 0;
 
     @include respond-to('tablet') {
-      font-size: 30px;
+      font-size: 26px;
     }
   }
 
@@ -873,11 +898,9 @@
 
   &__subtext {
     font-size: 11.5px;
-    color: rgba(37, 41, 67, 0.65);
+    color: rgba(37, 41, 67, 0.7);
     margin-top: 2px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1.35;
   }
 
   // Hero Card Variant (Workout Score) — NEO-BRUTALIST
@@ -2010,25 +2033,16 @@
   gap: 14px;
   width: 100%;
 
-  @media (min-width: 768px) {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-
-    &__range {
-      flex: 0 0 auto;
-      min-width: 270px;
-    }
-
-    &__filters {
-      flex: 1;
-      min-width: 0;
-    }
-  }
-
   &__range {
     width: 100%;
+
+    @include mobile-only {
+      .segmented-filter {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+    }
 
     @media (min-width: 768px) {
       width: auto;
@@ -2162,15 +2176,46 @@
   }
 }
 
+// On a phone the title needs the room, and the panel under the chart already names the best workout
+.gymflow-chart-best-tag {
+  @include mobile-only {
+    display: none;
+  }
+}
+
+// Same box as the bars: below the 24px top padding, above the 28px date row
+.gymflow-chart-axis {
+  position: absolute;
+  inset: 24px 0 28px;
+  pointer-events: none;
+
+  &__line {
+    position: absolute;
+    left: 56px;
+    right: 0;
+    height: 2px;
+    margin-top: -1px;
+    background-color: $color-subtle-border;
+  }
+
+  &__label {
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: $color-text-muted;
+  }
+}
+
 .gymflow-chart-scroll {
   display: flex;
   align-items: flex-end;
   height: 100%;
-  width: 100%;
+  margin-left: 56px; // room for the axis labels, which stay put while the bars scroll
   overflow-x: auto;
-  overflow-y: visible;
-  padding-top: 24px;
-  padding-bottom: 2px;
   gap: 12px;
   box-sizing: border-box;
   -webkit-overflow-scrolling: touch;
@@ -2423,13 +2468,13 @@
 // Treadmill History Stat Grid (Item 4)
 .gymflow-treadmill-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
   padding-bottom: 4px;
 
   @include respond-to('tablet') {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
   }
 
@@ -2469,15 +2514,14 @@
     font-weight: 700;
     color: $color-deep-navy;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
   }
 
   &__val {
+    margin-top: auto;
     font-family: $font-family-heading;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 800;
     color: $color-deep-navy;
     line-height: 1.1;
@@ -2532,6 +2576,12 @@
     text-align: right;
   }
 
+  &__val--link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
   &__score-chip {
     display: inline-flex;
     align-items: center;
@@ -2583,7 +2633,7 @@
 
 .gymflow-exercise-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   row-gap: 52px;
   column-gap: 20px;
   align-items: stretch;
@@ -2591,13 +2641,13 @@
   padding-bottom: 12px; // Reserve room for hard shadows
 
   @media (min-width: 768px) {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     row-gap: 56px;
     column-gap: 20px;
   }
 
   @media (min-width: 1280px) {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     row-gap: 60px;
     column-gap: 24px;
   }
@@ -2615,6 +2665,7 @@
     flex-direction: column;
     flex: 1;
     background-color: $color-white;
+    border-radius: 0 8px 8px 8px; // inside the card's own rounded outline
   }
 }
 
@@ -2677,9 +2728,18 @@
     flex-shrink: 0;
   }
 
+  &__more {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 800;
+    color: $color-primary-blue;
+  }
+
   &__metrics {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     width: 100%;
     box-sizing: border-box;
@@ -2710,21 +2770,501 @@
     font-size: 12px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
     color: $color-deep-navy;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   &__stat-val {
+    margin-top: auto;
     font-family: $font-family-heading;
-    font-size: 20px;
+    font-size: 18px;
     font-weight: 800;
     color: $color-deep-navy;
     line-height: 1.1;
     white-space: nowrap;
   }
+}
+
+// --- ANALYTICS: states, custom range and drill-down ---
+.gymflow-analytics-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &--updating {
+    opacity: 0.55;
+    pointer-events: none;
+  }
+}
+
+.gymflow-analytics-note {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: $color-text-muted;
+}
+
+.gymflow-analytics-loading,
+.gymflow-analytics-error {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 20px;
+  font-weight: 700;
+  color: $color-deep-navy;
+  @include neo-card($shadow: $shadow-sm);
+}
+
+.gymflow-analytics-error {
+  justify-content: space-between;
+  color: $color-error-red;
+}
+
+.gymflow-custom-range {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+
+  &__field {
+    display: flex;
+    align-items: center;
+    flex: 1 1 140px;
+    gap: 8px;
+    max-width: 240px;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: $color-deep-navy;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 40px;
+      padding: 0 10px;
+      background-color: $color-white;
+      border: $border-navy;
+      border-radius: $radius-input;
+      box-shadow: $shadow-xs;
+      font-family: $font-family-body;
+      font-size: 14px;
+      font-weight: 600;
+      color: $color-deep-navy;
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+  }
+
+  &__error {
+    font-size: 13px;
+    font-weight: 700;
+    color: $color-error-red;
+  }
+}
+
+// The title is the real button; its hit area covers the whole card
+.gymflow-clickable {
+  position: relative;
+  cursor: pointer;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: $shadow-md;
+  }
+
+  &__trigger {
+    padding: 0;
+    background: none;
+    border: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    text-transform: inherit;
+    color: inherit;
+    cursor: pointer;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline: none;
+
+      &::after {
+        @include focus-ring;
+      }
+    }
+  }
+}
+
+.gymflow-breakdown-row__title.gymflow-clickable__trigger {
+  font-family: $font-family-heading;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.gymflow-modal-card.gymflow-detail-modal {
+  background-color: $color-canvas;
+  border: $border-navy-thick;
+  border-bottom: none;
+  border-radius: $radius-modal $radius-modal 0 0;
+
+  .gymflow-modal-card__drag-handle {
+    background-color: $color-deep-navy;
+  }
+
+  .gymflow-modal-card__body {
+    background-color: $color-white;
+  }
+
+  @include respond-to('tablet') {
+    border: $border-navy-thick;
+    border-radius: $radius-modal;
+    box-shadow: $shadow-modal;
+  }
+
+  .gymflow-modal-card__header {
+    gap: 12px;
+    background-color: $color-canvas;
+    border-bottom: $border-navy;
+  }
+
+  .gymflow-modal-card__titles {
+    min-width: 0;
+  }
+
+  .gymflow-modal-card__title {
+    overflow-wrap: anywhere;
+  }
+
+  .gymflow-modal-card__close-btn {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    background-color: $color-white;
+    border: $border-navy;
+    border-radius: $radius-6;
+    box-shadow: $shadow-xs;
+
+    &:hover {
+      background-color: $color-accent-lime;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  // Keep blocks at their own height; the body scrolls
+  .gymflow-modal-card__body > * {
+    flex-shrink: 0;
+  }
+}
+
+.gymflow-scope-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+
+  .neo-tag {
+    font-size: 11px;
+  }
+}
+
+.gymflow-detail-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  &--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include respond-to('tablet') {
+    &--4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  &__tile {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px 12px;
+    @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
+
+    &:first-child {
+      background-color: $color-accent-lime;
+    }
+  }
+
+  &__label {
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: $color-deep-navy;
+  }
+
+  &__value {
+    font-family: $font-family-heading;
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: $color-deep-navy;
+  }
+}
+
+.gymflow-detail-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0;
+  font-size: 13px;
+  color: $color-deep-navy;
+
+  .neo-tag {
+    margin-left: 4px;
+    font-size: 11px;
+    text-transform: none;
+  }
+}
+
+.gymflow-detail-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  &__title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+    color: $color-deep-navy;
+  }
+}
+
+.gymflow-session-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.gymflow-session-card {
+  overflow: hidden;
+  @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background-color: $color-canvas;
+    border-bottom: $border-navy;
+
+    .neo-tag {
+      flex-shrink: 0;
+      font-size: 10px;
+    }
+  }
+
+  &__heading {
+    min-width: 0;
+  }
+
+  &__date {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: none;
+    color: $color-deep-navy;
+  }
+
+  &__routine {
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+}
+
+.gymflow-set-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: $color-deep-navy;
+
+  th,
+  td {
+    padding: 8px 14px;
+    text-align: right;
+  }
+
+  th:first-child {
+    text-align: left;
+  }
+
+  thead th {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $color-text-muted;
+  }
+
+  tbody tr {
+    border-top: $border-subtle;
+  }
+
+  tbody th {
+    font-weight: 700;
+  }
+
+  tbody td {
+    font-weight: 800;
+  }
+
+  &__meta {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: $color-text-muted;
+  }
+
+  &--cardio {
+    thead {
+      background-color: $color-canvas;
+      border-bottom: $border-navy;
+    }
+
+    td {
+      white-space: nowrap;
+    }
+
+    .neo-tag {
+      font-size: 10px;
+    }
+
+    @include mobile-only {
+      font-size: 13px;
+
+      th,
+      td {
+        padding: 8px 6px;
+      }
+
+      th:first-child {
+        padding-left: 10px;
+      }
+    }
+  }
+}
+
+.gymflow-table-frame {
+  overflow: hidden;
+  @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
+}
+
+.gymflow-drill-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0 2px 4px 0;
+  list-style: none;
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    color: $color-deep-navy;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color $transition-fast;
+    @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
+
+    &:hover {
+      background-color: $color-canvas;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 15px;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  &__meta,
+  &__best-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  &__best {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+    font-size: 15px;
+    font-weight: 800;
+  }
+}
+
+.gymflow-detail-back {
+  align-self: flex-start;
+}
+
+.gymflow-detail-more {
+  width: 100%;
+}
+
+.gymflow-detail-note,
+.gymflow-detail-empty {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $color-text-muted;
 }
 
 // --- MODAL / BOTTOM SHEET SYSTEM (BottomSheetModal) ---

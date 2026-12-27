@@ -38,6 +38,7 @@ export function GymFlow() {
     weeklySchedule,
     comparisons,
     analytics,
+    analyticsStatus,
     spaceId,
     isLoadingSession,
     error,
@@ -230,6 +231,7 @@ export function GymFlow() {
               <div style={{ marginTop: '16px' }}>
                 <WindowCard
                   title="START WORKOUT"
+                  className="neo-window-card--overflow-visible"
                   headerBg="canvas"
                   action={<span className="neo-tag neo-tag--lime">{currentDayOfWeek}</span>}
                 >
@@ -597,7 +599,12 @@ export function GymFlow() {
         {/* ANALYTICS TAB */}
         {activeTab === 'analytics' && (
           <div className="gymflow-tab-content" id="gymflow-panel-analytics" role="tabpanel">
-            <GymAnalyticsView analytics={analytics} templates={templates} onRefresh={fetchAnalytics} />
+            <GymAnalyticsView
+              analytics={analytics}
+              status={analyticsStatus}
+              templates={templates}
+              onRefresh={fetchAnalytics}
+            />
           </div>
         )}
 

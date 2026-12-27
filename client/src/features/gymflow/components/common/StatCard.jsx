@@ -64,7 +64,7 @@ export function StatCard({
             <span className="gymflow-stat-card__hero-label">{label}</span>
             <div className="gymflow-stat-card__hero-val">
               {displayNum}
-              {unit || '%'}
+              {isNumeric ? unit || '%' : ''}
             </div>
           </div>
 
@@ -107,7 +107,7 @@ export function StatCard({
       )}
       <div className="gymflow-stat-card__val">
         {typeof displayNum === 'number' ? displayNum.toLocaleString() : displayNum}
-        {unit ? ` ${unit}` : ''}
+        {unit && isNumeric ? ` ${unit}` : ''}
       </div>
       <div className="gymflow-stat-card__label">{label}</div>
       {subtext && <div className="gymflow-stat-card__subtext">{subtext}</div>}
