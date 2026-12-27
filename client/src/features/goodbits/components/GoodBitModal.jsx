@@ -28,7 +28,8 @@ export function GoodBitModal({
       }
       setError('');
     }
-  }, [isOpen, entry, initialDate, todayStr]);
+    // todayStr is left out on purpose: midnight must not clear a half-written entry
+  }, [isOpen, entry, initialDate]);
 
   if (!isOpen) return null;
 

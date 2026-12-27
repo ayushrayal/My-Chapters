@@ -6,7 +6,7 @@ import {
   GYM_SET_STATUS,
   GYM_TREADMILL_STATUS,
   GYM_DEFAULT_TREADMILL_MINUTES,
-  WEEKDAY_VALUES
+  isBodyweightType
 } from '../constants/gymflow.js';
 import { AppError } from '../utils/app-error.js';
 
@@ -113,35 +113,41 @@ export class GymWorkoutSessionService {
       throw AppError.badRequest('A reason is required when marking a workout date as Rest Day');
     }
 
-    let session = await GymWorkoutSession.findOne({ spaceId, date });
-    if (!session) {
-      session = new GymWorkoutSession({
-        spaceId,
-        date,
-        isRestDay: true,
-        restDayReason: reason.trim(),
-        isFinished: true,
-        finishedAt: new Date(),
-        bodyParts: []
-      });
-    } else {
-      session.isRestDay = true;
-      session.restDayReason = reason.trim();
-      session.isFinished = true;
-      session.finishedAt = new Date();
-      session.bodyParts = [];
-    }
-
-    session.scoreBreakdown = {
-      completionPoints: 0,
-      plannedSetsPoints: 0,
-      repsPoints: 0,
-      progressionPoints: 0,
-      totalScore: 0,
-      explanation: `Rest Day taken: ${reason.trim()}`
+    const restFields = {
+      isRestDay: true,
+      restDayReason: reason.trim(),
+      isFinished: true,
+      finishedAt: new Date(),
+      scoreBreakdown: {
+        completionPoints: 0,
+        plannedSetsPoints: 0,
+        repsPoints: 0,
+        progressionPoints: 0,
+        totalScore: 0,
+        explanation: `Rest Day taken: ${reason.trim()}`
+      }
     };
 
-    return session.save();
+    const existing = await GymWorkoutSession.findOne({ spaceId, date }).select('_id').lean();
+    if (!existing) {
+      return new GymWorkoutSession({ spaceId, date, ...restFields, bodyParts: [] }).save();
+    }
+
+    // Logged sets stay on the session so "Resume Workout" brings them back. The filter keeps a
+    // finished workout untouched even if it was finished a moment ago in another tab.
+    const updated = await GymWorkoutSession.findOneAndUpdate(
+      { _id: existing._id, spaceId, $or: [{ isRestDay: true }, { isFinished: { $ne: true } }] },
+      { $set: restFields },
+      { returnDocument: 'after', runValidators: true }
+    );
+
+    if (!updated) {
+      throw AppError.conflict(
+        'This workout is already finished and cannot be replaced by a rest day. Re-open it first if you need to change it.'
+      );
+    }
+
+    return updated;
   }
 
   /**
@@ -151,6 +157,9 @@ export class GymWorkoutSessionService {
     const session = await GymWorkoutSession.findOne({ spaceId, date });
     if (!session) {
       throw AppError.notFound('Workout session not found');
+    }
+    if (!session.isRestDay) {
+      throw AppError.badRequest('This date is not marked as a rest day');
     }
 
     session.isRestDay = false;
@@ -210,10 +219,6 @@ export class GymWorkoutSessionService {
         status: data.treadmill.status || GYM_TREADMILL_STATUS.PARTIAL,
         skippedReason: data.treadmill.skippedReason ? data.treadmill.skippedReason.trim() : ''
       };
-
-      if (treadmillData.status === GYM_TREADMILL_STATUS.SKIPPED && !treadmillData.skippedReason) {
-        throw AppError.badRequest('Reason is required when treadmill is skipped');
-      }
 
       updateFields.treadmill = treadmillData;
     }
@@ -411,7 +416,7 @@ export class GymWorkoutSessionService {
                 if (!bestSet || weight > bestSet.weightKg || (weight === bestSet.weightKg && reps > bestSet.reps)) {
                   bestSet = { weightKg: weight, reps, desc: `${weight} kg × ${reps} reps` };
                 }
-              } else if (mType === 'BODYWEIGHT' || mType === 'BODYWEIGHT_REPS' || mType === 'BODYWEIGHT_LOAD') {
+              } else if (isBodyweightType(mType)) {
                 prevReps += reps;
                 if (extraWeight > prevMaxWeight) prevMaxWeight = extraWeight;
                 if (!bestSet || extraWeight > (bestSet.extraWeightKg || 0) || (extraWeight === (bestSet.extraWeightKg || 0) && reps > bestSet.reps)) {

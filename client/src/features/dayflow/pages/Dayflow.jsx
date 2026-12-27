@@ -35,6 +35,8 @@ export function Dayflow() {
     analytics,
     calendarOverview,
     isLoadingSchedule,
+    scheduleLoadError,
+    retryLoadSchedule,
     isLoadingTemplates,
     error,
     goToDate,
@@ -337,7 +339,7 @@ export function Dayflow() {
                       </>
                     )}
 
-                    {!isFinished && (
+                    {schedule && !isFinished && (
                       <button
                         type="button"
                         className={`btn btn--sm ${isRestDay ? 'btn--primary' : 'btn--outline'}`}
@@ -372,7 +374,7 @@ export function Dayflow() {
                       </button>
                     )}
 
-                    {!isFinished && !isRestDay && (!schedule?.blocks || schedule?.blocks?.length === 0) && (
+                    {schedule && !isFinished && !isRestDay && !schedule.blocks?.length && (
                       <button
                         type="button"
                         className="btn btn--outline dayflow-day-header__mobile-primary-btn"
@@ -452,9 +454,11 @@ export function Dayflow() {
               </div>
 
               {/* MOBILE ONLY: Day Progress Card directly under Date Header */}
-              <div className="dayflow-mobile-progress-wrap">
-                <DayProgressCard schedule={schedule} />
-              </div>
+              {!scheduleLoadError && (
+                <div className="dayflow-mobile-progress-wrap">
+                  <DayProgressCard schedule={schedule} />
+                </div>
+              )}
 
               {/* Error Banner */}
               {error && (
@@ -469,6 +473,14 @@ export function Dayflow() {
                   <div className="dayflow-skeleton-row" />
                   <div className="dayflow-skeleton-card" />
                   <div className="dayflow-skeleton-card" />
+                </div>
+              ) : scheduleLoadError ? (
+                <div className="dayflow-empty-state" role="alert">
+                  <h3 className="dayflow-empty-state__title">This day could not be loaded</h3>
+                  <p className="dayflow-empty-state__description">{scheduleLoadError}</p>
+                  <button type="button" className="btn btn--secondary" onClick={retryLoadSchedule}>
+                    Retry
+                  </button>
                 </div>
               ) : isRestDay ? (
                 <div className="dayflow-empty-state dayflow-empty-state--rest">
@@ -492,6 +504,7 @@ export function Dayflow() {
                 </div>
               ) : (
                 <DailyTimeline
+                  key={selectedDate}
                   schedule={schedule}
                   onOpenTaskModal={handleOpenTaskModal}
                   onOpenSkipModal={handleOpenSkipModal}
@@ -506,9 +519,11 @@ export function Dayflow() {
             {/* Right Column (about 1/3, sticky on desktop): Day Progress, Month Calendar, Quick Apply */}
             <aside className="dayflow-timeline-layout__aside">
               {/* 1. Day Progress Card (Desktop only, mobile renders above) */}
-              <div className="dayflow-desktop-progress-wrap">
-                <DayProgressCard schedule={schedule} />
-              </div>
+              {!scheduleLoadError && (
+                <div className="dayflow-desktop-progress-wrap">
+                  <DayProgressCard schedule={schedule} />
+                </div>
+              )}
 
               {/* 2. Month Calendar (Desktop) */}
               <div className="desktop-calendar-card-wrap">
@@ -726,7 +741,7 @@ export function Dayflow() {
           isOpen={isMoveModalOpen}
           currentDate={selectedDate}
           onClose={() => setIsMoveModalOpen(false)}
-          onConfirmMove={moveSchedule}
+          onConfirmMove={(targetDate, overwrite) => moveSchedule({ sourceDate: selectedDate, targetDate, overwrite })}
         />
 
         <RestDayModal

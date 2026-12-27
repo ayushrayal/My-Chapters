@@ -54,6 +54,12 @@ export function errorHandler(err, req, res, _next) {
   if (err.code === 11000) {
     error = handleMongoDuplicateKeyError(err);
   }
+  // Handle request body errors
+  else if (err.type === 'entity.too.large') {
+    error = new AppError('This save is too large. Please shorten long notes or remove some entries.', 413);
+  } else if (err.type === 'entity.parse.failed') {
+    error = AppError.badRequest('Request body is not valid JSON');
+  }
   // Handle Mongoose validation errors
   else if (err.name === 'ValidationError') {
     error = handleMongoValidationError(err);

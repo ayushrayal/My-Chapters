@@ -18,7 +18,11 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default('7d'),
   ACCESS_CODE: z.string().min(1, 'ACCESS_CODE is required'),
   CLIENT_URL: z.string().url('CLIENT_URL must be a valid URL (e.g. http://localhost:5173)'),
+  // Extra browser origins (comma separated) allowed to call the API with credentials
+  ALLOWED_ORIGINS: z.string().optional().default(''),
   COOKIE_DOMAIN: z.string().optional().default(''),
+  // 'none' is only for a frontend hosted on a different site than the API
+  COOKIE_SAMESITE: z.enum(['lax', 'strict', 'none']).default('lax'),
   AUTH_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(45),
   AUTH_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().default(1000),
   SLOW_QUERY_THRESHOLD_MS: z.coerce.number().int().positive().default(100),
@@ -36,7 +40,9 @@ try {
     JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN,
     ACCESS_CODE: process.env.ACCESS_CODE,
     CLIENT_URL: process.env.CLIENT_URL,
+    ALLOWED_ORIGINS: process.env.ALLOWED_ORIGINS,
     COOKIE_DOMAIN: process.env.COOKIE_DOMAIN,
+    COOKIE_SAMESITE: process.env.COOKIE_SAMESITE || undefined,
     AUTH_CACHE_TTL_SECONDS: process.env.AUTH_CACHE_TTL_SECONDS,
     AUTH_CACHE_MAX_ENTRIES: process.env.AUTH_CACHE_MAX_ENTRIES,
     SLOW_QUERY_THRESHOLD_MS: process.env.SLOW_QUERY_THRESHOLD_MS,

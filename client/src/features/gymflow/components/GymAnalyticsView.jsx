@@ -4,6 +4,7 @@ import { Chip } from './common/Chip.jsx';
 import { EmptyState } from './common/EmptyState.jsx';
 import { WindowCard, FolderCard } from '../../../components/common/WindowCard.jsx';
 import { FilterChips } from '../../../components/common/FilterControl/FilterChips.jsx';
+import { isBodyweightType, getMeasurementLabel } from '../utils/measurement.js';
 import {
   SegmentedFilter,
   FilterBar,
@@ -306,7 +307,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
     (ex) => !ex.measurementType || ex.measurementType === 'WEIGHT_REPS'
   );
   const bodyweightExercises = exercisesBreakdown.filter(
-    (ex) => ex.measurementType === 'BODYWEIGHT_REPS'
+    (ex) => isBodyweightType(ex.measurementType)
   );
   const durationExercises = exercisesBreakdown.filter(
     (ex) => ex.measurementType === 'DURATION'
@@ -789,11 +790,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                           </span>
                         </div>
                         <span className="gymflow-exercise-card__modality-chip">
-                          {mType === 'BODYWEIGHT_REPS'
-                            ? 'Bodyweight'
-                            : mType === 'DURATION'
-                            ? 'Duration'
-                            : 'Weight & Reps'}
+                          {getMeasurementLabel(mType, 'Weight & Reps')}
                         </span>
                       </div>
 
@@ -816,7 +813,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                           </>
                         )}
 
-                        {mType === 'BODYWEIGHT_REPS' && (
+                        {isBodyweightType(mType) && (
                           <>
                             <div className="gymflow-exercise-card__stat-tile gymflow-exercise-card__stat-tile--white">
                               <span className="gymflow-exercise-card__stat-label">Max Reps / Set</span>
@@ -947,7 +944,7 @@ export function GymAnalyticsView({ analytics, templates = [], onRefresh }) {
                     <td style={{ padding: '8px 12px', fontWeight: 700, color: '#252943' }}>{row.exerciseName}</td>
                     <td style={{ padding: '8px 12px', textAlign: 'center', fontWeight: 800 }}>S{row.setNumber}</td>
                     <td style={{ padding: '8px 12px', fontWeight: 700 }}>
-                      {row.weightKg ? `${row.weightKg} kg × ${row.reps} reps` : row.reps ? `${row.reps} reps` : row.durationMinutes ? `${row.durationMinutes} mins` : '—'}
+                      {row.weightKg ? `${row.weightKg} kg × ${row.reps} reps` : row.reps ? `${row.reps} reps${row.extraWeightKg ? ` (+${row.extraWeightKg} kg)` : ''}` : row.durationMinutes ? `${row.durationMinutes} mins` : '—'}
                     </td>
                     <td style={{ padding: '8px 12px', textAlign: 'center' }}>
                       <span

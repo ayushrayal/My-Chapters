@@ -6,11 +6,17 @@ import jwt from '../server/node_modules/jsonwebtoken/index.js';
 const ARTIFACT_DIR = 'C:\\Users\\ayush\\.gemini\\antigravity\\brain\\f9600297-c0e8-42aa-b980-277e7b18808f';
 const CHROME_PATH = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const TEMP_PROFILE = 'C:\\Users\\ayush\\AppData\\Local\\Temp\\chrome-qa-profile-' + Date.now();
-const JWT_SECRET = '46e04cc3c3960c03122cadc347518d9e377894023ec271ce8f0c2f01071ec3f6';
+// Credentials come from the environment and are never stored here. Set QA_USER_ID and QA_SESSION_ID, then run:
+//   node --env-file=server/.env scripts/qa-gymflow.js
+const { JWT_SECRET, QA_USER_ID, QA_SESSION_ID } = process.env;
+if (!JWT_SECRET || !QA_USER_ID || !QA_SESSION_ID) {
+  console.error('Missing JWT_SECRET, QA_USER_ID or QA_SESSION_ID in the environment.');
+  process.exit(1);
+}
 const PORT = 9222;
 
 const authToken = jwt.sign(
-  { sub: '6af2dfa16ac42d46029cf920', sid: '6b0464008a88fd490f6cefb1' },
+  { sub: QA_USER_ID, sid: QA_SESSION_ID },
   JWT_SECRET,
   { expiresIn: '7d' }
 );

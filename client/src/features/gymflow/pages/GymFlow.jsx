@@ -132,7 +132,7 @@ export function GymFlow() {
                   >
                     Resume Workout
                   </button>
-                ) : (
+                ) : isFinished ? null : (
                   <button
                     type="button"
                     className="btn btn--secondary"
@@ -143,7 +143,9 @@ export function GymFlow() {
                 )
               }
               secondaryActions={
-                !isRestDay
+                isFinished && !isRestDay
+                  ? null
+                  : !isRestDay
                   ? [
                       ...(session && !isFinished
                         ? [

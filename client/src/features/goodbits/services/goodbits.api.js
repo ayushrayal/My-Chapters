@@ -1,4 +1,5 @@
 import api from '../../../lib/axios.js';
+import { getLocalDateString } from '../../../utils/date-utils.js';
 
 export const goodbitsApi = {
   /**
@@ -33,11 +34,14 @@ export const goodbitsApi = {
 
   /**
    * Creates a new Good Bit entry.
+   * Sends the user's local date so the server knows which day is "today" for them.
    * @param {{ date: string, title?: string, description: string }} data
    * @returns {Promise<object>}
    */
   async createEntry(data) {
-    const response = await api.post('/goodbits', data);
+    const response = await api.post('/goodbits', data, {
+      params: { clientDate: getLocalDateString() }
+    });
     return response.data?.data;
   },
 

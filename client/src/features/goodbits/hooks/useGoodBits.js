@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import { goodbitsApi } from '../services/goodbits.api.js';
 import { queryClient } from '../../../lib/queryClient.js';
@@ -21,7 +21,17 @@ export function useGoodBits() {
   const { space } = useAuth();
   const spaceId = space?.id || space?._id;
 
-  const todayStr = useMemo(() => getTodayDateString(), []);
+  // Roll over to the new day if the page stays open past midnight
+  const [todayStr, setTodayStr] = useState(getTodayDateString);
+  useEffect(() => {
+    const refreshToday = () => setTodayStr(getTodayDateString());
+    const timer = setInterval(refreshToday, 30 * 1000);
+    document.addEventListener('visibilitychange', refreshToday);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refreshToday);
+    };
+  }, []);
 
   const [currentYearMonth, setCurrentYearMonth] = useState(() => {
     const today = new Date();

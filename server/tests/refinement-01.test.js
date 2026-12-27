@@ -426,6 +426,15 @@ describe('Major Refinement 01: Dayflow Reversals, GymFlow Measurements & Dashboa
   // 4. CONSOLIDATED DASHBOARD & SPACE ISOLATION
   // ===========================================================================
   describe('Consolidated Dashboard Overview & Space Isolation', () => {
+    // Relative dates: the overview looks at the last 30 days, so fixed dates would expire
+    const daysAgo = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() - n);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const workDate = daysAgo(5);
+    const restDate = daysAgo(4);
+
     beforeEach(async () => {
       // Tenant 1 Setup:
       // - Dayflow schedule with 1 completed day and 1 rest day
@@ -433,27 +442,27 @@ describe('Major Refinement 01: Dayflow Reversals, GymFlow Measurements & Dashboa
         .post('/api/dayflow/schedule')
         .set('Cookie', authCookie)
         .send({
-          date: '2026-11-20',
+          date: workDate,
           blocks: [{ id: '67431234567890abcdef1001', name: 'Work', startTime: '09:00', endTime: '11:00' }],
           tasks: [{ blockId: '67431234567890abcdef1001', title: 'Task A', status: 'COMPLETED' }]
         });
       await request(app)
         .post('/api/dayflow/schedule/finish')
         .set('Cookie', authCookie)
-        .send({ date: '2026-11-20' });
+        .send({ date: workDate });
 
       await request(app)
         .post('/api/dayflow/schedule/rest-day')
         .set('Cookie', authCookie)
-        .send({ date: '2026-11-21', isRestDay: true });
+        .send({ date: restDate, isRestDay: true });
 
       // - GymFlow workout
       await request(app)
         .post('/api/gymflow/workout/start')
         .set('Cookie', authCookie)
-        .send({ date: '2026-11-20' });
+        .send({ date: workDate });
       await request(app)
-        .put('/api/gymflow/workout/2026-11-20')
+        .put(`/api/gymflow/workout/${workDate}`)
         .set('Cookie', authCookie)
         .send({
           templateName: 'Leg Day',
@@ -465,7 +474,7 @@ describe('Major Refinement 01: Dayflow Reversals, GymFlow Measurements & Dashboa
           ]
         });
       await request(app)
-        .post('/api/gymflow/workout/2026-11-20/finish')
+        .post(`/api/gymflow/workout/${workDate}/finish`)
         .set('Cookie', authCookie)
         .send({ isFinished: true });
 

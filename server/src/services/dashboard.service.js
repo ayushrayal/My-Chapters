@@ -3,7 +3,7 @@ import { DayflowSchedule } from '../models/dayflow-schedule.model.js';
 import { GymWorkoutSession } from '../models/gym-workout-session.model.js';
 import { SomedayItem } from '../models/someday-item.model.js';
 import { DAYFLOW_TASK_STATUS } from '../constants/dayflow.js';
-import { GYM_SET_STATUS } from '../constants/gymflow.js';
+import { GYM_SET_STATUS, isBodyweightType } from '../constants/gymflow.js';
 
 function padZero(n) {
   return String(n).padStart(2, '0');
@@ -197,7 +197,7 @@ export class DashboardService {
                 const r = Math.max(0, Number(s.reps) || 0);
                 totalVolume += w * r;
                 totalReps += r;
-              } else if (mType === 'BODYWEIGHT_REPS') {
+              } else if (isBodyweightType(mType)) {
                 const r = Math.max(0, Number(s.reps) || 0);
                 totalReps += r;
               } else if (mType === 'DURATION') {

@@ -43,6 +43,15 @@ export const GYM_MEASUREMENT_TYPE = Object.freeze({
 
 export const GYM_MEASUREMENT_TYPE_VALUES = Object.values(GYM_MEASUREMENT_TYPE);
 
+/** Every bodyweight variant records reps, with optional added load in extraWeightKg. */
+export function isBodyweightType(measurementType) {
+  return (
+    measurementType === GYM_MEASUREMENT_TYPE.BODYWEIGHT ||
+    measurementType === GYM_MEASUREMENT_TYPE.BODYWEIGHT_LOAD ||
+    measurementType === GYM_MEASUREMENT_TYPE.BODYWEIGHT_REPS
+  );
+}
+
 export const GYM_EXERCISE_STATUS = Object.freeze({
   ACTIVE: 'ACTIVE',
   PAUSED: 'PAUSED'

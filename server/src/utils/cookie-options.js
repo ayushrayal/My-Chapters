@@ -46,12 +46,14 @@ export function getAuthCookieOptions() {
   const isProduction = env.NODE_ENV === 'production';
   const isSecure = isProduction && process.env.COOKIE_SECURE !== 'false';
   const maxAge = parseDurationToMs(env.JWT_EXPIRES_IN);
+  // Browsers reject SameSite=None on a cookie that is not Secure
+  const sameSite = env.COOKIE_SAMESITE === 'none' && !isSecure ? 'lax' : env.COOKIE_SAMESITE;
 
   /** @type {import('express').CookieOptions} */
   const options = {
     httpOnly: true,
     secure: isSecure,
-    sameSite: isSecure ? 'none' : 'lax',
+    sameSite,
     path: '/',
     maxAge
   };

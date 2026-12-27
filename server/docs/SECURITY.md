@@ -67,7 +67,7 @@ The authentication cookie (`mc_auth_token`) uses the following security flags:
 {
   httpOnly: true,
   secure: process.env.NODE_ENV === 'production',
-  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  sameSite: env.COOKIE_SAMESITE, // 'lax' by default
   path: '/',
   maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
 }
@@ -75,25 +75,25 @@ The authentication cookie (`mc_auth_token`) uses the following security flags:
 - **`HttpOnly: true`**: Completely blocks JavaScript access via `document.cookie`, defeating token exfiltration via Cross-Site Scripting (XSS).
 - **`Secure: true`** (in production): Enforces transmission exclusively over TLS/HTTPS.
 - **`SameSite`**:
-  - In development: `Lax` allows standard local browser navigation while protecting against basic cross-site requests.
-  - In production (with cross-origin clients): `None` (paired with `Secure: true`) permits secure cross-origin cookie credentials.
+  - `Lax` everywhere by default. The API serves the frontend from the same origin, so other websites never need the cookie and browsers do not attach it to their requests.
+  - Set `COOKIE_SAMESITE=none` only if the frontend is ever hosted on a different site than the API.
 
 ### Defense-in-Depth CSRF Mitigation
 HttpOnly alone does not eliminate Cross-Site Request Forgery (CSRF). My Chapters applies multiple layers:
 1. **Origin Validation Middleware (`validateOrigin`)**:
-   - State-changing authentication requests (`POST /signup`, `POST /signin`, `POST /logout`) inspect incoming `Origin` headers.
-   - If an `Origin` is present and does not strictly match `CLIENT_URL`, the request is immediately rejected with `403 Forbidden`.
+   - Every state-changing `/api` request (`POST`, `PUT`, `PATCH`, `DELETE`) is checked before its body is read.
+   - An `Origin` that is not the API's own host, `CLIENT_URL` or `ALLOWED_ORIGINS` is rejected with `403 Forbidden`, as is a request the browser marks `Sec-Fetch-Site: cross-site` without an `Origin`.
 2. **Strict CORS Whitelist**:
-   - The Express CORS middleware allows exclusively `CLIENT_URL` with `credentials: true`. Wildcards (`*`) are prohibited.
+   - The Express CORS middleware allows exclusively `CLIENT_URL` and `ALLOWED_ORIGINS` (plus localhost outside production) with `credentials: true`. Wildcards (`*`) are prohibited.
 
 ---
 
 ## 6. Denial of Service (DoS) & Abuse Prevention
 
 1. **Rate Limiting**:
-   - `express-rate-limit` enforces a maximum threshold of **10 requests per 15 minutes per IP** on `/api/auth/signup` and `/api/auth/signin`.
+   - `express-rate-limit` enforces a maximum threshold of **10 requests per 15 minutes per IP** on `/api/auth/signup` and `/api/auth/signin`. No request header can switch it off outside the automated tests.
 2. **Payload Size Restrictions**:
-   - Body parsers restrict incoming JSON and URL-encoded payloads to `10kb` (`express.json({ limit: '10kb' })`), preventing memory exhaustion from oversized request bodies.
+   - Body parsers restrict payloads to `10kb` for `/api/auth`, `200kb` for `/api/dayflow` and `/api/gymflow` (a full day or workout is saved in one request) and `32kb` elsewhere, preventing memory exhaustion from oversized request bodies.
 3. **Helmet Security Headers**:
    - `helmet` applies essential security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Strict-Transport-Security`, and removes the `X-Powered-By: Express` signature.
 4. **Account Enumeration Prevention**:

@@ -1,4 +1,4 @@
-import { GYM_SET_STATUS } from '../constants/gymflow.js';
+import { GYM_SET_STATUS, isBodyweightType } from '../constants/gymflow.js';
 
 /**
  * Calculate exercise and workout volume and repetitions.
@@ -39,7 +39,7 @@ export function calculateWorkoutMetrics(session) {
             exVol += setVol;
             exReps += r;
             if (w > maxWeight) maxWeight = w;
-          } else if (mType === 'BODYWEIGHT_REPS') {
+          } else if (isBodyweightType(mType)) {
             const r = Math.max(0, Number(s.reps) || 0);
             const extraW = Math.max(0, Number(s.extraWeightKg) || 0);
             exReps += r;

@@ -7,6 +7,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { env } from './config/env.js';
+import { isApprovedOrigin } from './config/origins.js';
 import authRoutes from './routes/auth.routes.js';
 import somedayCategoryRoutes from './routes/someday-category.routes.js';
 import somedayItemRoutes from './routes/someday-item.routes.js';
@@ -18,6 +19,7 @@ import gymWorkoutSessionRoutes from './routes/gym-workout-session.routes.js';
 import gymAnalyticsRoutes from './routes/gym-analytics.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import goodBitRoutes from './routes/good-bit.routes.js';
+import { validateOrigin } from './middleware/auth.middleware.js';
 import { notFoundHandler } from './middleware/not-found.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
 import { ApiResponse } from './utils/api-response.js';
@@ -55,19 +57,8 @@ app.use(
 // 2. Cross-Origin Resource Sharing (CORS)
 app.use(
   cors({
-    origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. mobile apps, curl, or standard same-origin requests)
-      if (!origin) return callback(null, true);
-      try {
-        const clientOrigin = new URL(env.CLIENT_URL).origin;
-        if (origin === clientOrigin) return callback(null, true);
-      } catch {}
-      // Allow same-origin or localhost during development/testing
-      if (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')) {
-        return callback(null, true);
-      }
-      return callback(null, true);
-    },
+    // Only approved origins get CORS headers. Same-origin requests do not need them.
+    origin: (origin, callback) => callback(null, Boolean(origin) && isApprovedOrigin(origin)),
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin']
@@ -77,14 +68,22 @@ app.use(
 // 3. Response compression
 app.use(compression());
 
-// 4. Body parsing with strict size limits (10kb) to guard against payload-based DoS
-app.use(express.json({ limit: '10kb' }));
+// 4. Block state-changing requests from other websites (CSRF) before reading their body
+app.use('/api', validateOrigin);
+
+// 5. Body parsing with size limits per area to guard against payload-based DoS.
+// Dayflow and GymFlow save a whole day or workout at once (a 12x4 workout is about 10kb, a
+// 30 exercise x 10 set workout about 60kb). Other features hold one entry of up to 5,000
+// characters, which can take 4 bytes each.
+app.use('/api/auth', express.json({ limit: '10kb' }));
+app.use(['/api/dayflow', '/api/gymflow'], express.json({ limit: '200kb' }));
+app.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
-// 5. Cookie parsing for secure HttpOnly cookie handling
+// 6. Cookie parsing for secure HttpOnly cookie handling
 app.use(cookieParser());
 
-// 6. Health check endpoint (Does not expose credentials, DB URI or internal secrets)
+// 7. Health check endpoint (Does not expose credentials, DB URI or internal secrets)
 app.get('/api/health', (_req, res) => {
   return ApiResponse.success(res, 'My Chapters API service is operational', {
     status: 'UP',
@@ -99,34 +98,34 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
-// 7. Core Authentication Routes
+// 8. Core Authentication Routes
 app.use('/api/auth', authRoutes);
 
-// 8. Someday Feature Routes
+// 9. Someday Feature Routes
 app.use('/api/someday/categories', somedayCategoryRoutes);
 app.use('/api/someday/items', somedayItemRoutes);
 
-// 9. Dayflow Feature Routes
+// 10. Dayflow Feature Routes
 app.use('/api/dayflow/templates', dayflowTemplateRoutes);
 app.use('/api/dayflow/schedule', dayflowScheduleRoutes);
 app.use('/api/dayflow', dayflowScheduleRoutes);
 
-// 10. GymFlow Feature Routes
+// 11. GymFlow Feature Routes
 app.use('/api/gymflow/templates', gymTemplateRoutes);
 app.use('/api/gymflow/schedule', gymWeeklyScheduleRoutes);
 app.use('/api/gymflow/workout', gymWorkoutSessionRoutes);
 app.use('/api/gymflow/analytics', gymAnalyticsRoutes);
 
-// 11. Consolidated Dashboard Route
+// 12. Consolidated Dashboard Route
 app.use('/api/dashboard', dashboardRoutes);
 
-// 12. Good Bits Feature Routes
+// 13. Good Bits Feature Routes
 app.use('/api/goodbits', goodBitRoutes);
 
-// 13. API 404 Catch-All: ensures unmatched /api routes always return a JSON 404 and never index.html
+// 14. API 404 Catch-All: ensures unmatched /api routes always return a JSON 404 and never index.html
 app.use('/api', notFoundHandler);
 
-// 12. Serve Static Frontend Files from server/public directory
+// 15. Serve Static Frontend Files from server/public directory
 app.use(
   express.static(publicPath, {
     maxAge: '1y',
@@ -145,7 +144,7 @@ app.use(
   })
 );
 
-// 13. React SPA Fallback: for all non-API GET routes, serve index.html with no-cache revalidation
+// 16. React SPA Fallback: for all non-API GET routes, serve index.html with no-cache revalidation
 app.use((req, res, next) => {
   if (req.method !== 'GET') {
     return next();
@@ -160,10 +159,10 @@ app.use((req, res, next) => {
   next();
 });
 
-// 14. 404 Not Found Catch-All
+// 17. 404 Not Found Catch-All
 app.use(notFoundHandler);
 
-// 15. Centralized Error Handler
+// 18. Centralized Error Handler
 app.use(errorHandler);
 
 export default app;

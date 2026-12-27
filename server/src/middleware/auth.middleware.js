@@ -6,6 +6,7 @@ import { AuthSession } from '../models/auth-session.model.js';
 import { AppError } from '../utils/app-error.js';
 import { AUTH_COOKIE_NAME } from '../utils/cookie-options.js';
 import { authCache } from '../utils/auth-cache.js';
+import { isApprovedOrigin } from '../config/origins.js';
 
 /**
  * Reusable authentication middleware.
@@ -123,29 +124,33 @@ export async function requireAuth(req, _res, next) {
   }
 }
 
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 /**
- * Origin validation middleware for state-changing authentication requests (CSRF mitigation).
- * Validates that incoming state-changing requests originate from the trusted frontend.
+ * CSRF protection for every state-changing API request.
+ * Browsers attach Origin to cross-site writes, so a write is accepted only from this host or an
+ * approved frontend. Requests without Origin (curl, server-to-server) carry no browser cookies;
+ * Sec-Fetch-Site covers a browser that omits it.
  */
 export function validateOrigin(req, _res, next) {
+  if (SAFE_METHODS.has(req.method)) {
+    return next();
+  }
+
   const origin = req.headers.origin;
 
-  // If Origin header is present (standard in browsers for POST requests)
-  if (origin) {
-    let clientOrigin;
-    try {
-      clientOrigin = new URL(env.CLIENT_URL).origin;
-    } catch {
-      clientOrigin = env.CLIENT_URL;
-    }
-    const host = req.get('host');
-    const isSameHost = host && (origin === `http://${host}` || origin === `https://${host}`);
+  if (!origin) {
+    return req.headers['sec-fetch-site'] === 'cross-site'
+      ? next(AppError.forbidden('Cross-site request blocked'))
+      : next();
+  }
 
-    if (origin !== clientOrigin && !isSameHost) {
-      return next(AppError.forbidden(`Cross-site request blocked: untrusted origin ${origin}`));
-    }
+  const host = req.get('host');
+  const isSameHost = Boolean(host) && (origin === `http://${host}` || origin === `https://${host}`);
+
+  if (!isSameHost && !isApprovedOrigin(origin)) {
+    return next(AppError.forbidden(`Cross-site request blocked: untrusted origin ${origin}`));
   }
 
   next();
 }
-

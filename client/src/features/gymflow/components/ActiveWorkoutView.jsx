@@ -4,6 +4,7 @@ import { SegmentedFilter } from '../../../components/common/FilterControl/Segmen
 import { Chip } from './common/Chip.jsx';
 import { StatusSelect } from './common/StatusSelect.jsx';
 import { NumberStepperInput } from './common/NumberStepperInput.jsx';
+import { isBodyweightType, getMeasurementLabel } from '../utils/measurement.js';
 import {
   PlusIcon,
   TrashIcon,
@@ -38,7 +39,7 @@ function renderSetComparisonBadge(currentSet, prevSet, mType) {
       </span>
     );
   }
-  if (mType === 'BODYWEIGHT_REPS') {
+  if (isBodyweightType(mType)) {
     const curR = Number(currentSet.reps) || 0;
     const prevR = Number(prevSet.reps) || 0;
     const curExtra = Number(currentSet.extraWeightKg) || 0;
@@ -137,6 +138,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
 
   // Auto-save changes helper (immediate for status/structural changes, debounced 350ms for typing)
   const handleUpdate = (newBPs, newTreadmill, immediate = true) => {
+    if (isFinished) return; // locked until re-opened
     setBodyParts(newBPs);
     const effectiveTreadmill = newTreadmill || treadmill;
     if (newTreadmill) setTreadmill(newTreadmill);
@@ -233,7 +235,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
       setNumber: nextSetNum,
       weightKg: mType === 'WEIGHT_REPS' ? (prevSet?.weightKg || 0) : 0,
       reps: mType === 'DURATION' ? 0 : (prevSet?.reps || 10),
-      extraWeightKg: mType === 'BODYWEIGHT_REPS' ? (prevSet?.extraWeightKg || 0) : 0,
+      extraWeightKg: isBodyweightType(mType) ? (prevSet?.extraWeightKg || 0) : 0,
       durationMinutes: mType === 'DURATION' ? (prevSet?.durationMinutes || 1) : 0,
       status: 'INCOMPLETE',
       notes: ''
@@ -283,7 +285,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
             const r = Number(s.reps || s.actualReps || s.targetReps || 0);
             completedReps += r;
             totalVolume += w * r;
-          } else if (mType === 'BODYWEIGHT_REPS') {
+          } else if (isBodyweightType(mType)) {
             const r = Number(s.reps || s.actualReps || s.targetReps || 0);
             completedReps += r;
           } else if (mType === 'DURATION') {
@@ -394,11 +396,11 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                   color: '#252943',
                   fontSize: '14px'
                 }}
-                placeholder="Reason for skipping treadmill..."
+                placeholder="Reason for skipping (optional)..."
+                maxLength={500}
                 value={treadmill.skippedReason || ''}
                 onChange={(e) => handleTreadmillChange('skippedReason', e.target.value)}
                 disabled={isFinished}
-                required
               />
             </div>
           ) : (
@@ -512,13 +514,13 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                   <FolderCard
                     key={exIdx}
                     tabLabel={ex.name}
-                    tabColor={mType === 'DURATION' ? 'blue' : mType === 'BODYWEIGHT_REPS' ? 'lime' : 'navy'}
+                    tabColor={mType === 'DURATION' ? 'blue' : isBodyweightType(mType) ? 'lime' : 'navy'}
                   >
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                           <span className="neo-tag neo-tag--subtle" style={{ fontSize: '10px' }}>
-                            {mType === 'DURATION' ? 'Duration' : mType === 'BODYWEIGHT_REPS' ? 'Bodyweight' : 'Weight + Reps'}
+                            {getMeasurementLabel(mType)}
                           </span>
                         </div>
 
@@ -550,15 +552,15 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
                             <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#252943' }}>
-                              Previous Record ({prev.previousSessionDate || 'Last Session'}{prev.previousTemplateName ? ` · ${prev.previousTemplateName}` : ''})
+                              Previous Record ({prev.previousDate || 'Last Session'}{prev.previousTemplateName ? ` · ${prev.previousTemplateName}` : ''})
                             </span>
                             {prev.previousMaxWeight ? (
                               <span className="neo-tag neo-tag--lime" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                Prev: {prev.previousMaxWeight} kg max · {prev.previousTotalReps} reps
+                                Prev: {isBodyweightType(mType) ? '+' : ''}{prev.previousMaxWeight} kg max · {prev.previousTotalReps} reps
                               </span>
                             ) : prev.previousBestSet ? (
                               <span className="neo-tag neo-tag--lime" style={{ fontSize: '10px', padding: '1px 6px' }}>
-                                Best: {prev.previousBestSet.weightKg ? `${prev.previousBestSet.weightKg} kg × ` : ''}{prev.previousBestSet.reps ? `${prev.previousBestSet.reps} reps` : `${prev.previousBestSet.durationMinutes} mins`}
+                                Best: {prev.previousBestSet}
                               </span>
                             ) : null}
                           </div>
@@ -566,7 +568,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                             <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '11px', color: '#252943', marginTop: '2px' }}>
                               {prev.sets.map((ps, sidx) => (
                                 <span key={sidx} style={{ backgroundColor: '#FFFFFF', border: '1px solid #DEE0ED', borderRadius: '4px', padding: '2px 6px', fontWeight: 600 }}>
-                                  S{ps.setNumber || sidx + 1}: {ps.weightKg ? `${ps.weightKg}kg × ` : ''}{ps.reps ? `${ps.reps}r` : `${ps.durationMinutes}m`}
+                                  S{ps.setNumber || sidx + 1}: {ps.weightKg ? `${ps.weightKg}kg × ` : ''}{ps.reps ? `${ps.reps}r` : `${ps.durationMinutes}m`}{ps.extraWeightKg ? ` +${ps.extraWeightKg}kg` : ''}
                                 </span>
                               ))}
                             </div>
@@ -598,7 +600,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                         </div>
                       )}
 
-                      {mType === 'BODYWEIGHT_REPS' && (
+                      {isBodyweightType(mType) && (
                         <div className="gymflow-sets-header gymflow-sets-header--bodyweight" aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: '32px 50px 1fr 1fr 44px', gap: '8px' }}>
                           <span className="gymflow-sets-header__item">SET</span>
                           <span className="gymflow-sets-header__item">TYPE</span>
@@ -629,7 +631,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                                 : ''
                             }`}
                             style={
-                              mType === 'BODYWEIGHT_REPS'
+                              isBodyweightType(mType)
                                 ? { display: 'grid', gridTemplateColumns: '32px 50px 1fr 1fr 44px', gap: '8px', alignItems: 'center' }
                                 : mType === 'DURATION'
                                 ? { display: 'grid', gridTemplateColumns: '32px 1fr 44px', gap: '8px', alignItems: 'center' }
@@ -698,7 +700,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                             )}
 
                             {/* BODYWEIGHT_REPS Inputs */}
-                            {mType === 'BODYWEIGHT_REPS' && (
+                            {isBodyweightType(mType) && (
                               <>
                                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                   <span className="neo-tag neo-tag--lime" style={{ fontSize: '11px', padding: '3px 6px' }}>

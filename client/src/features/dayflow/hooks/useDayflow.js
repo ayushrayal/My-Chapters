@@ -37,16 +37,45 @@ export function useDayflow(initialDate = null) {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [error, setError] = useState(null);
+  // Load failure of one specific date: { date, message }
+  const [scheduleLoadError, setScheduleLoadError] = useState(null);
 
   // In-flight tracking & race condition guards
   const lastRequestedDateRef = useRef(selectedDate);
   const inFlightScheduleDateRef = useRef(null);
+
+  // Everything below uses the schedule only when it belongs to the date on screen, so another
+  // day's blocks and tasks can never be shown or saved under it.
+  const currentSchedule = schedule?.date === selectedDate ? schedule : null;
+  const loadErrorMessage =
+    !currentSchedule && scheduleLoadError?.date === selectedDate ? scheduleLoadError.message : null;
+
+  const showDate = useCallback((date) => {
+    lastRequestedDateRef.current = date;
+    setSelectedDate(date);
+  }, []);
+
+  // A response that arrives after the user moved to another date only updates the cache
+  const commitSchedule = useCallback((next) => {
+    if (next?.date && next.date === lastRequestedDateRef.current) {
+      setSchedule(next);
+      setScheduleLoadError(null);
+    }
+  }, []);
+
+  const assertScheduleReady = () => {
+    if (currentSchedule) return;
+    const message = `The schedule for ${selectedDate} has not loaded yet. Please retry loading it first.`;
+    toast?.error?.(message);
+    throw { message, fieldErrors: {}, status: null, isNetworkError: false };
+  };
 
   // 1. Load schedule for a specific date (TanStack Query cached + race guard)
   const loadSchedule = useCallback(
     async (dateToLoad = selectedDate) => {
       lastRequestedDateRef.current = dateToLoad;
       inFlightScheduleDateRef.current = dateToLoad;
+      setScheduleLoadError(null);
       try {
         const data = await queryClient.fetchQuery({
           queryKey: queryKeys.dayflow.schedule(spaceId, dateToLoad),
@@ -55,14 +84,12 @@ export function useDayflow(initialDate = null) {
         });
 
         // Only commit to component state if response matches the latest user selection
-        if (lastRequestedDateRef.current === dateToLoad) {
-          setSchedule(data);
-        }
+        commitSchedule(data);
         return data;
       } catch (err) {
         if (lastRequestedDateRef.current === dateToLoad) {
           const parsed = parseApiError(err);
-          setError(parsed.message);
+          setScheduleLoadError({ date: dateToLoad, message: parsed.message });
         }
         return null;
       } finally {
@@ -71,7 +98,7 @@ export function useDayflow(initialDate = null) {
         }
       }
     },
-    [selectedDate, spaceId]
+    [selectedDate, spaceId, commitSchedule]
   );
 
   // 2. Load templates list (TanStack Query cached 5 minutes)
@@ -194,7 +221,8 @@ export function useDayflow(initialDate = null) {
 
   // Targeted date navigation: ONLY loads schedule when date changes (and checks month boundary)
   useEffect(() => {
-    if (lastRequestedDateRef.current === selectedDate && schedule) {
+    if (schedule?.date === selectedDate) {
+      lastRequestedDateRef.current = selectedDate;
       return;
     }
 
@@ -227,8 +255,8 @@ export function useDayflow(initialDate = null) {
 
   // Date navigation handlers
   const changeDate = useCallback((newDate) => {
-    setSelectedDate(newDate);
-  }, []);
+    showDate(newDate);
+  }, [showDate]);
 
   const goToToday = useCallback(() => {
     setSelectedDate(getTodayString());
@@ -262,6 +290,7 @@ export function useDayflow(initialDate = null) {
   // --- Schedule Mutations (Invalidate only affected data) ---
 
   const saveDaySchedule = async (blocks, tasks) => {
+    assertScheduleReady();
     setError(null);
     try {
       const saved = await dayflowApi.saveSchedule({
@@ -269,7 +298,7 @@ export function useDayflow(initialDate = null) {
         blocks,
         tasks
       });
-      setSchedule(saved);
+      commitSchedule(saved);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, selectedDate), saved);
       toast?.success?.('Daily schedule saved successfully.');
       loadCalendarOverview(selectedDate, true);
@@ -314,15 +343,10 @@ export function useDayflow(initialDate = null) {
 
       // 3. Immediately commit applied schedule to state and query cache
       if (appliedSchedule) {
-        if (appliedDate === selectedDate) {
-          setSchedule(appliedSchedule);
-          queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, selectedDate), appliedSchedule);
-        } else {
-          // If targeted another date, navigate to it and display the new schedule immediately
-          setSelectedDate(appliedDate);
-          setSchedule(appliedSchedule);
-          queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, appliedDate), appliedSchedule);
-        }
+        // If targeted another date, navigate to it and display the new schedule immediately
+        showDate(appliedDate);
+        commitSchedule(appliedSchedule);
+        queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, appliedDate), appliedSchedule);
       }
 
       toast?.success?.('Template applied to schedule.');
@@ -338,6 +362,7 @@ export function useDayflow(initialDate = null) {
   };
 
   const moveScheduleToDate = async ({ sourceDate, targetDate, overwrite = false }) => {
+    assertScheduleReady();
     setError(null);
     try {
       const moved = await dayflowApi.moveSchedule({
@@ -345,9 +370,11 @@ export function useDayflow(initialDate = null) {
         targetDate,
         overwrite
       });
-      setSelectedDate(targetDate);
-      setSchedule(moved);
+      showDate(targetDate);
+      commitSchedule(moved);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, targetDate), moved);
+      // Source and target can be in different months
+      queryClient.invalidateQueries({ queryKey: ['dayflow', spaceId, 'overview'] });
       queryClient.invalidateQueries({ queryKey: queryKeys.dayflow.schedule(spaceId, sourceDate || selectedDate) });
       toast?.success?.(`Schedule moved to ${targetDate}.`);
       loadCalendarOverview(targetDate, true);
@@ -358,13 +385,17 @@ export function useDayflow(initialDate = null) {
       return moved;
     } catch (err) {
       const parsed = parseApiError(err);
-      setError(parsed.message);
-      toast?.error?.(parsed.message || 'Failed to move schedule.');
+      // 409 = the target day has a schedule; the dialog asks before replacing it
+      if (parsed.status !== 409) {
+        setError(parsed.message);
+        toast?.error?.(parsed.message || 'Failed to move schedule.');
+      }
       throw parsed;
     }
   };
 
   const toggleRestDay = async (arg1, arg2, arg3) => {
+    assertScheduleReady();
     setError(null);
     let targetDate = selectedDate;
     let targetIsRestDay = true;
@@ -390,7 +421,7 @@ export function useDayflow(initialDate = null) {
         isRestDay: targetIsRestDay,
         overwrite: targetOverwrite
       });
-      setSchedule(result);
+      commitSchedule(result);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, targetDate), result);
       queryClient.invalidateQueries({ queryKey: ['dayflow', spaceId, 'schedule', targetDate] });
       queryClient.invalidateQueries({ queryKey: ['dayflow', spaceId, 'overview'] });
@@ -412,13 +443,14 @@ export function useDayflow(initialDate = null) {
   };
 
   const updateTask = async (taskId, payload) => {
+    assertScheduleReady();
     setError(null);
     try {
       const updatedSchedule = await dayflowApi.updateTask(taskId, {
         date: selectedDate,
         ...payload
       });
-      setSchedule(updatedSchedule);
+      commitSchedule(updatedSchedule);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, selectedDate), updatedSchedule);
 
       if (payload.status === 'COMPLETED') {
@@ -442,10 +474,11 @@ export function useDayflow(initialDate = null) {
   };
 
   const deleteTask = async (taskId) => {
+    assertScheduleReady();
     setError(null);
     try {
       const updatedSchedule = await dayflowApi.deleteTask(taskId, selectedDate);
-      setSchedule(updatedSchedule);
+      commitSchedule(updatedSchedule);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, selectedDate), updatedSchedule);
       toast?.success?.('Task removed from schedule.');
       loadCalendarOverview(selectedDate, true);
@@ -463,10 +496,11 @@ export function useDayflow(initialDate = null) {
   };
 
   const finishCurrentDay = async (date = selectedDate) => {
+    assertScheduleReady();
     setError(null);
     try {
       const finished = await dayflowApi.finishDay(date);
-      setSchedule(finished);
+      commitSchedule(finished);
       queryClient.setQueryData(queryKeys.dayflow.schedule(spaceId, date), finished);
       toast?.success?.('Day finished and locked! Great execution.');
       loadCalendarOverview(date, true);
@@ -537,12 +571,14 @@ export function useDayflow(initialDate = null) {
     selectedDate,
     activeTab,
     setActiveTab,
-    schedule,
+    schedule: currentSchedule,
+    scheduleLoadError: loadErrorMessage,
+    retryLoadSchedule: () => loadSchedule(selectedDate),
     templates,
     calendarOverview,
     analytics,
     isLoading,
-    isLoadingSchedule: isLoading,
+    isLoadingSchedule: !currentSchedule && !loadErrorMessage,
     isLoadingTemplates: templates.length === 0 && isLoading,
     isRefreshing,
     error,
@@ -562,8 +598,9 @@ export function useDayflow(initialDate = null) {
     setRestDay: toggleRestDay,
     toggleRestDay,
     createTask: async (payload) => {
-      const currentBlocks = schedule?.blocks || [];
-      const currentTasks = schedule?.tasks || [];
+      assertScheduleReady();
+      const currentBlocks = currentSchedule.blocks || [];
+      const currentTasks = currentSchedule.tasks || [];
       const newTask = {
         blockId: payload.blockId,
         title: payload.title,

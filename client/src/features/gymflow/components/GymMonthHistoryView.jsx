@@ -4,6 +4,7 @@ import { gymflowApi } from '../services/gymflow.api.js';
 import { queryClient } from '../../../lib/queryClient.js';
 import { queryKeys } from '../../../lib/queryKeys.js';
 import { WindowCard } from '../../../components/common/WindowCard.jsx';
+import { isBodyweightType, getMeasurementLabel } from '../utils/measurement.js';
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -348,7 +349,7 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                                 className="neo-tag neo-tag--secondary"
                                 style={{ fontSize: '10px' }}
                               >
-                                {mType === 'DURATION' ? 'Duration' : mType === 'BODYWEIGHT_REPS' ? 'Bodyweight' : 'Weight'}
+                                {getMeasurementLabel(mType, 'Weight')}
                               </span>
                             </div>
 
@@ -359,7 +360,7 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                                 let text = '';
                                 if (mType === 'WEIGHT_REPS') {
                                   text = `${s.weightKg || 0}kg × ${s.reps || 0}`;
-                                } else if (mType === 'BODYWEIGHT_REPS') {
+                                } else if (isBodyweightType(mType)) {
                                   text = s.extraWeightKg > 0 ? `BW +${s.extraWeightKg}kg × ${s.reps}` : `BW × ${s.reps}`;
                                 } else if (mType === 'DURATION') {
                                   text = `${s.durationMinutes || 0} mins`;

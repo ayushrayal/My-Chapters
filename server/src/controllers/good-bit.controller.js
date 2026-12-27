@@ -1,12 +1,21 @@
 import { GoodBitService } from '../services/good-bit.service.js';
 import { ApiResponse } from '../utils/api-response.js';
+import { AppError } from '../utils/app-error.js';
+import { resolveUserToday } from '../utils/calendar-date.js';
 
 export class GoodBitController {
   /**
    * POST /api/goodbits
    * Create a new GoodBit entry in the authenticated user's Space.
+   * "Today" is the user's local date (clientDate query param), not the server's.
    */
   static async createEntry(req, res) {
+    if (req.body.date > resolveUserToday(req.query.clientDate)) {
+      throw AppError.badRequest('Validation failed', [
+        { field: 'date', message: 'Future-dated entries are not allowed' }
+      ]);
+    }
+
     const entry = await GoodBitService.createEntry({
       spaceId: req.user.spaceId,
       userId: req.user.id,
@@ -51,7 +60,7 @@ export class GoodBitController {
    * Retrieve historical memories matching day-of-month for a target date.
    */
   static async getHistoricalMemories(req, res) {
-    const targetDate = req.query.date || new Date().toISOString().split('T')[0];
+    const targetDate = req.query.date || resolveUserToday(req.query.clientDate);
 
     const result = await GoodBitService.getHistoricalMemories({
       spaceId: req.user.spaceId,

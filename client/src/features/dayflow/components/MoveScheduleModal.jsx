@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CloseIcon } from '../../../components/common/Icons.jsx';
 
 export function MoveScheduleModal({
@@ -10,6 +10,15 @@ export function MoveScheduleModal({
   const [targetDate, setTargetDate] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmReplace, setConfirmReplace] = useState(false);
+
+  useEffect(() => {
+    if (isOpen) {
+      setTargetDate('');
+      setError('');
+      setConfirmReplace(false);
+    }
+  }, [isOpen, currentDate]);
 
   if (!isOpen) return null;
 
@@ -29,9 +38,13 @@ export function MoveScheduleModal({
 
     setIsSubmitting(true);
     try {
-      await onConfirmMove(targetDate);
+      await onConfirmMove(targetDate, confirmReplace);
       onClose();
     } catch (err) {
+      if ((err.status ?? err.response?.status) === 409 && !confirmReplace) {
+        setConfirmReplace(true);
+        return;
+      }
       setError(err.response?.data?.message || err.message || 'Failed to move schedule.');
     } finally {
       setIsSubmitting(false);
@@ -75,13 +88,18 @@ export function MoveScheduleModal({
               type="date"
               className="dayflow-input"
               value={targetDate}
-              onChange={(e) => setTargetDate(e.target.value)}
+              onChange={(e) => {
+                setTargetDate(e.target.value);
+                setConfirmReplace(false);
+              }}
               required
             />
           </div>
 
-          <div className="dayflow-modal-card__warning-note">
-            ⚠️ Warning: If the target date already has an active schedule, it will be replaced by this moved schedule.
+          <div className="dayflow-modal-card__warning-note" role={confirmReplace ? 'alert' : undefined}>
+            {confirmReplace
+              ? `⚠️ ${targetDate} already has a schedule. Its blocks and tasks will be permanently replaced by this one.`
+              : 'If the target date already has a schedule, you will be asked before it is replaced.'}
           </div>
 
           <div className="dayflow-modal-card__actions">
@@ -98,7 +116,7 @@ export function MoveScheduleModal({
               className="btn btn--primary"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Moving...' : 'Move Schedule'}
+              {isSubmitting ? 'Moving...' : confirmReplace ? 'Replace & Move' : 'Move Schedule'}
             </button>
           </div>
         </form>
