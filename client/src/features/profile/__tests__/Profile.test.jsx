@@ -4,7 +4,7 @@ import { Profile } from '../pages/Profile.jsx';
 import * as authHook from '../../auth/hooks/useAuth.js';
 
 describe('Profile Page Component', () => {
-  it('renders authenticated user profile and Space information', () => {
+  it('shows identity and only the four profile fields', () => {
     vi.spyOn(authHook, 'useAuth').mockReturnValue({
       user: {
         id: 'u456',
@@ -27,11 +27,19 @@ describe('Profile Page Component', () => {
     // Header avatar & profile identity
     expect(screen.getByText('A')).toBeDefined();
     expect(screen.getByRole('heading', { level: 1, name: 'ayush_admin' })).toBeDefined();
-    expect(screen.getAllByText('ayush@example.com').length).toBe(2);
 
-    // Space & Account details
-    expect(screen.getByText('Ayush Personal Space')).toBeDefined();
-    expect(screen.getByText('ayush-personal-space')).toBeDefined();
-    expect(screen.getAllByText('ADMIN').length).toBe(2);
+    expect(screen.getAllByRole('term').map((el) => el.textContent)).toEqual([
+      'Username',
+      'Email Address',
+      'Account Role',
+      'Member Since'
+    ]);
+    expect(screen.getAllByRole('definition').map((el) => el.textContent).slice(0, 3)).toEqual([
+      'ayush_admin',
+      'ayush@example.com',
+      'ADMIN'
+    ]);
+    expect(screen.queryByText('Ayush Personal Space')).toBeNull();
+    expect(screen.queryByText('ayush-personal-space')).toBeNull();
   });
 });

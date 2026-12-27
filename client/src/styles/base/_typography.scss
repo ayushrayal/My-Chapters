@@ -156,4 +156,9 @@ p {
     background-color: $color-canvas;
     color: $color-deep-navy;
   }
+
+  &--error {
+    background-color: $color-error-red;
+    color: $color-white;
+  }
 }

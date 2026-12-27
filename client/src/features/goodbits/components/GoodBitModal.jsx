@@ -1,5 +1,8 @@
 import { useState, useEffect } from 'react';
 import { CloseIcon } from '../../../components/common/Icons.jsx';
+import { GoodBitDateField } from './GoodBitDateField.jsx';
+
+const MAX_DESCRIPTION = 5000;
 
 export function GoodBitModal({
   isOpen,
@@ -59,13 +62,13 @@ export function GoodBitModal({
   const isEdit = Boolean(entry);
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true">
+    <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="goodbit-modal-title">
       <div className="modal-backdrop" onClick={onClose} />
       <div className="modal-container goodbits-modal">
         {/* Modal Header */}
         <div className="modal-header">
           <div className="modal-header__title-wrap">
-            <h3 className="modal-title">
+            <h3 id="goodbit-modal-title" className="modal-title">
               {isEdit ? 'Edit Good Bit' : 'Record a Good Bit'}
             </h3>
             <p className="modal-subtitle">
@@ -83,69 +86,77 @@ export function GoodBitModal({
         </div>
 
         {/* Modal Form */}
-        <form onSubmit={handleSubmit} className="modal-body goodbits-modal__form">
-          {error && <div className="goodbits-form-error">{error}</div>}
-
-          {/* Date Field */}
-          <div className="form-group">
-            <label htmlFor="goodbit-date" className="form-label">
-              Date
-            </label>
-            <input
-              id="goodbit-date"
-              type="date"
-              className="input"
-              value={date}
-              max={todayStr}
-              onChange={(e) => setDate(e.target.value)}
-              disabled={isEdit}
-              required
-            />
-            {isEdit && (
-              <span className="form-help-text">
-                The date of an existing Good Bit cannot be changed.
-              </span>
+        <form onSubmit={handleSubmit} className="goodbits-modal__form">
+          <div className="modal-body goodbits-modal__fields">
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
             )}
-          </div>
 
-          {/* Title Field (Optional) */}
-          <div className="form-group">
-            <label htmlFor="goodbit-title" className="form-label">
-              Title <span className="form-label-optional">(Optional)</span>
-            </label>
-            <input
-              id="goodbit-title"
-              type="text"
-              className="input"
-              placeholder="e.g. Great moment at the office, morning run..."
-              value={title}
-              maxLength={200}
-              onChange={(e) => setTitle(e.target.value)}
-            />
-          </div>
+            <div className="form-group">
+              <label htmlFor="goodbit-date" className="form-label">
+                Date
+              </label>
+              <GoodBitDateField
+                id="goodbit-date"
+                value={date}
+                todayStr={todayStr}
+                onChange={setDate}
+                disabled={isEdit}
+              />
+              {isEdit && (
+                <span className="form-hint">The date of an existing Good Bit cannot be changed.</span>
+              )}
+            </div>
 
-          {/* Description Field (Required, Multiline) */}
-          <div className="form-group">
-            <label htmlFor="goodbit-desc" className="form-label">
-              What happened? <span className="form-label-required">*</span>
-            </label>
-            <textarea
-              id="goodbit-desc"
-              className="textarea goodbits-modal__textarea"
-              placeholder="Write about what happened today. What made this moment special? How did it make you feel?"
-              value={description}
-              maxLength={5000}
-              rows={6}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-            />
-            <div className="goodbits-char-counter">
-              <span>{description.length} / 5000</span>
+            <div className="form-group">
+              <label htmlFor="goodbit-title" className="form-label">
+                Title <span className="form-label__optional">Optional</span>
+              </label>
+              <div className="input-wrapper">
+                <input
+                  id="goodbit-title"
+                  type="text"
+                  className="form-input"
+                  placeholder="e.g. Great moment at the office"
+                  value={title}
+                  maxLength={200}
+                  onChange={(e) => setTitle(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="goodbit-desc" className="form-label">
+                <span>
+                  What happened? <span className="form-label__required">*</span>
+                </span>
+              </label>
+              <div className="input-wrapper goodbits-modal__description">
+                <textarea
+                  id="goodbit-desc"
+                  className="form-input form-textarea"
+                  placeholder="What made this moment special? How did it make you feel?"
+                  value={description}
+                  maxLength={MAX_DESCRIPTION}
+                  rows={6}
+                  onChange={(e) => setDescription(e.target.value)}
+                  aria-describedby="goodbit-desc-count"
+                  required
+                />
+                <div
+                  id="goodbit-desc-count"
+                  className={`goodbits-char-counter ${description.length >= MAX_DESCRIPTION ? 'goodbits-char-counter--full' : ''}`}
+                >
+                  {description.length} / {MAX_DESCRIPTION}
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Footer Actions */}
-          <div className="modal-footer">
+          {/* Footer Actions: always visible below the scrolling fields */}
+          <div className="modal-footer goodbits-modal__footer">
             <button
               type="button"
               className="btn btn--outline"

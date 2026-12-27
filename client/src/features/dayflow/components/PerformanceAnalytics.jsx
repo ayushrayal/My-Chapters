@@ -183,11 +183,11 @@ export function PerformanceAnalytics({
 
   // Chart layout calculations
   const svgWidth = 600;
-  const svgHeight = 220;
+  const svgHeight = 206;
   const chartPadLeft = 46;
   const chartPadRight = 20;
   const chartPadTop = 24;
-  const chartPadBottom = 40;
+  const chartPadBottom = 26;
   const plotWidth = svgWidth - chartPadLeft - chartPadRight;
   const plotHeight = svgHeight - chartPadTop - chartPadBottom;
 
@@ -204,7 +204,7 @@ export function PerformanceAnalytics({
         <div className="dayflow-analytics-view__titles">
           <h2 className="dayflow-analytics-view__title">Performance & Consistency</h2>
           <p className="dayflow-analytics-view__subtitle">
-            Authentic productivity metrics based exclusively on your real scheduled records.
+            How you followed through on the days you scheduled in this period.
           </p>
         </div>
 
@@ -260,12 +260,12 @@ export function PerformanceAnalytics({
 
             {/* Circular Ring */}
             <div className="kpi-card--hero__ring-wrap" aria-hidden="true">
-              <svg width="48" height="48" viewBox="0 0 64 64" className="kpi-card--hero__ring-svg">
+              <svg viewBox="0 0 64 64" className="kpi-card--hero__ring-svg">
                 <circle
                   cx="32"
                   cy="32"
                   r={ringRadius}
-                  stroke="rgba(255, 255, 255, 0.22)"
+                  stroke="#252943"
                   strokeWidth="6"
                   fill="transparent"
                 />
@@ -277,7 +277,6 @@ export function PerformanceAnalytics({
                   strokeWidth="6"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={strokeDashoffset}
-                  strokeLinecap="round"
                   fill="transparent"
                   transform="rotate(-90 32 32)"
                   style={{ transition: 'stroke-dashoffset 0.6s cubic-bezier(0.16, 1, 0.3, 1)' }}
@@ -286,13 +285,13 @@ export function PerformanceAnalytics({
             </div>
           </div>
           <p className="kpi-card--hero__subtext">
-            {completedTasks} of {totalTasks} tasks done ({completedPct}%)
+            {completedTasks} of {totalTasks} tasks done
           </p>
         </div>
 
-        {/* Card 2: Pending Tasks (Amber accent icon) */}
+        {/* Card 2: Pending Tasks. Percentages live in the breakdown below, not on both */}
         <div className="kpi-card">
-          <div className="kpi-card__icon-circle kpi-card__icon-circle--amber">
+          <div className="kpi-card__icon-circle kpi-card__icon-circle--blue">
             <ClockIcon size={20} />
           </div>
           <div className="kpi-card__value">
@@ -303,7 +302,7 @@ export function PerformanceAnalytics({
             <span className="kpi-card__label--mobile">Pending</span>
           </div>
           <div className="kpi-card__subtext">
-            {pendingPct}% awaiting completion
+            Awaiting completion
           </div>
         </div>
 
@@ -317,7 +316,7 @@ export function PerformanceAnalytics({
           </div>
           <div className="kpi-card__label">Skipped Tasks</div>
           <div className="kpi-card__subtext">
-            {skippedPct}% excluded from score
+            Counted as not completed
           </div>
         </div>
 
@@ -334,7 +333,7 @@ export function PerformanceAnalytics({
             <span className="kpi-card__label--mobile">Locked</span>
           </div>
           <div className="kpi-card__subtext">
-            {finishRate}% finish rate ({totalSchedules} scheduled)
+            {finishRate}% of {totalSchedules} scheduled
           </div>
         </div>
 
@@ -347,7 +346,7 @@ export function PerformanceAnalytics({
             <AnimatedNumber value={restDays} />
           </div>
           <div className="kpi-card__label">Rest Days</div>
-          <div className="kpi-card__subtext">Protected from score dilution</div>
+          <div className="kpi-card__subtext">Not counted in the rate</div>
         </div>
       </div>
 
@@ -357,11 +356,8 @@ export function PerformanceAnalytics({
           <div className="dayflow-chart-card__header">
             <div>
               <h3 className="dayflow-chart-card__title">Task Status Breakdown</h3>
-              <p className="dayflow-chart-card__subtitle">
-                Clear distribution across completed, pending, and skipped tasks.
-              </p>
             </div>
-            <span className="dayflow-badge dayflow-badge--neutral">
+            <span className="neo-tag neo-tag--canvas">
               {totalTasks} total {totalTasks === 1 ? 'task' : 'tasks'}
             </span>
           </div>
@@ -423,7 +419,7 @@ export function PerformanceAnalytics({
           <div>
             <h3 className="dayflow-chart-card__title">Daily Completion Trend</h3>
             <p className="dayflow-chart-card__subtitle">
-              Daily performance across the selected window with best day highlight.
+              Share of each day's tasks completed. Grey bars are rest days.
             </p>
           </div>
           {maxRate > 0 && bestDayDate && (
@@ -461,17 +457,6 @@ export function PerformanceAnalytics({
                 className="analytics-trend-svg"
                 preserveAspectRatio="xMidYMid meet"
               >
-                <defs>
-                  <linearGradient id="primaryBarGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#33A4FA" />
-                    <stop offset="100%" stopColor="#3A4EFB" />
-                  </linearGradient>
-                  <linearGradient id="limeBarGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#E3FF3B" />
-                    <stop offset="100%" stopColor="#C9E623" />
-                  </linearGradient>
-                </defs>
-
                 {/* Y-Axis Gridlines & Labels (0%, 25%, 50%, 75%, 100%) */}
                 {[0, 25, 50, 75, 100].map((pct) => {
                   const y = chartPadTop + plotHeight - (pct / 100) * plotHeight;
@@ -543,17 +528,16 @@ export function PerformanceAnalytics({
                         y={barY}
                         width={barWidth}
                         height={barH}
-                        rx="4"
-                        ry="4"
+                        rx="1.5"
                         fill={
                           isRest
                             ? '#DEE0ED'
                             : isBest
-                            ? 'url(#limeBarGradient)'
-                            : 'url(#primaryBarGradient)'
+                            ? '#E3FF3B'
+                            : '#3A4EFB'
                         }
-                        stroke={isBest ? '#252943' : 'none'}
-                        strokeWidth={isBest ? '1.5' : '0'}
+                        stroke="#252943"
+                        strokeWidth="1.25"
                         className="chart-bar-rect"
                       />
 
@@ -630,7 +614,7 @@ export function PerformanceAnalytics({
           <div>
             <h3 className="dayflow-chart-card__title">Performance History</h3>
             <p className="dayflow-chart-card__subtitle">
-              Detailed breakdown of productivity trends across weeks, months, and templates.
+              Completion rate by week, month or template.
             </p>
           </div>
 

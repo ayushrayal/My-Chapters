@@ -310,11 +310,6 @@ export function Someday() {
         ) : (
           <div
             className={`someday-grid ${isRefreshing ? 'someday-grid--refreshing' : ''}`}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '20px'
-            }}
           >
             {items.map((item) => (
               <ItemCard

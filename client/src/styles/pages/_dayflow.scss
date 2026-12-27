@@ -45,7 +45,7 @@
   padding-top: 8px;
   min-width: 0;
 
-  @include respond-to('tablet') {
+  @include respond-to('laptop') {
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
@@ -1160,15 +1160,24 @@
 
 .dayflow-chart-card {
   background-color: #ffffff;
-  border-radius: 14px;
+  border-radius: $radius-card;
   border: $border-navy;
+  box-shadow: $shadow-sm;
   padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   width: 100%;
   box-sizing: border-box;
   min-width: 0;
+
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
 
   &__title {
     font-size: 17px;
@@ -1180,7 +1189,7 @@
   &__subtitle {
     font-size: 14px;
     color: rgba(37, 41, 67, 0.7);
-    margin: 0 0 12px;
+    margin: 4px 0 0;
   }
 }
 
@@ -1653,6 +1662,17 @@
 
 /* Desktop Sticky Aside */
 .dayflow-timeline-layout__aside {
+  @media (min-width: #{$bp-tablet}) and (max-width: #{$bp-laptop - 1px}) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+
+    .desktop-calendar-card-wrap {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+  }
+
   @include respond-to('laptop') {
     position: sticky;
     top: 80px;
@@ -1674,9 +1694,10 @@
 
   @include respond-to('tablet') {
     flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 22px;
+    padding: 16px 20px;
   }
 
   &__nav {
@@ -1688,6 +1709,7 @@
     min-width: 0;
 
     @include respond-to('tablet') {
+      flex: 1 0 auto;
       width: auto;
       justify-content: flex-start;
       gap: 16px;
@@ -2502,215 +2524,6 @@
   }
 }
 
-/* ==============================================================================
-   TASK ROWS (Circular toggle, Strikethrough, Mobile Overflow Menu)
-   ============================================================================== */
-
-.task-row {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 10px 12px;
-  background-color: #F8FAFD;
-  border: 1px solid #E6E9F2;
-  border-radius: 10px;
-  width: 100%;
-  box-sizing: border-box;
-  transition: all 0.15s ease;
-
-  &:hover {
-    border-color: #D2D6E6;
-  }
-
-  &--completed {
-    background-color: rgba(227, 255, 59, 0.1);
-    border-color: rgba(227, 255, 59, 0.35);
-
-    .task-row__title {
-      text-decoration: line-through;
-      text-decoration-color: rgba(37, 41, 67, 0.4);
-      color: rgba(37, 41, 67, 0.55);
-    }
-  }
-
-  &--skipped {
-    background-color: rgba(220, 38, 38, 0.03);
-    border-color: rgba(220, 38, 38, 0.14);
-  }
-
-  &__toggle-btn {
-    background: transparent;
-    border: none;
-    padding: 0;
-    margin-top: 2px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(37, 41, 67, 0.4);
-    min-width: 24px;
-    min-height: 24px;
-    border-radius: 50%;
-    transition: color 0.15s ease;
-
-    &:hover {
-      color: $color-primary-blue;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__header-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  &__title {
-    font-size: 14px;
-    font-weight: 700;
-    color: $color-deep-navy;
-    margin: 0;
-    word-break: break-word;
-  }
-
-  &__status-chip {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 4px;
-
-    &--current {
-      background-color: rgba(58, 78, 251, 0.1);
-      color: $color-primary-blue;
-    }
-
-    &--completed {
-      background-color: $color-lime;
-      color: $color-deep-navy;
-    }
-
-    &--skipped {
-      background-color: rgba(220, 38, 38, 0.1);
-      color: #DC2626;
-    }
-
-    &--upcoming {
-      background-color: #E2E4EF;
-      color: rgba(37, 41, 67, 0.7);
-    }
-  }
-
-  &__desc {
-    font-size: 13px;
-    color: rgba(37, 41, 67, 0.75);
-    margin: 0;
-    line-height: 1.4;
-    word-break: break-word;
-  }
-
-  &__notes {
-    font-size: 12px;
-    color: rgba(37, 41, 67, 0.6);
-    margin: 0;
-  }
-
-  &__skip-reason {
-    font-size: 12px;
-    color: #991b1b;
-    background-color: #fee2e2;
-    padding: 4px 8px;
-    border-radius: 6px;
-    margin-top: 2px;
-  }
-
-  &__completed-at {
-    font-size: 11px;
-    color: rgba(37, 41, 67, 0.55);
-  }
-
-  &__desktop-actions {
-    display: none;
-
-    @include respond-to('tablet') {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-
-      .btn {
-        min-height: 32px;
-        font-size: 12px;
-        padding: 0 10px;
-      }
-    }
-  }
-
-  &__mobile-actions-wrap {
-    display: block;
-    position: relative;
-    flex-shrink: 0;
-
-    @include respond-to('tablet') {
-      display: none;
-    }
-  }
-
-  &__mobile-toggle {
-    min-width: 36px;
-    min-height: 36px;
-    padding: 0;
-  }
-
-  &__mobile-dropdown {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    background-color: #ffffff;
-    border: $border-navy;
-    border-radius: 10px;
-    box-shadow: $shadow-xs;
-    display: flex;
-    flex-direction: column;
-    padding: 4px;
-    z-index: 40;
-    min-width: 140px;
-
-    button {
-      text-align: left;
-      background: transparent;
-      border: none;
-      padding: 8px 12px;
-      font-size: 13px;
-      font-weight: 600;
-      color: $color-deep-navy;
-      border-radius: 6px;
-      cursor: pointer;
-      min-height: 40px;
-      display: flex;
-      align-items: center;
-
-      &:hover {
-        background-color: #F4F5FA;
-      }
-
-      &.text-danger {
-        color: #DC2626;
-      }
-    }
-  }
-}
 
 /* ==============================================================================
    CALENDAR REDESIGN (Square Min 40px Cells, Today Gradient, Ring Selection)
@@ -3887,14 +3700,13 @@
 .analytics-range-selector {
   display: inline-flex;
   align-items: center;
-  background-color: #E2E4EF;
+  background-color: $color-canvas;
   padding: 3px;
-  border-radius: 12px;
-  gap: 2px;
-  overflow-x: auto;
+  border: $border-navy;
+  border-radius: $radius-6;
+  box-shadow: $shadow-xs;
+  gap: 4px;
   max-width: 100%;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   flex-shrink: 0;
 
   &::-webkit-scrollbar {
@@ -3902,23 +3714,23 @@
   }
 
   &__pill {
-    border: none;
+    border: 1.5px solid transparent;
     background: transparent;
     padding: 8px 14px;
-    min-height: 38px;
-    border-radius: 9px;
+    min-height: 34px;
+    border-radius: $radius-4;
     font-family: $font-family-body;
     font-size: 13px;
-    font-weight: 600;
-    color: rgba(37, 41, 67, 0.75);
+    font-weight: 700;
+    color: $color-deep-navy;
     cursor: pointer;
     white-space: nowrap;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background-color $transition-fast;
     user-select: none;
 
     &:hover:not(&--active) {
       color: $color-deep-navy;
-      background-color: rgba(255, 255, 255, 0.5);
+      background-color: $color-subtle-border;
     }
 
     &:focus-visible {
@@ -3926,50 +3738,55 @@
     }
 
     &--active {
-      background: $color-primary-gradient;
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: $shadow-xs;
+      background-color: $color-accent-lime;
+      border-color: $color-deep-navy;
+      box-shadow: 1px 1px 0 $color-deep-navy;
     }
   }
 }
 
-/* 4-Up Grid on Desktop, 2x2 on Mobile */
+/* Completion rate leads; the four counts sit beside it on desktop and below it on smaller screens */
 .analytics-kpi-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   width: 100%;
   box-sizing: border-box;
 
+  .kpi-card--hero {
+    grid-column: 1 / -1;
+  }
+
   @include respond-to('tablet') {
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
+  }
+
+  @include respond-to('laptop') {
+    grid-template-columns: minmax(0, 1.7fr) repeat(4, minmax(0, 1fr));
+
+    .kpi-card--hero {
+      grid-column: auto;
+    }
   }
 }
 
 /* KPI Card Base */
 .kpi-card {
   background-color: #ffffff;
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: $border-navy;
-  padding: 18px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   box-sizing: border-box;
   box-shadow: $shadow-xs;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: $shadow-xs;
-  }
-
   &__icon-circle {
     width: 38px;
     height: 38px;
-    border-radius: 50%;
+    border: $border-navy;
+    border-radius: $radius-6;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3981,13 +3798,13 @@
       color: $color-deep-navy;
     }
 
-    &--amber {
-      background-color: #FEF3C7;
-      color: #B45309;
+    &--blue {
+      background-color: $color-secondary-blue;
+      color: $color-deep-navy;
     }
 
     &--neutral {
-      background-color: #E2E4EF;
+      background-color: $color-subtle-border;
       color: $color-deep-navy;
     }
   }
@@ -4047,9 +3864,9 @@
 
     &__label {
       font-family: $font-family-heading;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      color: rgba(255, 255, 255, 0.9);
+      color: $color-white;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       white-space: normal;
@@ -4065,13 +3882,13 @@
       letter-spacing: -0.02em;
 
       @include respond-to('tablet') {
-        font-size: 34px;
+        font-size: 40px;
       }
     }
 
     &__ring-wrap {
-      width: 48px;
-      height: 48px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
     }
 
@@ -4099,7 +3916,8 @@
   background-color: $color-lime;
   color: $color-deep-navy;
   padding: 4px 10px;
-  border-radius: 8px;
+  border: $border-navy;
+  border-radius: $radius-6;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.01em;
@@ -4118,9 +3936,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background-color: rgba(58, 78, 251, 0.06);
-  border: 1px solid rgba(58, 78, 251, 0.2);
-  border-radius: 10px;
+  background-color: $color-canvas;
+  border: $border-navy;
+  border-radius: $radius-6;
   padding: 10px 14px;
   font-size: 13px;
   color: $color-deep-navy;
@@ -4137,7 +3955,6 @@
 .analytics-trend-svg {
   width: 100%;
   height: auto;
-  min-height: 190px;
   display: block;
 
   .chart-bar-rect {
@@ -4164,7 +3981,6 @@
   padding: 8px 12px;
   border: 1.5px solid $color-deep-navy;
   border-radius: 8px;
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
   pointer-events: none;
   z-index: 40;
   white-space: normal;
@@ -4305,7 +4121,8 @@
     font-size: 14px;
     font-weight: 800;
     color: $color-deep-navy;
-    min-width: 44px;
+    width: 60px;
+    flex-shrink: 0;
     text-align: right;
   }
 }
@@ -4326,32 +4143,51 @@
 /* Performance History Sub-Tabs */
 .dayflow-subtabs {
   display: inline-flex;
-  background-color: #EEF0F8;
-  border-radius: 10px;
-  padding: 3px;
-  gap: 3px;
+  flex-shrink: 0;
   align-self: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  padding: 3px;
+  background-color: $color-canvas;
+  border: $border-navy;
+  border-radius: $radius-6;
+  box-shadow: $shadow-xs;
 
   &__pill {
+    min-height: 34px;
     padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
-    color: rgba(37, 41, 67, 0.7);
-    border: none;
     background: transparent;
+    border: 1.5px solid transparent;
+    border-radius: $radius-4;
+    font-size: 12px;
+    font-weight: 700;
+    color: $color-deep-navy;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: background-color $transition-fast;
 
-    &:hover {
-      color: $color-deep-navy;
+    &:hover:not(&--active) {
+      background-color: $color-subtle-border;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
     }
 
     &--active {
-      background-color: #ffffff;
-      color: $color-deep-navy;
-      font-weight: 700;
-      box-shadow: $shadow-xs;
+      background-color: $color-accent-lime;
+      border-color: $color-deep-navy;
+      box-shadow: 1px 1px 0 $color-deep-navy;
+    }
+  }
+
+  @include mobile-only {
+    display: flex;
+    width: 100%;
+
+    &__pill {
+      flex: 1;
+      min-height: 40px;
+      padding: 6px 4px;
     }
   }
 }
@@ -4365,12 +4201,13 @@
 
   &__bar {
     width: 100%;
-    height: 12px;
-    background-color: #ECEEF5;
-    border-radius: 9999px;
+    height: 20px;
+    background-color: $color-canvas;
+    border: $border-navy;
+    border-radius: $radius-4;
+    box-sizing: border-box;
     display: flex;
     overflow: hidden;
-    gap: 2px;
   }
 
   &__segment {
@@ -4378,22 +4215,22 @@
     transition: width 0.3s ease;
 
     &--completed {
-      background: $color-primary-gradient;
+      background-color: $color-fresh-green;
     }
 
     &--pending {
-      background-color: #F59E0B;
+      background-color: $color-secondary-blue;
     }
 
     &--skipped {
-      background-color: #A0A5BA;
+      background-color: $color-error-red;
     }
   }
 
   &__legend {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: 10px 20px;
     align-items: center;
   }
 
@@ -4406,21 +4243,22 @@
   }
 
   &__dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    border: 1.5px solid $color-deep-navy;
+    border-radius: 2px;
     flex-shrink: 0;
 
     &--completed {
-      background: $color-primary-gradient;
+      background-color: $color-fresh-green;
     }
 
     &--pending {
-      background-color: #F59E0B;
+      background-color: $color-secondary-blue;
     }
 
     &--skipped {
-      background-color: #A0A5BA;
+      background-color: $color-error-red;
     }
   }
 
@@ -4597,322 +4435,344 @@
   }
 }
 
-/* 3. Task Rows (Resilient Responsive Grid Across All Breakpoints) */
-.task-row {
-  display: grid;
-  grid-template-columns: 28px minmax(160px, 1fr) auto;
-  grid-template-areas:
-    "toggle title menu"
-    ".      meta  btns";
-  align-items: center;
-  gap: 10px 14px;
-  padding: 14px 16px;
-  background-color: #F8FAFD;
-  border: 1px solid #E6E9F2;
-  border-radius: 14px;
-  width: 100%;
-  box-sizing: border-box;
-  transition: all 0.15s ease;
-
-  &:hover {
-    border-color: #D2D6E6;
-  }
-
-  /* Completed task: clean surface, lime check circle */
-  &--completed {
-    background-color: #FFFFFF;
-    border: 1px solid #E6E9F2;
-    border-left: 3.5px solid $color-lime;
-
-    .task-row__title {
-      text-decoration: line-through;
-      color: rgba(37, 41, 67, 0.45);
-    }
-  }
-
-  &--skipped {
-    background-color: rgba(220, 38, 38, 0.04);
-    border-color: rgba(220, 38, 38, 0.16);
-  }
-
-  /* Lime Circle with Ink Checkmark */
-  &__check-circle {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background-color: $color-lime;
-    color: $color-deep-navy;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  &__toggle-btn {
-    background: transparent;
-    border: none;
-    padding: 0;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(37, 41, 67, 0.35);
-    min-width: 24px;
-    min-height: 24px;
-    flex-shrink: 0;
-
-    &:hover {
-      color: $color-primary-blue;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__col-toggle {
-    grid-area: toggle;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  &__title-col,
-  &__col-title {
-    grid-area: title;
-    min-width: 160px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-  }
-
-  &__title {
-    font-size: 15px;
-    font-weight: 700;
-    color: $color-deep-navy;
-    margin: 0;
-    word-break: normal;
-    overflow-wrap: break-word;
-    line-height: 1.4;
-  }
-
-  &__desc {
-    font-size: 13px;
-    color: rgba(37, 41, 67, 0.65);
-    margin: 0;
-    line-height: 1.4;
-    word-break: normal;
-    overflow-wrap: break-word;
-  }
-
-  &__col-menu {
-    grid-area: menu;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-  }
-
-  &__desktop-tools {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-
-    @media (max-width: 767px) {
-      display: none;
-    }
-  }
-
-  &__mobile-tools {
-    display: none;
-    position: relative;
-
-    @media (max-width: 767px) {
-      display: block;
-    }
-  }
-
-  &__col-meta {
-    grid-area: meta;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
-
-  &__completed-time {
-    font-size: 12px;
-    color: rgba(37, 41, 67, 0.55);
-    white-space: nowrap;
-  }
-
-  &__skip-reason {
-    font-size: 12px;
-    color: #991b1b;
-    background-color: #fee2e2;
-    padding: 3px 8px;
-    border-radius: 6px;
-    display: inline-block;
-    word-break: normal;
-    overflow-wrap: break-word;
-    max-width: 100%;
-  }
-
-  /* Status Chips */
-  .task-status-chip {
-    font-size: 11px;
-    font-weight: 700;
-    padding: 3px 8px;
-    border-radius: 6px;
-    white-space: nowrap;
-    flex-shrink: 0;
-
-    &--current {
-      background-color: rgba(58, 78, 251, 0.1);
-      color: $color-primary-blue;
-    }
-
-    &--upcoming {
-      background-color: #E2E4EF;
-      color: rgba(37, 41, 67, 0.75);
-    }
-
-    &--pending {
-      background-color: rgba(245, 158, 11, 0.12);
-      color: #D97706;
-    }
-
-    &--completed {
-      background-color: $color-lime;
-      color: $color-deep-navy;
-    }
-
-    &--skipped {
-      background-color: rgba(220, 38, 38, 0.1);
-      color: #DC2626;
-    }
-  }
-
-  /* Actions Group */
-  &__actions,
-  &__col-buttons {
-    grid-area: btns;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 8px;
-    flex-wrap: wrap;
-
-    .btn {
-      min-height: 34px;
-      font-size: 12.5px;
-      padding: 0 12px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-  }
-
-  &__dropdown-menu {
-    position: absolute;
-    top: calc(100% + 4px);
-    right: 0;
-    background-color: #ffffff;
-    border: $border-navy;
-    border-radius: 10px;
-    box-shadow: $shadow-xs;
-    display: flex;
-    flex-direction: column;
-    padding: 4px;
-    z-index: 50;
-    min-width: 170px;
-  }
-
-  &__dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: $color-deep-navy;
-    border-radius: 6px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    min-height: 38px;
-
-    &:hover {
-      background-color: #F4F5FA;
-    }
-
-    &--danger {
-      color: #DC2626;
-    }
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 28px 1fr auto;
-    grid-template-areas:
-      "toggle title menu"
-      ".      meta  meta"
-      ".      btns  btns";
-
-    &__actions,
-    &__col-buttons {
-      width: 100%;
-      justify-content: flex-start;
-      padding-top: 6px;
-      border-top: 1px solid rgba(222, 224, 237, 0.45);
-
-      .btn {
-        flex: 1 1 auto;
-        min-height: 38px;
-        justify-content: center;
-      }
-    }
-  }
-}
 
 
 /* 5. Quick Apply Template Sidebar Card */
 .dayflow-sidebar-card {
-  background-color: #ffffff;
-  border-radius: 16px;
-  border: 1px solid $color-subtle-border;
-  padding: 18px 20px;
-  box-sizing: border-box;
+  @include neo-card;
   width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 12px;
     gap: 10px;
+    margin-bottom: 14px;
   }
 
   &__title {
+    margin: 0;
     font-family: $font-family-heading;
     font-size: 16px;
     font-weight: 800;
     color: $color-deep-navy;
-    margin: 0;
   }
 
   &__empty {
-    font-size: 13px;
-    color: rgba(37, 41, 67, 0.65);
     margin: 0;
+    font-size: 13px;
     line-height: 1.45;
+    color: $color-text-muted;
   }
 
   &__template-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 10px;
   }
 }
+
+.quick-apply-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: $color-canvas;
+  border: $border-navy;
+  border-radius: $radius-6;
+
+  &__info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: $color-deep-navy;
+    overflow-wrap: anywhere;
+  }
+
+  &__count {
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  &__apply-btn {
+    flex-shrink: 0;
+  }
+}
+
+/* Task cards: checkbox, text, actions and menu share one row; actions drop below on small screens */
+.dayflow-task {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 36px;
+  gap: 12px;
+  align-items: start;
+  padding: 14px;
+  background-color: $color-white;
+  border: $border-navy;
+  border-radius: $radius-6;
+  box-shadow: $shadow-xs;
+
+  // The coloured edge is 4px wider than the outline, so the padding gives those 4px back
+  &--completed,
+  &--skipped {
+    padding-left: 10px;
+    border-left-width: 6px;
+  }
+
+  &--completed {
+    background-color: $color-canvas;
+    border-left-color: $color-fresh-green;
+  }
+
+  &--skipped {
+    border-left-color: $color-error-red;
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    margin-top: 4px;
+    padding: 0;
+    background-color: $color-white;
+    border: $border-navy;
+    border-radius: $radius-6;
+    color: $color-white;
+    cursor: pointer;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+
+  &--completed &__check {
+    background-color: $color-fresh-green;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 6px;
+  }
+
+  &__title-row,
+  &__status {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    min-width: 0;
+  }
+
+  &__title {
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: $color-deep-navy;
+    overflow-wrap: anywhere;
+  }
+
+  &--completed &__title {
+    color: $color-text-muted;
+    text-decoration: line-through;
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  .neo-tag {
+    font-size: 11px;
+  }
+
+  &__time {
+    font-size: 12px;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+
+  &__reason {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: $color-error-red;
+    overflow-wrap: anywhere;
+  }
+
+  &__cardio {
+    font-size: 12px;
+    font-weight: 700;
+    color: $color-deep-navy;
+  }
+
+  &__menu {
+    position: relative;
+  }
+
+  &__menu-btn {
+    width: 36px;
+    padding: 0;
+  }
+
+  &__dropdown {
+    position: absolute;
+    top: 42px;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 150px;
+    padding: 4px;
+    background-color: $color-white;
+    border: $border-navy;
+    border-radius: $radius-6;
+    box-shadow: $shadow-sm;
+    box-sizing: border-box;
+  }
+
+  &__actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @include respond-to('tablet') {
+    grid-template-columns: 28px minmax(0, 1fr) auto 36px;
+
+    &__actions {
+      grid-column: 3;
+      grid-row: 1;
+      grid-template-columns: repeat(2, 104px);
+
+      .btn {
+        min-height: 36px;
+        height: 36px;
+        padding: 0 10px;
+        font-size: 13px;
+        border-radius: $radius-6;
+        box-shadow: $shadow-xs;
+      }
+    }
+
+    &__menu {
+      grid-column: 4;
+    }
+  }
+}
+
+.dayflow-inline-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  .input-wrapper {
+    grid-column: 1 / -1;
+  }
+
+  .form-input {
+    height: 44px;
+    min-height: 44px;
+  }
+
+  @include respond-to('tablet') {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+
+    .input-wrapper {
+      grid-column: auto;
+    }
+  }
+}
+
+/* Time-block header inside each folder card */
+.dayflow-block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  &__heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+    min-width: 0;
+
+    .neo-tag {
+      gap: 4px;
+      font-size: 11px;
+    }
+  }
+
+  &__name {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: $color-deep-navy;
+    overflow-wrap: anywhere;
+  }
+
+  &__add-btn {
+    flex-shrink: 0;
+  }
+
+  &__description {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    color: $color-text-muted;
+  }
+
+  &__tasks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__empty {
+    padding: 12px 14px;
+    background-color: $color-canvas;
+    border: $border-navy-dashed;
+    border-radius: $radius-6;
+    font-size: 13px;
+    font-weight: 600;
+    color: $color-text-muted;
+  }
+}
+
 
 /* 6. Calendar Cells Centered */
 .calendar-cell-square {
@@ -5419,158 +5279,6 @@
     background-color: #F4F5FA;
   }
 
-  /* 7. Task row (CSS GRID): 28px 1fr auto; gap: 8px 12px */
-  .task-row {
-    display: grid;
-    grid-template-columns: 28px 1fr auto;
-    grid-template-areas:
-      "toggle title menu"
-      ".      meta  meta"
-      ".      btns  btns";
-    gap: 8px 12px;
-    padding: 14px;
-    border-radius: 14px;
-    background-color: #F8FAFD;
-    border: 1px solid #E6E9F2;
-    width: 100%;
-    box-sizing: border-box;
-
-    /* Completed state: light white surface, 3px lime left border, muted strikethrough */
-    &--completed {
-      background-color: #ffffff;
-      border: 1px solid #E6E9F2;
-      border-left: 3.5px solid $color-lime;
-    }
-
-    &__col-toggle {
-      grid-area: toggle;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    &__check-circle {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background-color: $color-lime;
-      color: $color-deep-navy;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    &__toggle-btn {
-      width: 28px;
-      height: 28px;
-      min-width: 28px;
-      min-height: 28px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    &__col-title {
-      grid-area: title;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-
-    &__title {
-      font-size: 15px;
-      font-weight: 700;
-      color: $color-deep-navy;
-      line-height: 1.35;
-      word-break: normal;
-      overflow-wrap: break-word;
-
-      &--done {
-        text-decoration: line-through;
-        color: rgba(37, 41, 67, 0.45);
-      }
-    }
-
-    &__col-menu {
-      grid-area: menu;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-    }
-
-    &__desktop-tools {
-      display: none;
-    }
-
-    &__mobile-tools {
-      display: block;
-      position: relative;
-
-      .btn-icon--touch {
-        width: 40px;
-        height: 40px;
-        min-width: 40px;
-        min-height: 40px;
-        border-radius: 8px;
-      }
-    }
-
-    /* Row 2: Status chip + completed-at time */
-    &__col-meta {
-      grid-area: meta;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      min-width: 0;
-    }
-
-    .task-status-chip {
-      margin: 0;
-      font-size: 11px;
-      padding: 3px 7px;
-      border-radius: 5px;
-      line-height: 1;
-    }
-
-    &__completed-time {
-      font-size: 12px;
-      color: rgba(37, 41, 67, 0.55);
-      margin: 0;
-      line-height: 1.2;
-    }
-
-    &__skip-reason {
-      font-size: 12px;
-      margin: 0;
-    }
-
-    /* Row 3: Complete & Skip equal buttons (min-height 44px) */
-    &__col-buttons {
-      grid-area: btns;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 4px;
-
-      .btn {
-        flex: 1 1 0%;
-        min-height: 44px;
-        height: 44px;
-        font-size: 14px;
-        font-weight: 700;
-        border-radius: 10px;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 0 12px;
-      }
-    }
-  }
 
   /* 8. Bottom Sheet Content (Calendar, Quick Apply) */
   .bottom-sheet-overlay {
@@ -5621,47 +5329,6 @@
     border-radius: 12px;
   }
 
-  .quick-apply-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 14px;
-    background-color: #F8FAFD;
-    border: 1px solid #E6E9F2;
-    border-radius: 12px;
-
-    &__info {
-      flex: 1 1 0%;
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    &__name {
-      font-size: 14px;
-      font-weight: 700;
-      color: $color-deep-navy;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    &__count {
-      font-size: 12px;
-      color: rgba(37, 41, 67, 0.6);
-    }
-
-    &__apply-btn {
-      min-height: 40px;
-      padding: 0 16px;
-      font-size: 13px;
-      font-weight: 700;
-      border-radius: 8px;
-      flex-shrink: 0;
-    }
-  }
 
   /* 9. Floating "+" Action Button (FAB) */
   .dayflow-mobile-fab {
@@ -5670,11 +5337,11 @@
     right: 20px;
     width: 56px;
     height: 56px;
-    border-radius: 50%;
-    background: $color-primary-gradient;
+    border-radius: $radius-card;
+    background: $color-primary-blue;
     color: #ffffff;
-    border: none;
-    box-shadow: $shadow-xs;
+    border: $border-navy;
+    box-shadow: $shadow-sm;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -5721,8 +5388,6 @@
   .analytics-range-selector {
     width: 100%;
     display: flex;
-    padding: 4px;
-    border-radius: 12px;
     box-sizing: border-box;
 
     &__pill {
@@ -5752,13 +5417,7 @@
   }
 
   .kpi-card {
-    padding: 16px;
-    border-radius: 14px;
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 140px;
+    padding: 14px;
 
     &__icon-circle {
       width: 36px;
@@ -5852,7 +5511,6 @@
   /* 5. Daily Completion Trend Chart */
   .dayflow-chart-card {
     padding: 16px;
-    border-radius: 16px;
     box-sizing: border-box;
     width: 100%;
 
@@ -5888,17 +5546,12 @@
     padding: 3px 8px;
   }
 
-  .analytics-svg-wrapper {
-    height: 200px;
-    width: 100%;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-
   .analytics-trend-svg {
-    height: 200px;
-    width: 100%;
-    min-width: 280px;
+    overflow: visible;
+
+    text {
+      font-size: 17px;
+    }
   }
 
   /* 6. Template Historical Performance */
@@ -5950,9 +5603,7 @@
       font-size: 13px;
       font-weight: 700;
       color: $color-deep-navy;
-      width: 36px;
-      text-align: right;
-      flex-shrink: 0;
+      width: 56px;
     }
   }
 }

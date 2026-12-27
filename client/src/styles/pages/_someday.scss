@@ -130,107 +130,55 @@
 // --- Real Statistics Cards with Icons & Accent Bars ---
 .someday-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: $spacing-md;
-  margin-bottom: $spacing-lg;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0 0 $spacing-lg;
 
-  @include mobile-only {
-    grid-template-columns: 1fr;
-    gap: $spacing-sm;
+  @include respond-to('tablet') {
+    gap: 16px;
   }
 
   &__card {
-    background-color: $color-white;
-    color: $color-deep-navy;
-    border: $border-navy;
-    border-radius: $radius-14;
-    padding: $spacing-md $spacing-lg;
     display: flex;
     flex-direction: column;
-    box-shadow: $shadow-sm;
-    position: relative;
-    overflow: hidden;
-    transition: transform $transition-fast, box-shadow $transition-fast, border-color $transition-fast;
-
-    &:hover {
-      box-shadow: $shadow-md;
-      transform: translateY(-2px);
-      border-color: $color-border-light-hover;
-    }
-  }
-
-  &__card-top {
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-    margin-bottom: $spacing-2xs;
-  }
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 10px;
+    color: $color-white;
+    @include neo-card($bg: $color-primary-blue, $shadow: $shadow-sm);
 
-  &__icon-box {
-    width: 36px;
-    height: 36px;
-    border-radius: $radius-8;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    &--total {
-      background-color: rgba(58, 78, 251, 0.1);
-      color: $color-primary-blue;
-    }
-
-    &--planned {
-      background-color: rgba(51, 164, 250, 0.12);
-      color: $color-secondary-blue-dark;
-    }
-
-    &--purchased {
-      background-color: rgba(227, 255, 59, 0.35);
-      color: $color-deep-navy;
-    }
-  }
-
-  &__label {
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    color: $color-text-subtle;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-
-  &__value {
-    font-family: $font-family-heading;
-    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-    font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
-    line-height: 1.1;
-    margin-bottom: $spacing-sm;
-
-    &--planned {
-      color: $color-deep-navy;
-    }
-
-    &--purchased {
-      color: $color-deep-navy;
-    }
-  }
-
-  &__bar {
-    height: 3px;
-    border-radius: 2px;
-    width: 100%;
-
-    &--total {
-      background-color: $color-primary-blue;
+    @include respond-to('tablet') {
+      padding: 14px 16px;
     }
 
     &--planned {
       background-color: $color-secondary-blue;
+      color: $color-deep-navy;
     }
 
     &--purchased {
-      background-color: $color-lime;
+      background-color: $color-fresh-green;
     }
+  }
+
+  &__label {
+    font-size: $font-size-11;
+    font-weight: $font-weight-extrabold;
+    line-height: $line-height-snug;
+    text-transform: uppercase;
+
+    @include respond-to('tablet') {
+      font-size: $font-size-12;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  &__value {
+    font-family: $font-family-heading;
+    font-size: $font-size-28;
+    font-weight: $font-weight-extrabold;
+    line-height: 1;
   }
 }
 
@@ -284,14 +232,14 @@
     overflow-x: auto;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    padding: 4px 2px;
+    padding: 2px 0;
 
     &::-webkit-scrollbar {
       display: none;
     }
 
     .filter-chips {
-      padding: 2px 4px 6px 4px;
+      padding: 2px 4px 4px 0;
       flex-wrap: nowrap;
     }
   }
@@ -330,6 +278,7 @@
     width: 100%;
     box-sizing: border-box;
     overflow-x: auto;
+    padding: 0 3px 4px 0;
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -338,8 +287,6 @@
   }
 
   &__status-segmented {
-    height: 38px;
-    min-height: 38px;
 
     @include mobile-only {
       width: 100%;
@@ -600,16 +547,13 @@
 
 .someday-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-md;
+  // As many columns as fit; cards in a row share one height. Each card's tab adds its own top margin.
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 4px 20px;
   transition: opacity $transition-fast;
 
   @include respond-to('tablet') {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  @include respond-to('laptop') {
-    grid-template-columns: repeat(3, 1fr);
+    row-gap: 12px;
   }
 
   &--refreshing {
@@ -700,17 +644,8 @@
 
 // --- Item Card (With Lime Left Border for Purchased, Hover Lift, Tooltips) ---
 .someday-card {
-  background-color: $color-white;
-  color: $color-deep-navy;
-  border: $border-navy;
-  border-top-left-radius: 0 !important;
-  border-top-right-radius: $radius-card;
-  border-bottom-right-radius: $radius-card;
-  border-bottom-left-radius: $radius-card;
-  overflow: visible !important;
   display: flex;
   flex-direction: column;
-  box-shadow: $shadow-card;
   transition: transform $transition-fast, box-shadow $transition-fast;
 
   &:hover {
@@ -718,100 +653,40 @@
     transform: translate(-2px, -2px);
   }
 
-  // Subtle lime left border for purchased items
-  &--purchased {
-    border-left: 5px solid $color-lime;
-  }
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-xs;
-    margin-bottom: $spacing-sm;
-  }
-
-  &__badges {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  &__category {
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    padding: 3px 10px;
-    border-radius: $radius-full;
-    background-color: $color-bg-page;
-    border: $border-navy;
-    color: $color-text-muted;
-    letter-spacing: 0.02em;
-    max-width: 140px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  &__status {
-    font-size: 11px;
-    font-weight: $font-weight-bold;
-    padding: 3px 10px;
-    border-radius: $radius-full;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-
-    &--planned {
-      background-color: rgba(51, 164, 250, 0.12);
-      color: $color-secondary-blue-dark;
-      border: 1px solid rgba(51, 164, 250, 0.28);
-    }
-
-    // Lime with Ink Text for Purchased
-    &--purchased {
-      background-color: $color-lime;
-      color: $color-deep-navy;
-      border: 1px solid $color-lime-border-dark;
-      box-shadow: $shadow-xs;
-    }
-  }
-
-  &__link-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    color: $color-primary-blue;
-    background-color: rgba(58, 78, 251, 0.08);
-    border: 1px solid rgba(58, 78, 251, 0.18);
-    padding: 2px 8px;
-    border-radius: $radius-full;
-  }
-
-  &__body {
+  .neo-folder-card__body {
     flex: 1;
-    margin-bottom: $spacing-md;
+    display: flex;
+    padding: $spacing-md;
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    min-width: 0;
   }
 
   &__title {
-    font-family: $font-family-heading;
+    margin: 0;
     font-size: 17px;
-    font-weight: $font-weight-bold;
+    font-weight: $font-weight-extrabold;
+    line-height: $line-height-snug;
+    letter-spacing: -0.01em;
     color: $color-deep-navy;
-    margin: 0 0 6px 0;
-    line-height: $line-height-tight;
-    letter-spacing: -0.015em;
-    word-break: break-word;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
   }
 
-  // 2-line clamped description
   &__note-preview {
+    margin: 0;
     font-size: 13px;
-    color: $color-text-muted;
-    margin: 0 0 8px 0;
     line-height: 1.45;
-    word-break: break-word;
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -819,119 +694,35 @@
   }
 
   &__purchase-meta {
-    font-size: 12px;
-    color: $color-deep-navy;
-    font-weight: $font-weight-semibold;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background-color: rgba(227, 255, 59, 0.25);
-    border: 1px solid rgba(227, 255, 59, 0.4);
-
-    svg {
-      color: $color-deep-navy;
-    }
+    font-size: 12px;
+    font-weight: $font-weight-bold;
+    color: $color-fresh-green;
   }
 
+  // Pinned to the bottom so the buttons line up across a row
   &__actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 14px;
     border-top: $border-navy;
-    padding-top: $spacing-sm;
-  }
 
-  // Icon Button Actions with Floating Tooltips
-  &__icon-btn {
-    position: relative;
-    width: 38px;
-    height: 38px;
-    border-radius: $radius-8;
-    border: $border-navy;
-    background-color: $color-white;
-    color: $color-text-subtle;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all $transition-fast;
-
-    @include mobile-only {
+    .btn {
       width: 44px;
       height: 44px;
-      min-width: 44px;
       min-height: 44px;
-    }
-
-    &:hover {
-      color: $color-primary-blue;
-      border-color: $color-primary-blue;
-      background-color: rgba(58, 78, 251, 0.06);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &:active {
-      transform: scale(0.92);
-    }
-
-    &--to-purchased:hover {
-      color: $color-fresh-green;
-      border-color: $color-fresh-green;
-      background-color: rgba(22, 139, 104, 0.08);
-    }
-
-    &--to-planned:hover {
-      color: $color-secondary-blue;
-      border-color: $color-secondary-blue;
-      background-color: rgba(51, 164, 250, 0.08);
-    }
-
-    &--delete:hover {
-      color: $color-error-red;
-      border-color: $color-error-red;
-      background-color: rgba(220, 38, 38, 0.08);
+      padding: 0;
+      box-shadow: $shadow-xs;
     }
   }
 
-  &__tooltip {
-    position: absolute;
-    bottom: calc(100% + 6px);
-    left: 50%;
-    transform: translateX(-50%);
-    padding: 3px 8px;
-    border-radius: 6px;
-    background-color: $color-deep-navy;
-    color: $color-white;
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    white-space: nowrap;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity $transition-fast, transform $transition-fast;
-    z-index: 20;
-    box-shadow: $shadow-xs;
-
-    &::after {
-      content: '';
-      position: absolute;
-      top: 100%;
-      left: 50%;
-      transform: translateX(-50%);
-      border-width: 4px;
-      border-style: solid;
-      border-color: $color-deep-navy transparent transparent transparent;
-    }
-  }
-
-  &__icon-btn:hover &__tooltip,
-  &__icon-btn:focus-visible &__tooltip {
-    opacity: 1;
-    transform: translateX(-50%) translateY(-2px);
+  &__delete-btn {
+    margin-left: auto;
+    color: $color-error-red;
   }
 }
 

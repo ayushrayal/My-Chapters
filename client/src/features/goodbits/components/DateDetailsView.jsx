@@ -38,10 +38,10 @@ export function DateDetailsView({
           </p>
         </div>
 
-        {!isFuture && (
+        {!isFuture && entries.length > 0 && (
           <button
             type="button"
-            className="btn btn--primary btn--sm goodbits-add-btn"
+            className="btn btn--secondary btn--sm goodbits-add-btn"
             onClick={onAddClick}
           >
             <PlusIcon size={16} />

@@ -16,7 +16,10 @@ export function GoodBitsCalendar({
   onPrevMonth,
   onNextMonth,
   onJumpToday,
-  onSelectDate
+  onSelectDate,
+  onPrevYear,
+  onNextYear,
+  className = ''
 }) {
   const { year, month } = currentYearMonth;
   const monthKey = `${year}-${padZero(month + 1)}`;
@@ -63,7 +66,7 @@ export function GoodBitsCalendar({
   });
 
   return (
-    <div className="goodbits-cal-card">
+    <div className={`goodbits-cal-card ${className}`}>
       {/* Month Navigation Header */}
       <div className="goodbits-cal-header">
         <div className="goodbits-cal-header__title-wrap">
@@ -78,6 +81,17 @@ export function GoodBitsCalendar({
         </div>
 
         <div className="goodbits-cal-header__nav-btns">
+          {onPrevYear && (
+            <button
+              type="button"
+              className="icon-btn goodbits-cal-nav-btn"
+              onClick={onPrevYear}
+              aria-label="Previous year"
+              title="Previous Year"
+            >
+              «
+            </button>
+          )}
           <button
             type="button"
             className="icon-btn goodbits-cal-nav-btn"
@@ -96,6 +110,17 @@ export function GoodBitsCalendar({
           >
             <ChevronRightIcon size={18} />
           </button>
+          {onNextYear && (
+            <button
+              type="button"
+              className="icon-btn goodbits-cal-nav-btn"
+              onClick={onNextYear}
+              aria-label="Next year"
+              title="Next Year"
+            >
+              »
+            </button>
+          )}
         </div>
       </div>
 
@@ -139,15 +164,17 @@ export function GoodBitsCalendar({
             >
               <span className="goodbits-cal-day__number">{cell.dayNumber}</span>
 
-              {/* Indicator: Dot if 1, Badge with count if > 1 */}
-              {cell.count === 1 && (
-                <span className="goodbits-cal-day__dot" title="1 Good Bit" />
-              )}
-              {cell.count > 1 && (
-                <span className="goodbits-cal-day__badge" title={`${cell.count} Good Bits`}>
-                  {cell.count}
-                </span>
-              )}
+              {/* Indicator: Dot if 1, Badge with count if > 1. It sits below the number, never over it */}
+              {cell.count > 0 && <span className="goodbits-cal-day__indicator">
+                {cell.count === 1 && (
+                  <span className="goodbits-cal-day__dot" title="1 Good Bit" />
+                )}
+                {cell.count > 1 && (
+                  <span className="goodbits-cal-day__badge" title={`${cell.count} Good Bits`}>
+                    {cell.count}
+                  </span>
+                )}
+              </span>}
             </button>
           );
         })}

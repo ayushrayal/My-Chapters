@@ -26,7 +26,7 @@ export function ItemCard({
       tabColor={isPurchased ? 'lime' : 'blue'}
       className={`someday-card ${isPurchased ? 'someday-card--purchased' : ''}`}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+      <div className="someday-card__content">
         {/* Top meta row: Status chip & Link count chip */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
           <span className={`neo-tag ${isPurchased ? 'neo-tag--success' : 'neo-tag--secondary'}`}>
@@ -62,39 +62,18 @@ export function ItemCard({
         <h3
           className="someday-card__title"
           title={item.name}
-          style={{
-            fontSize: '16px',
-            fontWeight: 800,
-            margin: 0,
-            color: '#252943',
-            lineHeight: 1.3
-          }}
         >
           {item.name}
         </h3>
 
         {/* Optional note (2-line clamp) */}
         {item.note && (
-          <p
-            className="someday-card__note-preview"
-            style={{
-              fontSize: '13px',
-              color: 'rgba(37,41,67,0.7)',
-              margin: 0,
-              lineHeight: 1.4,
-              display: '-webkit-box',
-              WebkitLineClamp: 2,
-              WebkitBoxOrient: 'vertical',
-              overflow: 'hidden'
-            }}
-          >
-            {item.note}
-          </p>
+          <p className="someday-card__note-preview">{item.note}</p>
         )}
 
         {/* Purchase Date meta */}
         {isPurchased && formattedPurchaseDate && (
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 600, color: '#168B68' }}>
+          <div className="someday-card__purchase-meta">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
               <line x1="16" y1="2" x2="16" y2="6" />
@@ -105,24 +84,12 @@ export function ItemCard({
           </div>
         )}
 
-        {/* Actions: Row of equal 44px icon buttons */}
-        <div
-          className="someday-card__actions"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'flex-start',
-            gap: '8px',
-            marginTop: '8px',
-            paddingTop: '10px',
-            borderTop: '2px solid #252943'
-          }}
-        >
+        {/* Actions: equal 44px icon buttons; delete sits apart from the others */}
+        <div className="someday-card__actions">
           {/* 1. View Details Icon Button (44px) */}
           <button
             type="button"
             className="btn btn--secondary"
-            style={{ width: '44px', height: '44px', minHeight: '44px', padding: 0 }}
             onClick={() => onViewDetails(item)}
             title="View full details"
             aria-label={`View details for ${item.name}`}
@@ -138,7 +105,6 @@ export function ItemCard({
           <button
             type="button"
             className="btn btn--secondary"
-            style={{ width: '44px', height: '44px', minHeight: '44px', padding: 0 }}
             onClick={() => onEdit(item)}
             title="Edit item"
             aria-label={`Edit ${item.name}`}
@@ -153,7 +119,6 @@ export function ItemCard({
           <button
             type="button"
             className={`btn ${isPurchased ? 'btn--secondary' : 'btn--success'}`}
-            style={{ width: '44px', height: '44px', minHeight: '44px', padding: 0 }}
             onClick={() => onChangeStatus(item)}
             title={isPurchased ? 'Mark as planned' : 'Mark as purchased'}
             aria-label={isPurchased ? `Mark ${item.name} as planned` : `Mark ${item.name} as purchased`}
@@ -170,16 +135,15 @@ export function ItemCard({
             )}
           </button>
 
-          {/* 4. Delete Item Icon Button (44px, Error Red) */}
+          {/* 4. Delete Item Icon Button (44px) */}
           <button
             type="button"
-            className="btn btn--danger"
-            style={{ width: '44px', height: '44px', minHeight: '44px', padding: 0 }}
+            className="btn btn--secondary someday-card__delete-btn"
             onClick={() => onDelete(item)}
             title="Delete item"
             aria-label={`Delete ${item.name}`}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <polyline points="3 6 5 6 21 6" />
               <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
             </svg>

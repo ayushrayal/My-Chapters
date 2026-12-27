@@ -123,7 +123,7 @@ describe('AppRoutes & Route Protection', () => {
     );
 
     expect(await screen.findByRole('heading', { level: 1, name: 'ayush' }, { timeout: 4000 })).toBeDefined();
-    expect(await screen.findByText('Personal Space & Profile Details')).toBeDefined();
+    expect(await screen.findByText('Profile Details')).toBeDefined();
   });
 
   it('displays 404 page for unknown routes', async () => {

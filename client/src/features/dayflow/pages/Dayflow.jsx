@@ -540,7 +540,7 @@ export function Dayflow() {
                   <h3 className="dayflow-sidebar-card__title">Quick Apply</h3>
                   <button
                     type="button"
-                    className="btn-ghost-sm"
+                    className="btn btn--secondary btn--sm"
                     onClick={handleOpenCreateTemplate}
                     aria-label="+ New Template"
                   >

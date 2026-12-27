@@ -28,7 +28,6 @@ export function SegmentedFilter({
         '--active-index': safeIndex
       }}
     >
-      <div className="segmented-filter__pill-indicator" aria-hidden="true" />
       {options.map((opt, idx) => {
         const optId = opt.id ?? opt.value;
         const isActive = idx === safeIndex;
