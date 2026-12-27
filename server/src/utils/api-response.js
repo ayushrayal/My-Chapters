@@ -11,12 +11,14 @@ export class ApiResponse {
    * @param {string} [message='Operation successful']
    * @param {object} [data={}]
    * @param {number} [statusCode=200]
+   * @param {object} [meta] - Pagination details, sent only when provided
    */
-  static success(res, message = 'Operation successful', data = {}, statusCode = 200) {
+  static success(res, message = 'Operation successful', data = {}, statusCode = 200, meta = undefined) {
     return res.status(statusCode).json({
       success: true,
       message,
-      data
+      data,
+      ...(meta && { meta })
     });
   }
 

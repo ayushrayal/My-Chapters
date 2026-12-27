@@ -45,5 +45,10 @@ export const queryKeys = {
     month: (spaceId, monthKey) => ['goodbits', spaceId || 'anonymous', 'month', monthKey],
     date: (spaceId, date) => ['goodbits', spaceId || 'anonymous', 'date', date],
     memories: (spaceId, date) => ['goodbits', spaceId || 'anonymous', 'memories', date]
+  },
+
+  spendwise: {
+    all: (spaceId) => ['spendwise', spaceId || 'anonymous'],
+    section: (spaceId, name, params) => ['spendwise', spaceId || 'anonymous', name, params ?? null]
   }
 };

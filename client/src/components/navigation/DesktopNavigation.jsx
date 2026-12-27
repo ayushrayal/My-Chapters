@@ -50,6 +50,14 @@ export function DesktopNavigation({
             GymFlow
           </NavLink>
           <NavLink
+            to="/spendwise"
+            className={({ isActive }) =>
+              `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`
+            }
+          >
+            SpendWise
+          </NavLink>
+          <NavLink
             to="/someday"
             className={({ isActive }) =>
               `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`

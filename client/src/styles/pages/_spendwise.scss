@@ -1,0 +1,805 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// ==============================================================================
+// SPENDWISE
+// ==============================================================================
+
+.spend-page,
+.spend-section,
+.spend-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.spend-page {
+  gap: 20px;
+}
+
+.spend-header {
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 26px;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.2;
+    color: $color-deep-navy;
+
+    @include respond-to('tablet') {
+      font-size: 32px;
+    }
+  }
+
+  &__subtitle {
+    margin: 8px 0 0;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+}
+
+// --- Section tabs: 3 x 2 on phones, one row from tablet up ---
+.spend-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 6px;
+  background-color: $color-canvas;
+  border: $border-navy;
+  border-radius: $radius-10;
+  box-shadow: $shadow-xs;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(6, auto);
+  }
+
+  &__tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border: 2px solid transparent;
+    border-radius: $radius-6;
+    font-size: $font-size-13;
+    font-weight: $font-weight-extrabold;
+    color: $color-text-muted;
+    text-decoration: none;
+    white-space: nowrap;
+
+    @include mobile-only {
+      gap: 4px;
+      padding: 6px 4px;
+      font-size: $font-size-12;
+    }
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    &:hover {
+      color: $color-deep-navy;
+      background-color: $color-white;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active,
+    &--active:hover {
+      color: $color-deep-navy;
+      background-color: $color-accent-lime;
+      border: $border-navy;
+      box-shadow: $shadow-xs;
+    }
+  }
+
+  &__full {
+    display: none;
+  }
+
+  @include respond-to('laptop') {
+    &__full {
+      display: inline;
+    }
+
+    &__short {
+      display: none;
+    }
+  }
+}
+
+.spend-section .section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin: 0;
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: $font-size-20;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__subtitle {
+    margin: 4px 0 0;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    @include mobile-only {
+      width: 100%;
+
+      .btn {
+        flex: 1 1 auto;
+      }
+    }
+  }
+}
+
+// --- Summary cards ---
+.spend-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @include respond-to('laptop') {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  &--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.spend-stat {
+  min-width: 0;
+
+  .neo-stat-card__value {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+
+    @include mobile-only {
+      font-size: 22px;
+    }
+  }
+
+  // One long amount makes the whole row smaller, so the cards stay aligned
+  .spend-stats:has(.spend-stat--long) & .neo-stat-card__value {
+    font-size: 22px;
+
+    @include mobile-only {
+      font-size: 17px;
+    }
+  }
+
+  &--balance {
+    background-color: $color-accent-lime;
+    border-top: $border-navy;
+
+    .neo-stat-card__icon {
+      background-color: $color-white;
+    }
+  }
+
+  &--negative .neo-stat-card__value {
+    color: $color-error-red;
+  }
+
+  &--negative.spend-stat--balance {
+    background-color: $color-white;
+    border-top: 6px solid $color-error-red;
+  }
+
+  @include mobile-only {
+    padding: 12px;
+  }
+}
+
+// --- Layouts ---
+.spend-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @include respond-to('laptop') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+
+    // Recent transactions beside the two short cards
+    &__tall {
+      grid-row: span 2;
+    }
+  }
+}
+
+.spend-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @include respond-to('laptop') {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+  }
+}
+
+.spend-loans {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// --- Dashboard prompts ---
+.spend-prompt,
+.spend-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  p {
+    margin: 0;
+  }
+}
+
+.spend-prompt {
+  padding: 12px 16px;
+  background-color: $color-white;
+  border: $border-navy-dashed;
+  border-radius: $radius-card;
+  font-weight: $font-weight-semibold;
+}
+
+.spend-period__text {
+  font-size: $font-size-14;
+  font-weight: $font-weight-semibold;
+  color: $color-text-muted;
+}
+
+// --- Record rows ---
+.spend-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  &--updating {
+    opacity: 0.55;
+  }
+}
+
+.spend-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: $border-subtle;
+
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  &__icon {
+    @include flex-center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-canvas;
+
+    &--in {
+      background-color: $color-accent-lime;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  &__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  &__detail {
+    font-size: $font-size-12;
+    color: $color-text-muted;
+    overflow-wrap: anywhere;
+  }
+
+  &__amount {
+    flex-shrink: 0;
+    font-size: $font-size-14;
+    font-weight: $font-weight-extrabold;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    &--in {
+      color: $color-fresh-green;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+  }
+
+  // Phones: buttons go under the amount, which leaves more room for the text
+  @include mobile-only {
+    &:has(.spend-row__actions) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+
+      .spend-row__main {
+        grid-row: span 2;
+        align-self: start;
+      }
+
+      .spend-row__amount,
+      .spend-row__actions {
+        grid-column: 2;
+        justify-self: end;
+      }
+    }
+  }
+}
+
+.spend-empty-text {
+  margin: 0;
+  font-size: $font-size-14;
+  color: $color-text-muted;
+}
+
+.spend-more {
+  margin-top: 16px;
+}
+
+// --- Label and value lists ---
+.spend-facts,
+.spend-breakdown {
+  margin: 0;
+
+  > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 7px 0;
+    font-size: $font-size-14;
+  }
+
+  dt {
+    color: $color-text-muted;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.spend-breakdown__total {
+  margin-top: 6px;
+  border-top: $border-navy;
+
+  dt,
+  dd {
+    padding-top: 6px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-extrabold;
+    color: $color-deep-navy;
+  }
+}
+
+// --- Progress bars ---
+.spend-progress {
+  height: 14px;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-canvas;
+  overflow: hidden;
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background-color: $color-primary-blue;
+  }
+}
+
+.spend-cycle {
+  p {
+    margin: 0;
+  }
+
+  &__dates {
+    font-family: $font-family-heading;
+    font-size: $font-size-18;
+    font-weight: $font-weight-extrabold;
+  }
+
+  .spend-progress {
+    margin: 12px 0 8px;
+  }
+
+  &__text {
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+
+  & + .spend-facts {
+    margin: 10px 0 14px;
+  }
+}
+
+.spend-loan {
+  .neo-window-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  &__label {
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+
+  &__balance {
+    margin-top: -8px !important;
+    font-family: $font-family-heading;
+    font-size: 26px;
+    font-weight: $font-weight-extrabold;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  &__due {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semibold;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  &__manage {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+  }
+}
+
+.spend-tag {
+  font-size: 11px;
+  white-space: nowrap;
+
+  &--plain {
+    background-color: $color-white;
+  }
+
+  &--lime {
+    background-color: $color-accent-lime;
+  }
+
+  &--success {
+    background-color: $color-fresh-green;
+    color: $color-white;
+  }
+
+  &--danger {
+    background-color: $color-error-red;
+    color: $color-white;
+  }
+}
+
+// --- Category bars ---
+.spend-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    width: 100%;
+    padding: 6px 8px;
+    background: none;
+    border: 2px solid transparent;
+    border-radius: $radius-6;
+    font: inherit;
+    font-size: $font-size-14;
+    color: $color-deep-navy;
+    text-align: left;
+
+    &--selected {
+      background-color: $color-canvas;
+      border-color: $color-deep-navy;
+    }
+  }
+
+  button.spend-bars__row {
+    cursor: pointer;
+
+    &:hover {
+      background-color: $color-canvas;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  &__value {
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+
+    small {
+      display: inline-block;
+      min-width: 32px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-medium;
+      color: $color-text-muted;
+      text-align: right;
+    }
+  }
+
+  &__track {
+    grid-column: 1 / -1;
+    height: 10px;
+    background-color: $color-subtle-border;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background-color: $color-primary-blue;
+  }
+}
+
+// --- Monthly savings chart ---
+.spend-chart {
+  display: flex;
+  gap: 8px;
+  height: 230px;
+  overflow-x: auto;
+
+  &__col {
+    flex: 1 0 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0;
+    background: none;
+    border: none;
+    border-radius: $radius-6;
+    font: inherit;
+    color: $color-deep-navy;
+    cursor: pointer;
+
+    &:hover .spend-chart__bar {
+      background-color: $color-secondary-blue;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $color-deep-navy;
+      outline-offset: -3px;
+    }
+
+    &--selected .spend-chart__bar,
+    &--selected:hover .spend-chart__bar {
+      background-color: $color-accent-lime;
+    }
+
+    &--selected .spend-chart__month {
+      background-color: $color-accent-lime;
+      border-radius: 0 0 $radius-6 $radius-6;
+    }
+  }
+
+  &__slot {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding-top: 22px; // room for the label above the tallest bar
+    border-bottom: $border-navy;
+  }
+
+  &__value {
+    margin: -20px 0 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    line-height: 16px;
+    white-space: nowrap;
+  }
+
+  &__bar {
+    width: 60%;
+    max-width: 44px;
+    background-color: $color-primary-blue;
+    border: $border-navy;
+    border-bottom: none;
+    border-radius: $radius-4 $radius-4 0 0;
+
+    &[style*='height: 0%'] {
+      display: none;
+    }
+  }
+
+  &__month {
+    padding: 6px 0;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    text-align: center;
+
+    small {
+      display: block;
+      font-size: 11px;
+      font-weight: $font-weight-medium;
+      color: $color-text-muted;
+    }
+  }
+}
+
+// --- Forms ---
+.spend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  &__pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .alert p,
+  .form-hint {
+    margin: 0;
+  }
+
+  .form-textarea {
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-white;
+    box-shadow: $shadow-xs;
+  }
+}
+
+.spend-rupee {
+  font-size: $font-size-16;
+  font-weight: $font-weight-bold;
+}
+
+.spend-category-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  > .form-group,
+  &__new {
+    width: 100%;
+  }
+
+  &__new {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+
+    .form-group {
+      flex: 1;
+    }
+  }
+}
+
+.spend-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-weight: $font-weight-bold;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: $color-deep-navy;
+  }
+}
+
+.spend-link-btn {
+  padding: 2px 0;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: $font-size-13;
+  font-weight: $font-weight-bold;
+  color: $color-primary-blue;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.spend-dates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.spend-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .card {
+    height: 120px;
+  }
+}
+
+.spend-error {
+  align-items: center;
+
+  .alert__content {
+    flex: 1;
+  }
+}

@@ -13,6 +13,7 @@ const Someday = lazy(() => import('../features/someday/pages/Someday.jsx').then(
 const Dayflow = lazy(() => import('../features/dayflow/pages/Dayflow.jsx').then((m) => ({ default: m.Dayflow })));
 const GymFlow = lazy(() => import('../features/gymflow/pages/GymFlow.jsx').then((m) => ({ default: m.GymFlow })));
 const GoodBits = lazy(() => import('../features/goodbits/pages/GoodBits.jsx').then((m) => ({ default: m.GoodBits })));
+const SpendWise = lazy(() => import('../features/spendwise/pages/SpendWise.jsx').then((m) => ({ default: m.SpendWise })));
 const Profile = lazy(() => import('../features/profile/pages/Profile.jsx').then((m) => ({ default: m.Profile })));
 
 function PageFallback() {
@@ -63,6 +64,7 @@ export function AppRoutes() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/dayflow" element={<Dayflow />} />
           <Route path="/gymflow" element={<GymFlow />} />
+          <Route path="/spendwise/:section?" element={<SpendWise />} />
           <Route path="/someday" element={<Someday />} />
           <Route path="/goodbits" element={<GoodBits />} />
           <Route path="/profile" element={<Profile />} />

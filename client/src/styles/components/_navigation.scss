@@ -319,6 +319,11 @@
     align-items: center;
     justify-content: space-between;
     gap: $spacing-md;
+
+    @media (max-width: #{$bp-laptop - 1px}) {
+      padding: 0 $spacing-md;
+      gap: 10px;
+    }
   }
 
   &__left {
@@ -341,6 +346,11 @@
       letter-spacing: -0.03em;
       color: $color-deep-navy;
       text-transform: uppercase;
+      white-space: nowrap;
+
+      @media (max-width: #{$bp-laptop - 1px}) {
+        font-size: 16px;
+      }
     }
 
     &-badge {
@@ -352,16 +362,12 @@
       padding: 3px 10px;
       border-radius: $radius-6;
       box-shadow: 2px 2px 0 $color-deep-navy;
-      max-width: 180px;
+      max-width: 140px;
       text-transform: uppercase;
       @include truncate;
 
+      // The seven links need the room; the Space name is also in the profile menu
       @media (max-width: #{$bp-desktop - 1px}) {
-        max-width: 110px;
-      }
-
-      // Tablet: the six links need the room; the Space name is in the profile menu
-      @media (max-width: #{$bp-laptop - 1px}) {
         display: none;
       }
     }
@@ -550,6 +556,10 @@
   border-radius: $radius-card;
   border: $border-navy;
 
+  @media (max-width: #{$bp-laptop - 1px}) {
+    gap: 2px;
+  }
+
   &__link {
     display: inline-flex;
     align-items: center;
@@ -565,13 +575,13 @@
     transition: background-color $transition-fast, color $transition-fast;
 
     @media (max-width: #{$bp-desktop - 1px}) {
-      padding: 6px 10px;
+      padding: 6px 8px;
     }
 
     @media (max-width: #{$bp-laptop - 1px}) {
-      padding: 6px 8px;
-      font-size: $font-size-12;
-      letter-spacing: 0.02em;
+      padding: 6px;
+      font-size: $font-size-11;
+      letter-spacing: 0;
     }
 
     &:hover:not(&--active) {
@@ -685,5 +695,11 @@
     line-height: 1;
     white-space: nowrap;
     overflow: visible;
+
+    // Seven tabs on a phone
+    @media (max-width: 430px) {
+      font-size: 10px;
+      letter-spacing: -0.02em;
+    }
   }
 }
