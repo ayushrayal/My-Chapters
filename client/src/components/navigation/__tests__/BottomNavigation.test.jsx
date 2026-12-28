@@ -3,84 +3,46 @@ import { describe, it, expect } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { BottomNavigation } from '../BottomNavigation.jsx';
 
+function open(path) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <BottomNavigation />
+    </MemoryRouter>
+  );
+  return screen.getAllByRole('link');
+}
+const isActive = (link) => link.className.includes('mobile-bottom-nav__item--active');
+
 describe('BottomNavigation Component', () => {
-  it('renders Home, Dayflow, Someday, and Profile navigation links', () => {
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <BottomNavigation />
-      </MemoryRouter>
-    );
-
-    const nav = screen.getByRole('navigation', { name: /mobile navigation/i });
-    expect(nav).toBeDefined();
-
-    const homeLink = screen.getByRole('link', { name: /home/i });
-    const dayflowLink = screen.getByRole('link', { name: /dayflow/i });
-    const gymflowLink = screen.getByRole('link', { name: /gymflow/i });
-    const somedayLink = screen.getByRole('link', { name: /someday/i });
-    const goodbitsLink = screen.getByRole('link', { name: /good bits/i });
-    const profileLink = screen.getByRole('link', { name: /profile/i });
-
-    expect(homeLink).toBeDefined();
-    expect(dayflowLink).toBeDefined();
-    expect(gymflowLink).toBeDefined();
-    expect(somedayLink).toBeDefined();
-    expect(goodbitsLink).toBeDefined();
-    expect(profileLink).toBeDefined();
-    expect(homeLink.getAttribute('href')).toBe('/dashboard');
-    expect(dayflowLink.getAttribute('href')).toBe('/dayflow');
-    expect(gymflowLink.getAttribute('href')).toBe('/gymflow');
-    expect(somedayLink.getAttribute('href')).toBe('/someday');
-    expect(goodbitsLink.getAttribute('href')).toBe('/goodbits');
-    expect(profileLink.getAttribute('href')).toBe('/profile');
+  it('has the six sections in order, without Profile', () => {
+    const links = open('/dashboard');
+    expect(screen.getByRole('navigation', { name: /mobile navigation/i })).toBeDefined();
+    expect(links.map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([
+      ['Home', '/dashboard'],
+      ['Dayflow', '/dayflow'],
+      ['GymFlow', '/gymflow'],
+      ['SpendWise', '/spendwise'],
+      ['Someday', '/someday'],
+      ['Good Bits', '/goodbits']
+    ]);
   });
 
-  it('marks Someday as active when on /someday', () => {
-    render(
-      <MemoryRouter initialEntries={['/someday']}>
-        <BottomNavigation />
-      </MemoryRouter>
-    );
-
-    const homeLink = screen.getByRole('link', { name: /home/i });
-    const somedayLink = screen.getByRole('link', { name: /someday/i });
-    const profileLink = screen.getByRole('link', { name: /profile/i });
-
-    expect(somedayLink.className).toContain('mobile-bottom-nav__item--active');
-    expect(homeLink.className).not.toContain('mobile-bottom-nav__item--active');
-    expect(profileLink.className).not.toContain('mobile-bottom-nav__item--active');
+  it('shows icons only, and keeps a name for screen readers', () => {
+    open('/dashboard').forEach((link) => {
+      expect(link.textContent).toBe('');
+      expect(link.querySelectorAll('svg')).toHaveLength(1);
+    });
   });
 
-  it('marks Home as active when on /dashboard', () => {
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <BottomNavigation />
-      </MemoryRouter>
-    );
-
-    const homeLink = screen.getByRole('link', { name: /home/i });
-    const somedayLink = screen.getByRole('link', { name: /someday/i });
-    const profileLink = screen.getByRole('link', { name: /profile/i });
-
-    expect(homeLink.className).toContain('mobile-bottom-nav__item--active');
-    expect(somedayLink.className).not.toContain('mobile-bottom-nav__item--active');
-    expect(profileLink.className).not.toContain('mobile-bottom-nav__item--active');
+  it.each([
+    ['/dashboard', 'Home'],
+    ['/spendwise/expenses', 'SpendWise'],
+    ['/someday', 'Someday']
+  ])('marks only the open section as active on %s', (path, name) => {
+    expect(open(path).filter(isActive).map((link) => link.getAttribute('aria-label'))).toEqual([name]);
   });
 
-  it('marks Profile as active when on /profile', () => {
-    render(
-      <MemoryRouter initialEntries={['/profile']}>
-        <BottomNavigation />
-      </MemoryRouter>
-    );
-
-    const homeLink = screen.getByRole('link', { name: /home/i });
-    const somedayLink = screen.getByRole('link', { name: /someday/i });
-    const profileLink = screen.getByRole('link', { name: /profile/i });
-
-    expect(profileLink.className).toContain('mobile-bottom-nav__item--active');
-    expect(homeLink.className).not.toContain('mobile-bottom-nav__item--active');
-    expect(somedayLink.className).not.toContain('mobile-bottom-nav__item--active');
+  it('marks nothing as active on the profile page', () => {
+    expect(open('/profile').some(isActive)).toBe(false);
   });
 });
-

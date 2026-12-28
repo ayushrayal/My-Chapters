@@ -217,12 +217,18 @@
 
   @include respond-to('laptop') {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto auto 1fr;
+    grid-template-rows: auto 1fr auto;
     align-items: start;
 
-    // Recent transactions beside the two short cards
+    // Recent transactions beside two shorter cards, with loans below
     &__tall {
-      grid-row: span 2;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: stretch;
+    }
+
+    &__end {
+      grid-column: 2;
     }
   }
 }
@@ -268,6 +274,24 @@
   border: $border-navy-dashed;
   border-radius: $radius-card;
   font-weight: $font-weight-semibold;
+}
+
+.spend-cycle-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: $font-size-14;
+  color: $color-text-muted;
+
+  svg {
+    flex-shrink: 0;
+    color: $color-deep-navy;
+  }
+
+  strong {
+    font-weight: $font-weight-extrabold;
+    color: $color-deep-navy;
+  }
 }
 
 .spend-period__text {
@@ -351,6 +375,14 @@
     &--in {
       color: $color-fresh-green;
     }
+
+    &--missing {
+      color: $color-error-red;
+    }
+  }
+
+  &__link {
+    align-self: flex-start;
   }
 
   &__actions {
@@ -462,10 +494,6 @@
     font-size: $font-size-13;
     color: $color-text-muted;
   }
-
-  & + .spend-facts {
-    margin: 10px 0 14px;
-  }
 }
 
 .spend-loan {
@@ -529,9 +557,171 @@
     color: $color-white;
   }
 
+  &--amber {
+    background-color: $color-warning-amber;
+  }
+
   &--danger {
     background-color: $color-error-red;
     color: $color-white;
+  }
+}
+
+// --- Budgets ---
+.spend-budget {
+  p {
+    margin: 0;
+  }
+
+  &__head,
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__head {
+    min-height: 26px;
+    font-size: $font-size-14;
+  }
+
+  &__name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  &__usage {
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__foot {
+    flex-wrap: wrap;
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+
+  .spend-progress {
+    position: relative;
+    margin: 6px 0;
+  }
+
+  // From the budget limit to the end of the bar
+  &__excess {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-left: 3px solid $color-deep-navy;
+    background: repeating-linear-gradient(45deg, $color-error-red 0 4px, $color-error-active 4px 8px);
+  }
+
+  &--warning .spend-progress__fill,
+  &--full .spend-progress__fill {
+    background-color: $color-warning-amber;
+  }
+
+  &--over {
+    .spend-progress__fill {
+      background-color: $color-error-red;
+    }
+
+    .spend-budget__usage,
+    .spend-budget__remaining,
+    .spend-budget__alert {
+      font-weight: $font-weight-bold;
+      color: $color-error-red;
+    }
+
+    .spend-budget__alert {
+      font-size: $font-size-13;
+    }
+  }
+}
+
+.spend-budgets {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+
+  > * {
+    width: 100%;
+  }
+
+  > .spend-link-btn {
+    width: auto;
+  }
+
+  &__totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin: 0;
+
+    @include respond-to('tablet') {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    dt {
+      font-size: $font-size-13;
+      color: $color-text-muted;
+    }
+
+    dd {
+      margin: 2px 0 0;
+      font-size: $font-size-16;
+      font-weight: $font-weight-extrabold;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__exceeded dd {
+    color: $color-error-red;
+  }
+
+  &__missing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 10px 12px;
+    border: $border-navy-dashed;
+    border-radius: $radius-6;
+    font-size: $font-size-14;
+
+    p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__list {
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px 28px;
+    margin: 0;
+    padding: 0;
+
+    .spend-page > .spend-section > .neo-window-card & {
+      @include respond-to('tablet') {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  }
+
+  &__emi {
+    padding-top: 14px;
+    border-top: $border-navy;
   }
 }
 
@@ -740,11 +930,12 @@
 
   &__new {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: 8px;
 
     .form-group {
-      flex: 1;
+      flex: 1 1 150px;
     }
   }
 }

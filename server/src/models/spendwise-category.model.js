@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { SPENDWISE_CATEGORY_TYPE_VALUES } from '../constants/spendwise.js';
-import { ownerFields } from './spendwise-fields.js';
+import { SPENDWISE_CATEGORY_TYPE, SPENDWISE_CATEGORY_TYPE_VALUES } from '../constants/spendwise.js';
+import { amountField, dateField, ownerFields } from './spendwise-fields.js';
 
 const spendwiseCategorySchema = new mongoose.Schema(
   {
@@ -17,7 +17,20 @@ const spendwiseCategorySchema = new mongoose.Schema(
       maxlength: [60, 'Category name cannot exceed 60 characters']
     },
     nameNormalized: { type: String, required: true, trim: true, lowercase: true },
-    isSystem: { type: Boolean, default: false }
+    isSystem: { type: Boolean, default: false },
+    // Expense categories only: the limit for one salary cycle, carried forward until it is changed.
+    // "Other" is created automatically, so it is the only one that can start without a budget.
+    budget: {
+      ...amountField('Budget amount'),
+      required: [
+        function needsBudget() {
+          return this.type === SPENDWISE_CATEGORY_TYPE.EXPENSE && !this.isSystem;
+        },
+        'Budget amount is required'
+      ]
+    },
+    // Every change of the budget, oldest first, so closed cycles keep the budget they ended with
+    budgetHistory: [{ _id: false, amount: amountField('Budget amount'), changedOn: dateField() }]
   },
   { timestamps: true }
 );

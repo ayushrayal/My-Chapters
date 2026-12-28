@@ -1,3 +1,4 @@
+import { SpendwiseBudgetService } from '../services/spendwise-budget.service.js';
 import { SpendwiseCategoryService } from '../services/spendwise-category.service.js';
 import { SpendwiseDashboardService } from '../services/spendwise-dashboard.service.js';
 import { savingService } from '../services/spendwise-entry.service.js';
@@ -50,6 +51,13 @@ export class SpendwiseSalaryController {
     const data = await SpendwiseSalaryService.deleteRecord(scope, req.params.id, today);
     return ApiResponse.success(res, 'Salary record deleted successfully', data);
   }
+
+  /** GET /api/spendwise/salary/records/:id/budgets */
+  static async getBudgets(req, res) {
+    const { scope, today } = context(req);
+    const data = await SpendwiseBudgetService.getForCycle(scope, req.params.id, today);
+    return ApiResponse.success(res, 'Cycle budgets retrieved successfully', data);
+  }
 }
 
 /** Handlers shared by /expenses, /income and /savings. */
@@ -90,14 +98,16 @@ export class SpendwiseCategoryController {
 
   /** POST /api/spendwise/categories/:type */
   static async create(req, res) {
-    const data = await SpendwiseCategoryService.create(ownerScope(req.user), req.validatedParams.type, req.body.name);
+    const { scope, today } = context(req);
+    const data = await SpendwiseCategoryService.create(scope, req.validatedParams.type, req.body, today);
     return ApiResponse.created(res, 'Category created successfully', data);
   }
 
   /** PATCH /api/spendwise/categories/:type/:id */
-  static async rename(req, res) {
+  static async update(req, res) {
+    const { scope, today } = context(req);
     const { type, id } = req.validatedParams;
-    const data = await SpendwiseCategoryService.rename(ownerScope(req.user), type, id, req.body.name);
+    const data = await SpendwiseCategoryService.update(scope, type, id, req.body, today);
     return ApiResponse.success(res, 'Category updated successfully', data);
   }
 

@@ -1,5 +1,6 @@
 import { NavLink } from 'react-router-dom';
 
+/** Icons only; Profile is opened from the avatar in the top bar. */
 export function MobileBottomNavigation({ className = '' }) {
   const navItems = [
     {
@@ -124,26 +125,6 @@ export function MobileBottomNavigation({ className = '' }) {
           <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z" />
         </svg>
       )
-    },
-    {
-      to: '/profile',
-      label: 'Profile',
-      icon: (
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-      )
     }
   ];
 
@@ -154,12 +135,12 @@ export function MobileBottomNavigation({ className = '' }) {
           <NavLink
             key={item.to}
             to={item.to}
+            aria-label={item.label}
             className={({ isActive }) =>
               `mobile-bottom-nav__item ${isActive ? 'mobile-bottom-nav__item--active' : ''}`
             }
           >
             <span className="mobile-bottom-nav__icon-wrapper">{item.icon}</span>
-            <span className="mobile-bottom-nav__label">{item.label}</span>
           </NavLink>
         ))}
       </div>

@@ -5,9 +5,11 @@ import { SegmentedFilter } from '../../../components/common/FilterControl/Segmen
 import { WindowCard } from '../../../components/common/WindowCard.jsx';
 import { useSpendDashboard } from '../hooks/useSpendwise.js';
 import { describeDue, formatDate, formatMoney, plural } from '../utils/format.js';
+import { BudgetOverview } from './BudgetOverview.jsx';
 import { CategoryBars } from './CategoryBars.jsx';
-import { CycleProgress } from './CycleProgress.jsx';
+import { CycleLine } from './CycleProgress.jsx';
 import { DueTag } from './DueTag.jsx';
+import { ExpenseCategoriesModal } from './ExpenseCategoriesModal.jsx';
 import { PayLoanModal } from './LoanForms.jsx';
 import { ConfirmSalaryModal, SalarySetupModal } from './SalaryForms.jsx';
 import { SectionState } from './SectionState.jsx';
@@ -102,7 +104,7 @@ function BalanceBreakdown({ figures }) {
 export function DashboardSection({ today }) {
   const query = useSpendDashboard(today);
   const [period, setPeriod] = useState('cycle');
-  const [dialog, setDialog] = useState(null); // 'setup' | 'confirm' | { loan }
+  const [dialog, setDialog] = useState(null); // 'setup' | 'confirm' | 'budgets' | { loan }
 
   const data = query.data;
   const isCycle = period === 'cycle' && Boolean(data?.cycle);
@@ -117,9 +119,11 @@ export function DashboardSection({ today }) {
             <SalaryPrompt salary={data.salary} onOpen={setDialog} />
 
             <div className="spend-period">
-              <p className="spend-period__text">
-                {isCycle ? `Current salary cycle, from ${formatDate(data.salary.currentCycle.startDate)}` : 'All records so far'}
-              </p>
+              {data.cycle ? (
+                <CycleLine cycle={data.salary.currentCycle} nextExpectedDate={data.salary.nextExpectedDate} today={today} />
+              ) : (
+                <p className="spend-period__text">All records so far</p>
+              )}
               {data.cycle && (
                 <SegmentedFilter
                   ariaLabel="Period for the figures below"
@@ -151,32 +155,11 @@ export function DashboardSection({ today }) {
               />
             </div>
 
+            <BudgetOverview budgets={data.budgets} onManage={() => setDialog('budgets')} />
+
             <div className="spend-grid">
               <WindowCard title="How the balance is worked out">
                 <BalanceBreakdown figures={figures} />
-              </WindowCard>
-
-              <WindowCard title="Current salary cycle">
-                {data.salary.currentCycle ? (
-                  <>
-                    <CycleProgress cycle={data.salary.currentCycle} today={today} />
-                    <dl className="spend-facts">
-                      <div>
-                        <dt>Salary this cycle</dt>
-                        <dd>{formatMoney(data.salary.currentCycle.amount)}</dd>
-                      </div>
-                      <div>
-                        <dt>Next salary expected</dt>
-                        <dd>{formatDate(data.salary.nextExpectedDate)}</dd>
-                      </div>
-                    </dl>
-                    <Button variant="secondary" size="sm" onClick={() => setDialog('confirm')}>
-                      Confirm Salary Received
-                    </Button>
-                  </>
-                ) : (
-                  <p className="spend-empty-text">Your cycle starts on the day you confirm your salary.</p>
-                )}
               </WindowCard>
 
               <WindowCard title="Recent transactions" className="spend-grid__tall">
@@ -218,7 +201,11 @@ export function DashboardSection({ today }) {
                 )}
               </WindowCard>
 
-              <WindowCard title="Loans" action={<Link to="/spendwise/loans" className="spend-link-btn">See all</Link>}>
+              <WindowCard
+                title="Loans"
+                className="spend-grid__end"
+                action={<Link to="/spendwise/loans" className="spend-link-btn">See all</Link>}
+              >
                 {data.loans.activeCount + data.loans.completedCount === 0 ? (
                   <p className="spend-empty-text">No loans added.</p>
                 ) : (
@@ -248,6 +235,7 @@ export function DashboardSection({ today }) {
           onClose={() => setDialog(null)}
         />
       )}
+      {dialog === 'budgets' && <ExpenseCategoriesModal onClose={() => setDialog(null)} />}
       {dialog?.loan && <PayLoanModal loan={dialog.loan} today={today} onClose={() => setDialog(null)} />}
     </section>
   );

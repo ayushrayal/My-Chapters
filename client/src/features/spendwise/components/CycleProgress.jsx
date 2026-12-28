@@ -1,10 +1,31 @@
 import { getDateRangeArray } from '../../../utils/date-utils.js';
-import { formatDate, plural } from '../utils/format.js';
+import { formatDate, formatShortDate, plural } from '../utils/format.js';
+import { BanknoteIcon } from './SpendIcons.jsx';
+
+const cycleDays = (cycle, today) => ({
+  totalDays: getDateRangeArray(cycle.startDate, cycle.plannedEndDate).length,
+  dayNumber: getDateRangeArray(cycle.startDate, today).length
+});
+
+/** The current cycle in one line, for the dashboard. */
+export function CycleLine({ cycle, nextExpectedDate, today }) {
+  const { totalDays, dayNumber } = cycleDays(cycle, today);
+  return (
+    <p className="spend-cycle-line">
+      <BanknoteIcon size={18} />
+      <span>
+        <strong>
+          Salary cycle {formatShortDate(cycle.startDate)} – {cycle.isExtended ? 'now' : formatShortDate(cycle.plannedEndDate)}
+        </strong>
+        {` · Day ${dayNumber}${cycle.isExtended ? '' : ` of ${totalDays}`} · Next salary ${formatShortDate(nextExpectedDate)}`}
+      </span>
+    </p>
+  );
+}
 
 /** Dates of the current cycle and how far along it is. */
 export function CycleProgress({ cycle, today }) {
-  const totalDays = getDateRangeArray(cycle.startDate, cycle.plannedEndDate).length;
-  const dayNumber = getDateRangeArray(cycle.startDate, today).length;
+  const { totalDays, dayNumber } = cycleDays(cycle, today);
   const daysLeft = totalDays - dayNumber;
 
   return (

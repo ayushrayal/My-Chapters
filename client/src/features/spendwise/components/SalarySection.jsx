@@ -9,6 +9,7 @@ import { WindowCard } from '../../../components/common/WindowCard.jsx';
 import { useSalary, useSpendwiseAction } from '../hooks/useSpendwise.js';
 import { spendwiseApi } from '../services/spendwise.api.js';
 import { formatDate, formatMoney, formatShortDate, ordinal, plural } from '../utils/format.js';
+import { CycleBudgetsModal } from './BudgetOverview.jsx';
 import { CycleProgress } from './CycleProgress.jsx';
 import { DeleteDialog } from './DeleteDialog.jsx';
 import { ConfirmSalaryModal, ExpectedDateModal, SalarySetupModal, UpgradeSalaryModal } from './SalaryForms.jsx';
@@ -111,6 +112,14 @@ export function SalarySection({ today }) {
                           {arrivalText(cycle.daysFromExpected)}
                           {cycle.closedOn && ` · Closed on ${formatDate(cycle.closedOn)}`}
                         </span>
+                        <button
+                          type="button"
+                          className="spend-link-btn spend-row__link"
+                          aria-label={`Budgets of the cycle from ${formatDate(cycle.startDate)}`}
+                          onClick={() => setDialog({ name: 'budgets', cycle })}
+                        >
+                          Budgets
+                        </button>
                       </div>
                       <span className="spend-row__amount">{formatMoney(cycle.amount)}</span>
                       <div className="spend-row__actions">
@@ -165,6 +174,7 @@ export function SalarySection({ today }) {
           onClose={close}
         />
       )}
+      {dialog?.name === 'budgets' && <CycleBudgetsModal cycle={dialog.cycle} onClose={close} />}
       {dialog?.name === 'delete' && (
         <DeleteDialog
           title="Delete salary record"

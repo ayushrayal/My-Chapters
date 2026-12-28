@@ -7,12 +7,15 @@ import { env } from '../src/config/env.js';
 import {
   addDays,
   addMonths,
+  budgetOn,
   buildSalaryCycles,
   calculateBalance,
   dayInMonth,
   firstDueMonth,
   nextSalaryDate,
   resolveExpectedDate,
+  summarizeBudget,
+  summarizeBudgets,
   summarizeLoan
 } from '../src/utils/spendwise-calculations.js';
 import { clearTestDatabase, setupTestDatabase, teardownTestDatabase } from './setup.js';
@@ -143,6 +146,49 @@ test('SpendWise - balance formula subtracts loan payments once', () => {
   assert.equal(calculateBalance({ salary: 50000, income: 5000, expenses: 12000.1, savings: 3000.2, loanPayments: 4000 }), 35999.7);
 });
 
+describe('SpendWise - Budget rules', () => {
+  const usage = (budget, spent) => {
+    const row = summarizeBudget(budget, spent);
+    return [row.usage, row.remaining, row.status];
+  };
+
+  test('usage, remaining amount and status follow the spending and are never capped', () => {
+    assert.deepEqual(usage(7000, 3500), [50, 3500, 'NORMAL']);
+    assert.deepEqual(usage(1000, 799.9), [79.99, 200.1, 'NORMAL']);
+    assert.deepEqual(usage(1000, 800), [80, 200, 'WARNING']);
+    assert.deepEqual(usage(2000, 2000), [100, 0, 'FULL']);
+    assert.deepEqual(usage(3000, 3300), [110, -300, 'OVER']);
+    assert.deepEqual(usage(7000, 8000), [114.29, -1000, 'OVER']);
+    assert.deepEqual(usage(100, 1000), [1000, -900, 'OVER']);
+    assert.deepEqual(usage(undefined, 50), [null, null, 'NOT_SET']);
+  });
+
+  test('rounding never makes a budget look full before it is, or hides that it is exceeded', () => {
+    assert.deepEqual(usage(1000000, 999999.99), [99.99, 0.01, 'WARNING']);
+    assert.deepEqual(usage(1000000, 1000000.01), [100.01, -0.01, 'OVER']);
+  });
+
+  test('EMI usage is measured against a fixed 5,000 for each cycle', () => {
+    const emi = (loanPayments) => {
+      const row = summarizeBudgets({ categories: [], totals: [], loanPayments }).emi;
+      return [row.budget, row.usage, row.remaining, row.status];
+    };
+    assert.deepEqual(emi(0), [5000, 0, 5000, 'NORMAL']);
+    assert.deepEqual(emi(2500), [5000, 50, 2500, 'NORMAL']);
+    assert.deepEqual(emi(5000), [5000, 100, 0, 'FULL']);
+    assert.deepEqual(emi(5500), [5000, 110, -500, 'OVER']);
+    assert.deepEqual(emi(6000), [5000, 120, -1000, 'OVER']);
+  });
+
+  test('a closed cycle keeps the budget it ended with', () => {
+    const category = { budgetHistory: [{ amount: 7000, changedOn: '2026-12-10' }, { amount: 9000, changedOn: '2027-01-10' }] };
+    assert.equal(budgetOn(category, '2026-12-09'), null);
+    assert.equal(budgetOn(category, '2027-01-09'), 7000);
+    assert.equal(budgetOn(category, '2027-01-10'), 9000);
+    assert.equal(budgetOn({}, '2027-01-10'), null, 'categories from before budgets existed');
+  });
+});
+
 // ---------------------------------------------------------------------------------------------
 // API
 // ---------------------------------------------------------------------------------------------
@@ -245,9 +291,9 @@ describe('SpendWise - API', () => {
   });
 
   test('expenses: add, edit, delete, categories, filters and totals', async () => {
-    const food = await ok('post', '/categories/expense', { name: 'Food' });
-    await call('post', '/categories/expense', { name: ' food ' }, { status: 409 });
-    await call('post', '/categories/expense', { name: 'Other' }, { status: 409 });
+    const food = await ok('post', '/categories/expense', { name: 'Food', budget: 2000 });
+    await call('post', '/categories/expense', { name: ' food ', budget: 100 }, { status: 409 });
+    await call('post', '/categories/expense', { name: 'Other', budget: 100 }, { status: 409 });
 
     const other = await ok('post', '/expenses', { amount: 100.1, date: today });
     assert.equal(other.category.name, 'Other', 'the default category');
@@ -276,7 +322,7 @@ describe('SpendWise - API', () => {
   });
 
   test('deleting a category moves its records to Other', async () => {
-    const travel = await ok('post', '/categories/expense', { name: 'Travel' });
+    const travel = await ok('post', '/categories/expense', { name: 'Travel', budget: 500 });
     await ok('post', '/expenses', { amount: 70, date: today, categoryId: travel.id });
     assert.equal((await ok('patch', `/categories/expense/${travel.id}`, { name: 'Trips' })).name, 'Trips');
     assert.deepEqual(await ok('delete', `/categories/expense/${travel.id}`), { movedItems: 1 });
@@ -418,10 +464,143 @@ describe('SpendWise - API', () => {
     assert.equal(data.loans.totalOutstanding, 16000);
   });
 
+  const addCategory = (name, budget) => ok('post', '/categories/expense', { name, budget });
+  const spend = (amount, date, category) => ok('post', '/expenses', { amount, date, categoryId: category?.id });
+  const budgetOf = (budgets, name) => {
+    const { budget, spent, remaining, usage, status } = budgets.categories.find((row) => row.name === name);
+    return { budget, spent, remaining, usage, status };
+  };
+
+  test('an expense category cannot be saved without a valid budget', async () => {
+    for (const budget of [undefined, null, 0, -100, '500', 10.123, 5e12]) {
+      const res = await call('post', '/categories/expense', { name: 'Family', budget }, { status: 400 });
+      assert.equal(res.errors[0].field, 'budget', String(budget));
+    }
+    await call('post', '/categories/expense', { budget: 7000 }, { status: 400 });
+    assert.deepEqual((await ok('get', '/categories/expense')).map((c) => c.name), ['Other']);
+
+    const family = await addCategory('Family', 7000);
+    assert.equal(family.budget, 7000);
+    assert.equal('budget' in (await ok('post', '/categories/income', { name: 'Freelance' })), false, 'income has no budgets');
+  });
+
+  test('budgets can be edited, also for Other, and are validated', async () => {
+    const family = await addCategory('Family', 7000);
+    const path = `/categories/expense/${family.id}`;
+    assert.equal((await ok('patch', path, { budget: 7500.5 })).budget, 7500.5);
+    const renamed = await ok('patch', path, { name: 'Home' });
+    assert.deepEqual([renamed.name, renamed.budget], ['Home', 7500.5]);
+    for (const budget of [null, 0, -1, 'abc']) await call('patch', path, { budget }, { status: 400 });
+    await call('patch', path, {}, { status: 400 });
+
+    const other = (await ok('get', '/categories/expense')).find((c) => c.isSystem);
+    assert.equal(other.budget, null, 'no amount is made up for the automatic category');
+    assert.equal((await ok('patch', `/categories/expense/${other.id}`, { budget: 3000 })).budget, 3000);
+    await call('patch', `/categories/expense/${other.id}`, { name: 'Misc' }, { status: 400 });
+  });
+
+  test('a category from before budgets existed must get one with its first change', async () => {
+    const family = await addCategory('Family', 7000);
+    await mongoose.models.SpendwiseCategory.collection.updateOne({ name: 'Family' }, { $unset: { budget: '', budgetHistory: '' } });
+    await setSalary();
+    await ok('post', '/salary/records', { receivedDate: day(-1) });
+    await spend(100, today, family);
+    assert.deepEqual(budgetOf((await dashboard()).budgets, 'Family'), { budget: null, spent: 100, remaining: null, usage: null, status: 'NOT_SET' });
+    const res = await call('patch', `/categories/expense/${family.id}`, { name: 'Home' }, { status: 400 });
+    assert.equal(res.errors[0].field, 'budget');
+    assert.equal((await ok('patch', `/categories/expense/${family.id}`, { name: 'Home', budget: 400 })).budget, 400);
+    assert.equal(budgetOf((await dashboard()).budgets, 'Home').usage, 25);
+  });
+
+  test('category usage counts only the expenses of the current cycle', async () => {
+    const family = await addCategory('Family', 7000);
+    const food = await addCategory('Food', 2000);
+    assert.equal((await dashboard()).budgets, null, 'no cycle before the first salary');
+
+    await setSalary();
+    await ok('post', '/salary/records', { receivedDate: day(-10) });
+    await spend(900, day(-11), family);
+    await spend(3500, day(-10), family);
+    await spend(2000, today, food);
+    await spend(50, today);
+
+    let { budgets } = await dashboard();
+    assert.deepEqual(budgetOf(budgets, 'Family'), { budget: 7000, spent: 3500, remaining: 3500, usage: 50, status: 'NORMAL' });
+    assert.deepEqual(budgetOf(budgets, 'Food'), { budget: 2000, spent: 2000, remaining: 0, usage: 100, status: 'FULL' });
+    assert.equal(budgets.totalBudget, 9000);
+    assert.equal(budgets.totalSpent, 5550);
+
+    const extra = await spend(4500, today, family);
+    ({ budgets } = await dashboard());
+    assert.deepEqual(budgetOf(budgets, 'Family'), { budget: 7000, spent: 8000, remaining: -1000, usage: 114.29, status: 'OVER' });
+    assert.equal(budgets.categories[0].name, 'Family', 'the highest usage comes first');
+    await ok('delete', `/expenses/${extra.id}`);
+    assert.equal(budgetOf((await dashboard()).budgets, 'Family').usage, 50);
+  });
+
+  test('confirming salary restarts usage, carries budgets forward and keeps all history', async () => {
+    const family = await addCategory('Family', 7000);
+    // The budget was already in place during the earlier cycle
+    await mongoose.models.SpendwiseCategory.updateOne({ name: 'Family' }, { $set: { 'budgetHistory.0.changedOn': day(-60) } });
+    await setSalary();
+    const { currentCycle: first } = await ok('post', '/salary/records', { receivedDate: day(-45) });
+    await spend(6500, day(-3), family);
+    const loan = await ok('post', '/loans', { name: 'Bike', totalAmount: 50000, dueDay: 10 });
+    await ok('post', `/loans/${loan.id}/payments`, { amount: 5500, date: day(-2), time: '10:00' });
+
+    // The next salary is late: the same cycle and its budgets go on, whatever the calendar month
+    let data = await dashboard();
+    assert.equal(data.salary.currentCycle.isExtended, true);
+    assert.equal(budgetOf(data.budgets, 'Family').spent, 6500);
+    assert.deepEqual([data.budgets.emi.usage, data.budgets.emi.status], [110, 'OVER']);
+    const expensesBefore = await ok('get', '/expenses');
+    const paymentsBefore = await ok('get', `/loans/${loan.id}/payments`);
+
+    await ok('post', '/salary/records', { receivedDate: today });
+    await call('post', '/salary/records', { receivedDate: today }, { status: 409 });
+    data = await dashboard();
+    assert.equal(data.salary.currentCycle.startDate, today);
+    assert.deepEqual(budgetOf(data.budgets, 'Family'), { budget: 7000, spent: 0, remaining: 7000, usage: 0, status: 'NORMAL' });
+    assert.deepEqual(data.budgets.emi, { budget: 5000, spent: 0, remaining: 5000, usage: 0, status: 'NORMAL' });
+    assert.deepEqual(await ok('get', '/expenses'), expensesBefore);
+    assert.deepEqual(await ok('get', `/loans/${loan.id}/payments`), paymentsBefore);
+
+    // A later change of the budget does not rewrite the closed cycle
+    await ok('patch', `/categories/expense/${family.id}`, { budget: 9000 });
+    const past = await ok('get', `/salary/records/${first.recordId}/budgets`);
+    assert.equal(past.endDate, day(-1));
+    assert.deepEqual(budgetOf(past, 'Family'), { budget: 7000, spent: 6500, remaining: 500, usage: 92.86, status: 'WARNING' });
+    assert.equal(past.emi.spent, 5500);
+    assert.equal(budgetOf((await dashboard()).budgets, 'Family').budget, 9000);
+  });
+
+  test('two simultaneous confirmations start one new cycle', async () => {
+    await setSalary();
+    const results = await Promise.all([1, 2, 3].map(() => call('post', '/salary/records', { receivedDate: today })));
+    assert.equal(results.filter((res) => res.success).length, 1);
+    assert.equal((await ok('get', '/salary')).cycles.length, 1);
+  });
+
+  test('the EMI budget follows recorded payments and never changes the balance', async () => {
+    await setSalary(50000);
+    await ok('post', '/salary/records', { receivedDate: day(-5) });
+    const bike = await ok('post', '/loans', { name: 'Bike', totalAmount: 20000, dueDay: 10 });
+    const phone = await ok('post', '/loans', { name: 'Phone', totalAmount: 20000, dueDay: 10 });
+    const pay = (loan, amount) => ok('post', `/loans/${loan.id}/payments`, { amount, date: today, time: '10:00' });
+
+    await pay(bike, 2500);
+    assert.equal((await dashboard()).budgets.emi.usage, 50);
+    await pay(phone, 3500);
+    const data = await dashboard();
+    assert.deepEqual(data.budgets.emi, { budget: 5000, spent: 6000, remaining: -1000, usage: 120, status: 'OVER' });
+    assert.equal(data.cycle.balance, 44000, 'payments are subtracted once');
+    assert.equal(data.budgets.totalSpent, 0, 'payments are not category spending');
+  });
+
   test('another account can never see or change these records', async () => {
     await setSalary();
     const salary = await ok('post', '/salary/records', { receivedDate: today });
-    const category = await ok('post', '/categories/expense', { name: 'Private' });
+    const category = await ok('post', '/categories/expense', { name: 'Private', budget: 500 });
     const expense = await ok('post', '/expenses', { amount: 100, date: today, categoryId: category.id });
     const saving = await ok('post', '/savings', { amount: 100, date: today });
     const income = await ok('post', '/income', { amount: 100, date: today });
@@ -438,6 +617,8 @@ describe('SpendWise - API', () => {
       ['patch', `/salary/records/${salary.currentCycle.recordId}`, { amount: 1 }],
       ['delete', `/salary/records/${salary.currentCycle.recordId}`],
       ['patch', `/categories/expense/${category.id}`, { name: 'Mine' }],
+      ['patch', `/categories/expense/${category.id}`, { budget: 1 }],
+      ['get', `/salary/records/${salary.currentCycle.recordId}/budgets`],
       ['delete', `/categories/expense/${category.id}`],
       ['patch', `/loans/${loan.id}`, { name: 'Mine' }],
       ['delete', `/loans/${loan.id}`],

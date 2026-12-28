@@ -31,20 +31,21 @@ router.patch(
   asyncHandler(SpendwiseSalaryController.updateRecord)
 );
 router.delete('/salary/records/:id', validateParams(schemas.idParamSchema), asyncHandler(SpendwiseSalaryController.deleteRecord));
+router.get('/salary/records/:id/budgets', validateParams(schemas.idParamSchema), asyncHandler(SpendwiseSalaryController.getBudgets));
 
 // Expense and income categories
 router.get('/categories/:type', validateParams(schemas.categoryTypeParamSchema), asyncHandler(SpendwiseCategoryController.list));
 router.post(
   '/categories/:type',
   validateParams(schemas.categoryTypeParamSchema),
-  validateBody(schemas.categoryBodySchema),
+  validateBody(schemas.createCategorySchema),
   asyncHandler(SpendwiseCategoryController.create)
 );
 router.patch(
   '/categories/:type/:id',
   validateParams(schemas.categoryParamsSchema),
-  validateBody(schemas.categoryBodySchema),
-  asyncHandler(SpendwiseCategoryController.rename)
+  validateBody(schemas.updateCategorySchema),
+  asyncHandler(SpendwiseCategoryController.update)
 );
 router.delete('/categories/:type/:id', validateParams(schemas.categoryParamsSchema), asyncHandler(SpendwiseCategoryController.remove));
 

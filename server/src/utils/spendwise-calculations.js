@@ -1,9 +1,12 @@
 /**
- * Pure SpendWise rules: salary cycles, expected salary dates and monthly loan dues.
+ * Pure SpendWise rules: salary cycles, expected salary dates, monthly loan dues and budgets.
  * Dates are YYYY-MM-DD strings on the user's own calendar (same convention as Good Bits), so
  * string comparison is date comparison and the server's timezone never matters.
  */
 import {
+  BUDGET_STATUS,
+  BUDGET_WARNING_PERCENT,
+  EMI_BUDGET,
   LOAN_EARLY_PAYMENT_DAYS,
   LOAN_REMINDER_DAYS,
   LOAN_STATUS,
@@ -169,6 +172,66 @@ export function summarizeLoan(loan, payments, today) {
     pendingMonths,
     status,
     hasReminder: !isCompleted && status !== LOAN_STATUS.UP_TO_DATE
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Budgets
+// ---------------------------------------------------------------------------------------------
+
+/** Usage of one budget. Usage is never capped, so 8,000 of 7,000 is 114.29%. */
+export function summarizeBudget(budget, spentAmount) {
+  const spent = roundMoney(spentAmount);
+  if (!budget) return { budget: null, spent, remaining: null, usage: null, status: BUDGET_STATUS.NOT_SET };
+
+  // The status compares amounts, and rounding never moves the shown percentage across 100
+  let usage = roundMoney((spent / budget) * 100);
+  let status = BUDGET_STATUS.FULL;
+  if (spent > budget) {
+    usage = Math.max(usage, 100.01);
+    status = BUDGET_STATUS.OVER;
+  } else if (spent < budget) {
+    usage = Math.min(usage, 99.99);
+    status = usage >= BUDGET_WARNING_PERCENT ? BUDGET_STATUS.WARNING : BUDGET_STATUS.NORMAL;
+  }
+  return { budget, spent, remaining: roundMoney(budget - spent), usage, status };
+}
+
+/** The budget a category had at the end of a given day, or null if it had none yet. */
+export function budgetOn(category, date) {
+  const changes = (category.budgetHistory || []).filter((change) => change.changedOn <= date);
+  return changes.length ? changes[changes.length - 1].amount : null;
+}
+
+/**
+ * Budgets of one salary cycle. Nothing is stored or reset: a new cycle starts at 0 because only
+ * records from its first day on are passed in. `endDate` is set for a closed cycle.
+ * @param {{ categories: Array, totals: Array<{ id: string, total: number }>, loanPayments: number, endDate?: string | null }} cycle
+ */
+export function summarizeBudgets({ categories, totals, loanPayments, endDate = null }) {
+  const spentById = new Map(categories.map((category) => [category._id.toString(), 0]));
+  const otherId = categories.find((category) => category.isSystem)?._id.toString();
+  for (const { id, total } of totals) {
+    const key = spentById.has(id) ? id : otherId;
+    spentById.set(key, spentById.get(key) + total);
+  }
+
+  const rows = categories
+    .map((category) => {
+      const id = category._id.toString();
+      const budget = endDate ? budgetOn(category, endDate) : category.budget;
+      return { id, name: category.name, ...summarizeBudget(budget, spentById.get(id)) };
+    })
+    // Categories that did not exist yet are not part of a closed cycle
+    .filter((row) => !endDate || row.budget !== null || row.spent > 0)
+    .sort((a, b) => (b.usage ?? -1) - (a.usage ?? -1) || a.name.localeCompare(b.name));
+
+  const add = (field) => roundMoney(rows.reduce((sum, row) => sum + (row[field] || 0), 0));
+  return {
+    categories: rows,
+    totalBudget: add('budget'),
+    totalSpent: add('spent'),
+    emi: summarizeBudget(EMI_BUDGET, loanPayments)
   };
 }
 

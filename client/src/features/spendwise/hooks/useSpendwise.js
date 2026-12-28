@@ -44,6 +44,7 @@ export const useLoans = (today) => useSpendQuery('loans', today, spendwiseApi.ge
 
 export const useMonthlySavings = () => useSpendQuery('savings-monthly', null, spendwiseApi.getMonthlySavings);
 export const useCategories = (type) => useSpendQuery('categories', type, () => spendwiseApi.getCategories(type));
+export const useCycleBudgets = (recordId) => useSpendQuery('cycle-budgets', recordId, () => spendwiseApi.getCycleBudgets(recordId));
 export const useLoanPayments = (loanId) => useSpendQuery('loan-payments', loanId, () => spendwiseApi.getLoanPayments(loanId));
 
 /** Expense, income or savings records, 20 at a time. `kind` is 'expense', 'income' or 'saving'. */

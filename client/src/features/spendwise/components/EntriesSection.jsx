@@ -13,6 +13,7 @@ import { formatDate, monthRange, nextMonth, plural } from '../utils/format.js';
 import { CategoryBars } from './CategoryBars.jsx';
 import { EntryFormModal } from './EntryFormModal.jsx';
 import { EntryList } from './EntryList.jsx';
+import { ExpenseCategoriesModal } from './ExpenseCategoriesModal.jsx';
 import { SectionState } from './SectionState.jsx';
 import { SpendStat } from './SpendStat.jsx';
 
@@ -98,7 +99,7 @@ export function EntriesSection({ kind, today }) {
         actions={
           <>
             <Button variant="secondary" onClick={() => setIsManaging(true)}>
-              Categories
+              {kind === 'expense' ? 'Categories & Budgets' : 'Categories'}
             </Button>
             <Button variant="accent" onClick={() => setIsAdding(true)}>
               + {text.add}
@@ -160,12 +161,20 @@ export function EntriesSection({ kind, today }) {
       </SectionState>
 
       {isAdding && <EntryFormModal kind={kind} today={today} onClose={() => setIsAdding(false)} />}
+      {isManaging && kind === 'expense' && (
+        <ExpenseCategoriesModal
+          onClose={() => setIsManaging(false)}
+          onDeleted={(id) => {
+            if (id === categoryId) setCategoryId('ALL');
+          }}
+        />
+      )}
       <CategoryManagementModal
-        isOpen={isManaging}
+        isOpen={isManaging && kind === 'income'}
         onClose={() => setIsManaging(false)}
         categories={categories}
-        onCreateCategory={(name) => runAction(() => spendwiseApi.createCategory(kind, name), 'Category added.')}
-        onUpdateCategory={(id, name) => runAction(() => spendwiseApi.updateCategory(kind, id, name), 'Category renamed.')}
+        onCreateCategory={(name) => runAction(() => spendwiseApi.createCategory(kind, { name }), 'Category added.')}
+        onUpdateCategory={(id, name) => runAction(() => spendwiseApi.updateCategory(kind, id, { name }), 'Category renamed.')}
         onDeleteCategory={async (id) => {
           await runAction(() => spendwiseApi.deleteCategory(kind, id), 'Category deleted. Its records moved to Other.');
           if (id === categoryId) setCategoryId('ALL');

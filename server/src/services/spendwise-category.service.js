@@ -8,13 +8,26 @@ import { isDuplicateKey } from './spendwise-shared.js';
 const recordModel = (type) => (type === SPENDWISE_CATEGORY_TYPE.INCOME ? SpendwiseIncome : SpendwiseExpense);
 const DUPLICATE_MESSAGE = 'A category with this name already exists';
 
+const fieldError = (field, message) => AppError.badRequest('Validation failed', [{ field, message }]);
+const BUDGET_REQUIRED = 'Budget amount is required';
+
 const format = (doc, itemCount = 0) => ({
   id: doc._id.toString(),
   type: doc.type,
   name: doc.name,
   isSystem: Boolean(doc.isSystem),
-  itemCount
+  itemCount,
+  ...(doc.type === SPENDWISE_CATEGORY_TYPE.EXPENSE && { budget: doc.budget ?? null })
 });
+
+/** Sets the budget and remembers the change. Only the last change of a day is kept. */
+function setBudget(category, amount, today) {
+  if (amount === category.budget) return;
+  category.budget = amount;
+  const last = category.budgetHistory.at(-1);
+  if (last?.changedOn === today) last.amount = amount;
+  else category.budgetHistory.push({ amount, changedOn: today });
+}
 
 export class SpendwiseCategoryService {
   /** The default "Other" category, created the first time it is needed. */
@@ -53,26 +66,39 @@ export class SpendwiseCategoryService {
     return category;
   }
 
-  static async create(scope, type, name) {
+  /** Every new expense category needs a budget. Income categories have none. */
+  static async create(scope, type, { name, budget }, today) {
+    const isExpense = type === SPENDWISE_CATEGORY_TYPE.EXPENSE;
+    if (isExpense && budget === undefined) throw fieldError('budget', BUDGET_REQUIRED);
     if (name.toLowerCase() === SPENDWISE_SYSTEM_CATEGORY.NAME_NORMALIZED) throw AppError.conflict(DUPLICATE_MESSAGE);
+    const category = new SpendwiseCategory({ ...scope, type, name, nameNormalized: name.toLowerCase() });
+    if (isExpense) setBudget(category, budget, today);
     try {
-      return format(await SpendwiseCategory.create({ ...scope, type, name, nameNormalized: name.toLowerCase() }));
+      return format(await category.save());
     } catch (error) {
       throw isDuplicateKey(error) ? AppError.conflict(DUPLICATE_MESSAGE) : error;
     }
   }
 
-  static async findEditable(scope, type, id) {
+  static async find(scope, type, id) {
     const category = await SpendwiseCategory.findOne({ ...scope, type, _id: id });
     if (!category) throw AppError.notFound('Category not found');
-    if (category.isSystem) throw AppError.badRequest('The Other category cannot be changed or deleted');
     return category;
   }
 
-  static async rename(scope, type, id, name) {
-    const category = await SpendwiseCategoryService.findEditable(scope, type, id);
-    category.name = name;
-    category.nameNormalized = name.toLowerCase();
+  /** Changes the name, the budget or both. "Other" keeps its name, but its budget can be set. */
+  static async update(scope, type, id, { name, budget }, today) {
+    const category = await SpendwiseCategoryService.find(scope, type, id);
+    if (name !== undefined && name !== category.name) {
+      if (category.isSystem) throw AppError.badRequest('The Other category cannot be renamed');
+      category.name = name;
+      category.nameNormalized = name.toLowerCase();
+    }
+    if (type === SPENDWISE_CATEGORY_TYPE.EXPENSE) {
+      if (budget !== undefined) setBudget(category, budget, today);
+      // A category from before budgets existed must get one with its first change
+      if (!category.budget) throw fieldError('budget', BUDGET_REQUIRED);
+    }
     try {
       await category.save();
     } catch (error) {
@@ -83,7 +109,8 @@ export class SpendwiseCategoryService {
 
   /** Records are moved to "Other" first, so deleting a category never loses a record. */
   static async remove(scope, type, id) {
-    const category = await SpendwiseCategoryService.findEditable(scope, type, id);
+    const category = await SpendwiseCategoryService.find(scope, type, id);
+    if (category.isSystem) throw AppError.badRequest('The Other category cannot be deleted');
     const other = await SpendwiseCategoryService.ensureOther(scope, type);
     const { modifiedCount } = await recordModel(type).updateMany(
       { ...scope, categoryId: category._id },

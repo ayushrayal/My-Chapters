@@ -67,7 +67,11 @@ export const categoryTypeParamSchema = z.object({
     .pipe(z.enum(SPENDWISE_CATEGORY_TYPE_VALUES, { error: 'Category type must be expense or income' }))
 });
 export const categoryParamsSchema = categoryTypeParamSchema.extend({ id: objectId('Category') });
-export const categoryBodySchema = z.object({ name: categoryName });
+// The category service requires a budget for expense categories; income categories have none
+export const createCategorySchema = z.object({ name: categoryName, budget: amount('Budget amount').optional() });
+export const updateCategorySchema = z
+  .object({ name: categoryName.optional(), budget: amount('Budget amount').optional() })
+  .refine((body) => body.name !== undefined || body.budget !== undefined, { message: 'Enter a category name or a budget amount' });
 
 // Salary
 export const salaryConfigSchema = z

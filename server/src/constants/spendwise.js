@@ -29,4 +29,19 @@ export const LOAN_EARLY_PAYMENT_DAYS = 7;
 // Two salary receipts closer than this need an explicit confirmation, to avoid double entries
 export const SALARY_CLOSE_DAYS = 15;
 
+// Limit for loan payments in one salary cycle. It only tracks spending: loan payments are already
+// subtracted once in the balance, and this number is never part of that formula.
+export const EMI_BUDGET = 5000;
+
+export const BUDGET_STATUS = {
+  NOT_SET: 'NOT_SET',
+  NORMAL: 'NORMAL',
+  WARNING: 'WARNING',
+  FULL: 'FULL',
+  OVER: 'OVER'
+};
+
+// Usage from which a budget is shown as close to its limit
+export const BUDGET_WARNING_PERCENT = 80;
+
 export const MAX_AMOUNT = 1_000_000_000;

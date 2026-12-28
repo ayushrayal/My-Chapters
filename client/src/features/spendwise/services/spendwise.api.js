@@ -24,6 +24,7 @@ export const spendwiseApi = {
   confirmSalary: async (payload) => data(await api.post('/spendwise/salary/records', payload, today())),
   updateSalaryRecord: async (id, payload) => data(await api.patch(`/spendwise/salary/records/${id}`, payload, today())),
   deleteSalaryRecord: async (id) => data(await api.delete(`/spendwise/salary/records/${id}`, today())),
+  getCycleBudgets: async (id) => data(await api.get(`/spendwise/salary/records/${id}/budgets`, today())),
 
   expense: entryApi('/spendwise/expenses'),
   income: entryApi('/spendwise/income'),
@@ -31,8 +32,9 @@ export const spendwiseApi = {
   getMonthlySavings: async () => data(await api.get('/spendwise/savings/monthly')),
 
   getCategories: async (type) => data(await api.get(`/spendwise/categories/${type}`)),
-  createCategory: async (type, name) => data(await api.post(`/spendwise/categories/${type}`, { name })),
-  updateCategory: async (type, id, name) => data(await api.patch(`/spendwise/categories/${type}/${id}`, { name })),
+  // payload: { name, budget }. Expense categories need a budget; income categories have none.
+  createCategory: async (type, payload) => data(await api.post(`/spendwise/categories/${type}`, payload, today())),
+  updateCategory: async (type, id, payload) => data(await api.patch(`/spendwise/categories/${type}/${id}`, payload, today())),
   deleteCategory: async (type, id) => data(await api.delete(`/spendwise/categories/${type}/${id}`)),
 
   getLoans: async () => data(await api.get('/spendwise/loans', today())),

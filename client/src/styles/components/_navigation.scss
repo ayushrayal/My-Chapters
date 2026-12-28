@@ -605,7 +605,7 @@
 
 // ==============================================================================
 // MOBILE BOTTOM TAB BAR — NEO-BRUTALIST
-// Fixed 3px Navy top border, White surface, Lime active block, 11px uppercase label
+// Fixed 3px Navy top border, White surface, six icons, Lime active block
 // ==============================================================================
 
 .mobile-bottom-nav {
@@ -625,7 +625,6 @@
   &__container {
     display: flex;
     align-items: center;
-    justify-content: space-around;
     height: 60px;
     max-width: 480px;
     margin: 0 auto;
@@ -633,14 +632,10 @@
   }
 
   &__item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    min-height: 52px;
-    padding: 4px 2px;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 52px;
+    @include flex-center;
     color: rgba(37, 41, 67, 0.65);
     text-decoration: none;
     border-radius: $radius-6;
@@ -659,47 +654,23 @@
 
       .mobile-bottom-nav__icon-wrapper {
         background-color: $color-accent-lime;
-        color: $color-deep-navy;
-        border: 2px solid $color-deep-navy;
+        border-color: $color-deep-navy;
         box-shadow: 2px 2px 0 $color-deep-navy;
-        border-radius: $radius-6;
-      }
-
-      .mobile-bottom-nav__label {
-        color: $color-deep-navy;
-        font-weight: $font-weight-extrabold;
       }
     }
   }
 
   &__icon-wrapper {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 28px;
+    @include flex-center;
+    width: 44px;
+    height: 38px;
     border-radius: $radius-6;
     border: 2px solid transparent;
 
     svg {
       display: block;
-      width: 18px;
-      height: 18px;
-    }
-  }
-
-  &__label {
-    font-size: 11px;
-    font-weight: $font-weight-bold;
-    letter-spacing: -0.01em;
-    line-height: 1;
-    white-space: nowrap;
-    overflow: visible;
-
-    // Seven tabs on a phone
-    @media (max-width: 430px) {
-      font-size: 10px;
-      letter-spacing: -0.02em;
+      width: 22px;
+      height: 22px;
     }
   }
 }

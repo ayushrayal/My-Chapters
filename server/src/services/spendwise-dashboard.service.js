@@ -5,7 +5,8 @@ import { SpendwiseLoan } from '../models/spendwise-loan.model.js';
 import { SpendwiseLoanPayment } from '../models/spendwise-loan-payment.model.js';
 import { SpendwiseSalaryRecord } from '../models/spendwise-salary-record.model.js';
 import { SpendwiseSaving } from '../models/spendwise-saving.model.js';
-import { calculateBalance } from '../utils/spendwise-calculations.js';
+import { calculateBalance, summarizeBudgets } from '../utils/spendwise-calculations.js';
+import { SpendwiseBudgetService } from './spendwise-budget.service.js';
 import { expenseService } from './spendwise-entry.service.js';
 import { SpendwiseLoanService } from './spendwise-loan.service.js';
 import { SpendwiseSalaryService } from './spendwise-salary.service.js';
@@ -22,13 +23,14 @@ export class SpendwiseDashboardService {
     ]);
     const cycleStart = salary.currentCycle?.startDate || null;
 
-    const [income, expenses, savings, loanPayments, topCategories, recentTransactions] = await Promise.all([
+    const [income, expenses, savings, loanPayments, topCategories, recentTransactions, categories] = await Promise.all([
       SpendwiseDashboardService.totals(SpendwiseIncome, scope, cycleStart),
       SpendwiseDashboardService.totals(SpendwiseExpense, scope, cycleStart),
       SpendwiseDashboardService.totals(SpendwiseSaving, scope, cycleStart),
       SpendwiseDashboardService.totals(SpendwiseLoanPayment, scope, cycleStart),
       expenseService.totalsByCategory(scope, cycleStart ? { ...scope, date: { $gte: cycleStart } } : scope),
-      SpendwiseDashboardService.recentTransactions(scope)
+      SpendwiseDashboardService.recentTransactions(scope),
+      SpendwiseBudgetService.categories(scope)
     ]);
 
     const summary = (period, salaryAmount) => {
@@ -54,6 +56,8 @@ export class SpendwiseDashboardService {
         nextExpectedDate: salary.nextExpectedDate,
         daysUntilExpected: salary.daysUntilExpected
       },
+      // Budgets follow the salary cycle, so there is no usage before the first one
+      budgets: cycleStart && summarizeBudgets({ categories, totals: topCategories, loanPayments: loanPayments.cycle }),
       topCategories: topCategories.slice(0, 5),
       recentTransactions,
       loans: loans.summary,

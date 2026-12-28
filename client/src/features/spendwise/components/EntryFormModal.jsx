@@ -11,28 +11,38 @@ import { FormModal } from './FormModal.jsx';
 
 const LABELS = { expense: 'Expense', income: 'Income', saving: 'Savings' };
 
+/** Category select with a row to add a new one. A new expense category also needs its budget. */
 function CategoryField({ type, value, onChange, error }) {
   const { data: categories = [] } = useCategories(type);
   const runAction = useSpendwiseAction();
   const [newName, setNewName] = useState(null); // null while the new-category row is closed
-  const [newError, setNewError] = useState(null);
+  const [newBudget, setNewBudget] = useState('');
+  const [newErrors, setNewErrors] = useState({});
   const [isAdding, setIsAdding] = useState(false);
 
   const addCategory = async () => {
-    if (!newName.trim()) {
-      setNewError('Enter a category name');
-      return;
-    }
+    const budget = type === 'expense' ? parseAmount(newBudget, 'Budget amount') : {};
+    const errors = { name: newName.trim() ? undefined : 'Enter a category name', budget: budget.error };
+    setNewErrors(errors);
+    if (errors.name || errors.budget) return;
     setIsAdding(true);
-    setNewError(null);
     try {
-      const category = await runAction(() => spendwiseApi.createCategory(type, newName.trim()));
+      const category = await runAction(() => spendwiseApi.createCategory(type, { name: newName.trim(), ...(budget.value && { budget: budget.value }) }));
       onChange(category);
       setNewName(null);
+      setNewBudget('');
     } catch (failure) {
-      setNewError(failure.message);
+      const fieldErrors = failure.fieldErrors || {};
+      setNewErrors(fieldErrors.name || fieldErrors.budget ? fieldErrors : { name: failure.message });
     } finally {
       setIsAdding(false);
+    }
+  };
+
+  const addOnEnter = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault(); // add the category, not the whole form
+      addCategory();
     }
   };
 
@@ -69,14 +79,21 @@ function CategoryField({ type, value, onChange, error }) {
             autoFocus
             value={newName}
             onChange={(event) => setNewName(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault(); // add the category, not the whole form
-                addCategory();
-              }
-            }}
-            error={newError}
+            onKeyDown={addOnEnter}
+            error={newErrors.name}
           />
+          {type === 'expense' && (
+            <AmountInput
+              label={null}
+              name="newCategoryBudget"
+              aria-label="New category budget"
+              placeholder="Budget"
+              value={newBudget}
+              onChange={(event) => setNewBudget(event.target.value)}
+              onKeyDown={addOnEnter}
+              error={newErrors.budget}
+            />
+          )}
           <Button variant="secondary" onClick={addCategory} isLoading={isAdding}>
             Add
           </Button>

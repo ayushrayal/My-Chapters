@@ -48,11 +48,25 @@ const loan = {
   status: 'DUE_SOON',
   hasReminder: true
 };
+const budgetRow = (name, budget, spent, usage, status) => ({ id: name, name, budget, spent, remaining: budget - spent, usage, status });
+const budgets = {
+  categories: [
+    budgetRow('Family', 7000, 8000, 114.29, 'OVER'),
+    budgetRow('Travel', 1000, 1000, 100, 'FULL'),
+    budgetRow('Shopping', 1000, 850, 85, 'WARNING'),
+    budgetRow('Food', 2000, 1000, 50, 'NORMAL'),
+    { id: 'Other', name: 'Other', budget: null, spent: 300, remaining: null, usage: null, status: 'NOT_SET' }
+  ],
+  totalBudget: 11000,
+  totalSpent: 11150,
+  emi: { budget: 5000, spent: 2500, remaining: 2500, usage: 50, status: 'NORMAL' }
+};
 const dashboard = {
   today,
   cycle: { salary: 50000, income: 5000, expenses: 12000, savings: 3000, loanPayments: 4000, balance: 36000 },
   allTime: { salary: 100000, income: 5000, expenses: 22000, savings: 3000, loanPayments: 4000, balance: 76000 },
   salary: { isConfigured: true, monthlyAmount: 50000, currentCycle, nextExpectedDate: day(25), daysUntilExpected: 25 },
+  budgets,
   topCategories: [{ id: 'c1', name: 'Food', total: 12000 }],
   recentTransactions: [{ id: 't1', type: 'LOAN_PAYMENT', label: 'Bike', note: '', amount: 4000, date: today }],
   loans: { totalBorrowed: 20000, totalPaid: 15000, totalOutstanding: 5000, activeCount: 1, completedCount: 0 },
@@ -63,6 +77,7 @@ const emptyDashboard = {
   cycle: null,
   allTime: { salary: 0, income: 0, expenses: 0, savings: 0, loanPayments: 0, balance: 0 },
   salary: { isConfigured: false, monthlyAmount: null, currentCycle: null, nextExpectedDate: null, daysUntilExpected: null },
+  budgets: null,
   topCategories: [],
   recentTransactions: [],
   loans: { totalBorrowed: 0, totalPaid: 0, totalOutstanding: 0, activeCount: 0, completedCount: 0 },
@@ -86,8 +101,8 @@ const expenses = {
   meta: { page: 1, limit: 20, total: 1, totalPages: 1 }
 };
 const categories = [
-  { id: 'c1', name: 'Food', isSystem: false, itemCount: 1 },
-  { id: 'c0', name: 'Other', isSystem: true, itemCount: 0 }
+  { id: 'c1', name: 'Food', isSystem: false, itemCount: 1, budget: 2000 },
+  { id: 'c0', name: 'Other', isSystem: true, itemCount: 0, budget: null }
 ];
 const apiError = (status, message, errors = []) => ({ response: { status, data: { success: false, message, errors } } });
 
@@ -214,6 +229,33 @@ describe('SpendWise dashboard', () => {
     expect(await screen.findByText(/Your salary was expected on/)).toBeDefined();
   });
 
+  it('shows the cycle in one line and no confirm button while the salary is not due', async () => {
+    open();
+    expect(await screen.findByText(/^Salary cycle/)).toBeDefined();
+    expect(screen.getByText(/Day 6 of 30 · Next salary/)).toBeDefined();
+    expect(screen.queryByText('Current salary cycle')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Confirm Salary Received' })).toBeNull();
+    for (const title of ['How the balance is worked out', 'Recent transactions', 'Top expenses this cycle', 'Loans']) {
+      expect(screen.getByText(title, { selector: '.neo-window-card__title' })).toBeDefined();
+    }
+  });
+
+  it.each([[0], [-3]])('offers to confirm the salary once it is due (%i days)', async (daysUntilExpected) => {
+    spendwiseApi.getDashboard.mockResolvedValue({
+      ...dashboard,
+      salary: { ...dashboard.salary, nextExpectedDate: day(daysUntilExpected), daysUntilExpected }
+    });
+    open();
+    expect(await screen.findAllByRole('button', { name: 'Confirm Salary Received' })).toHaveLength(1);
+  });
+
+  it('opens Profile from the avatar in the top bar', async () => {
+    const user = open();
+    const [avatar] = await screen.findAllByRole('button', { name: 'User account menu' });
+    await user.click(avatar);
+    expect(screen.getByRole('menuitem', { name: 'Profile & Account' })).toBeDefined();
+  });
+
   it('pays a due loan from its reminder, then reloads the figures', async () => {
     vi.spyOn(spendwiseApi, 'addLoanPayment').mockResolvedValue({});
     const user = open();
@@ -241,6 +283,98 @@ describe('SpendWise dashboard', () => {
     expect(await screen.findByText('Something went wrong')).toBeDefined();
     await user.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Remaining Balance')).toBeDefined();
+  });
+});
+
+describe('SpendWise budgets', () => {
+  const meter = (name) => screen.getByRole('progressbar', { name: `${name} usage` }).closest('.spend-budget');
+
+  it('shows totals, usage and status of every budget', async () => {
+    open();
+    await screen.findByText('Budgets this cycle');
+    expect(screen.getByText('Total budget').nextSibling.textContent).toBe('₹11,000');
+    expect(screen.getByText('Total spent').nextSibling.textContent).toBe('₹11,150');
+    expect(screen.getByText('Need attention', { selector: 'dt' }).nextSibling.textContent).toBe('Family');
+    expect(meter('Food').textContent).toContain('50%');
+    expect(meter('Food').textContent).toContain('₹1,000 of ₹2,000');
+    expect(meter('Shopping').textContent).toContain('Near limit');
+    expect(meter('Travel').textContent).toContain('Fully used');
+    expect(meter('Travel').className).not.toContain('--over');
+  });
+
+  it('shows overspending above 100% in red, with the amount', async () => {
+    open();
+    await screen.findByText('Budgets this cycle');
+    const family = meter('Family');
+    expect(family.className).toContain('spend-budget--over');
+    expect(family.textContent).toContain('114.29%');
+    expect(family.textContent).toContain('Need attention');
+    expect(family.textContent).toContain('Remaining -₹1,000');
+    expect(family.textContent).toContain('Over budget by ₹1,000');
+    const bar = within(family).getByRole('progressbar');
+    expect(bar.getAttribute('aria-valuenow')).toBe('114.29');
+    expect(bar.getAttribute('aria-valuemax')).toBe('114.29');
+    expect(parseFloat(bar.querySelector('.spend-budget__excess').style.left)).toBeCloseTo(87.5, 1);
+  });
+
+  it('shows an exceeded EMI budget the same way', async () => {
+    spendwiseApi.getDashboard.mockResolvedValue({
+      ...dashboard,
+      budgets: { ...budgets, emi: { budget: 5000, spent: 5500, remaining: -500, usage: 110, status: 'OVER' } }
+    });
+    open();
+    await screen.findByText('Budgets this cycle');
+    const emi = meter('EMI budget');
+    expect(emi.className).toContain('spend-budget--over');
+    expect(emi.textContent).toContain('110%');
+    expect(emi.textContent).toContain('Over budget by ₹500');
+    expect(screen.getByText('Need attention', { selector: 'dt' }).nextSibling.textContent).toBe('Family, EMI budget');
+  });
+
+  it('sets the budget of a category that has none, from the dashboard', async () => {
+    vi.spyOn(spendwiseApi, 'updateCategory').mockResolvedValue({});
+    const user = open();
+    expect(await screen.findByText(/Other \(₹300 spent\)/)).toBeDefined();
+    await user.click(screen.getByRole('button', { name: 'Set budget' }));
+    await user.click(await screen.findByRole('button', { name: 'Edit Other' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByLabelText(/Category name/).disabled).toBe(true);
+    await user.type(within(dialog).getByLabelText(/Budget amount/), '3,000');
+    await user.click(within(dialog).getByRole('button', { name: 'Save Changes' }));
+    await waitFor(() => expect(spendwiseApi.updateCategory).toHaveBeenCalledWith('expense', 'c0', { budget: 3000 }));
+    expect(await screen.findByRole('dialog', { name: 'Categories & Budgets' })).toBeDefined();
+  });
+
+  it('adds a category only with a valid budget', async () => {
+    vi.spyOn(spendwiseApi, 'createCategory').mockResolvedValue({ id: 'c2', name: 'Family', budget: 7000 });
+    const user = open('/expenses');
+    await user.click(await screen.findByRole('button', { name: 'Categories & Budgets' }));
+    await user.click(screen.getByRole('button', { name: '+ Add Category' }));
+    const dialog = screen.getByRole('dialog');
+    const save = within(dialog).getByRole('button', { name: 'Add Category' });
+    await user.type(within(dialog).getByLabelText(/Category name/), 'Family');
+    await user.click(save);
+    expect(within(dialog).getByText('Budget amount is required')).toBeDefined();
+    await user.type(within(dialog).getByLabelText(/Budget amount/), '0');
+    await user.click(save);
+    expect(within(dialog).getByText('Budget amount must be greater than 0')).toBeDefined();
+    expect(spendwiseApi.createCategory).not.toHaveBeenCalled();
+    await user.clear(within(dialog).getByLabelText(/Budget amount/));
+    await user.type(within(dialog).getByLabelText(/Budget amount/), '7000');
+    await user.click(save);
+    await waitFor(() => expect(spendwiseApi.createCategory).toHaveBeenCalledWith('expense', { name: 'Family', budget: 7000 }));
+  });
+
+  it('shows the budgets of an earlier cycle from the salary history', async () => {
+    vi.spyOn(spendwiseApi, 'getCycleBudgets').mockResolvedValue({
+      ...budgets,
+      categories: [budgetRow('Family', 7000, 6500, 92.86, 'WARNING')]
+    });
+    const user = open('/salary');
+    const buttons = await screen.findAllByRole('button', { name: /^Budgets of the cycle from/ });
+    await user.click(buttons[1]);
+    await waitFor(() => expect(meter('Family').textContent).toContain('Remaining ₹500'));
+    expect(spendwiseApi.getCycleBudgets).toHaveBeenCalledWith('s0');
   });
 });
 
@@ -278,8 +412,11 @@ describe('SpendWise expenses', () => {
     await user.click(await screen.findByRole('button', { name: '+ Add Expense' }));
     await user.click(screen.getByRole('button', { name: '+ New category' }));
     await user.type(screen.getByLabelText('New category name'), 'Travel{Enter}');
+    expect(screen.getByText('Budget amount is required')).toBeDefined();
+    expect(spendwiseApi.createCategory).not.toHaveBeenCalled();
+    await user.type(screen.getByLabelText('New category budget'), '1500{Enter}');
     await waitFor(() => expect(screen.getByRole('dialog').querySelector('select').value).toBe('c2'));
-    expect(spendwiseApi.createCategory).toHaveBeenCalledWith('expense', 'Travel');
+    expect(spendwiseApi.createCategory).toHaveBeenCalledWith('expense', { name: 'Travel', budget: 1500 });
   });
 
   it('keeps the form open with the server message when saving fails, and reuses the same request id', async () => {
