@@ -1,0 +1,44 @@
+import mongoose from 'mongoose';
+import { GALLERY_TEMPLATE_IDS, MAX_TITLE_LENGTH } from '../constants/memospace.js';
+
+const memorySchema = new mongoose.Schema(
+  {
+    spaceId: { type: mongoose.Schema.Types.ObjectId, ref: 'Space', required: [true, 'Space ID is required'] },
+    userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: [true, 'User ID is required'] },
+    title: {
+      type: String,
+      required: [true, 'Memory title is required'],
+      trim: true,
+      minlength: [1, 'Memory title is required'],
+      maxlength: [MAX_TITLE_LENGTH, `Memory title cannot exceed ${MAX_TITLE_LENGTH} characters`]
+    },
+    // Calendar date (YYYY-MM-DD), so it never shifts with the time zone
+    travelDate: { type: String, match: [/^\d{4}-\d{2}-\d{2}$/, 'Travel date must be YYYY-MM-DD'], default: null },
+    // The template's display name is not copied here: it can be renamed
+    templateId: {
+      type: String,
+      required: [true, 'Gallery template is required'],
+      enum: { values: GALLERY_TEMPLATE_IDS, message: 'Unknown gallery template' }
+    },
+    // The folder of this memory in ImageKit, named after its title. Unique in the whole account.
+    folderName: { type: String, match: /^[A-Za-z0-9_-]+$/, default: undefined },
+    // Files are still being moved to `folderName` after a new title
+    isMovingFiles: { type: Boolean, default: false },
+    // null means "use the first photo"
+    coverMediaId: { type: mongoose.Schema.Types.ObjectId, ref: 'MemoryMedia', default: null },
+    // A memory without media is an unfinished upload and is not listed
+    mediaCount: { type: Number, default: 0, min: 0 },
+    // sortOrder for the next media item added at the end
+    nextSortOrder: { type: Number, default: 0, min: 0 }
+  },
+  { timestamps: true }
+);
+
+memorySchema.index({ spaceId: 1, userId: 1, createdAt: -1 });
+
+memorySchema.index(
+  { folderName: 1 },
+  { unique: true, partialFilterExpression: { folderName: { $type: 'string' } }, collation: { locale: 'en', strength: 2 } }
+);
+
+export const Memory = mongoose.model('Memory', memorySchema);

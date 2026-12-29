@@ -20,6 +20,7 @@ import gymAnalyticsRoutes from './routes/gym-analytics.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import goodBitRoutes from './routes/good-bit.routes.js';
 import spendwiseRoutes from './routes/spendwise.routes.js';
+import memospaceRoutes from './routes/memospace.routes.js';
 import { validateOrigin } from './middleware/auth.middleware.js';
 import { notFoundHandler } from './middleware/not-found.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
@@ -30,6 +31,9 @@ import { queryProfiler } from './utils/query-profiler.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const publicPath = path.resolve(__dirname, '../public');
+
+// MemoSpace photos, videos and audio are delivered from ImageKit
+const mediaOrigins = ['https://ik.imagekit.io', ...(env.IMAGEKIT_URL_ENDPOINT ? [new URL(env.IMAGEKIT_URL_ENDPOINT).origin] : [])];
 
 const app = express();
 
@@ -47,6 +51,7 @@ app.use(
             styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
             fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
             imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+            mediaSrc: ["'self'", 'blob:', ...new Set(mediaOrigins)],
             connectSrc: ["'self'"]
           }
         }
@@ -78,6 +83,8 @@ app.use('/api', validateOrigin);
 // characters, which can take 4 bytes each.
 app.use('/api/auth', express.json({ limit: '10kb' }));
 app.use(['/api/dayflow', '/api/gymflow'], express.json({ limit: '200kb' }));
+// A new media order lists every item of a memory at about 27 bytes each. Uploads are multipart.
+app.use('/api/memospace', express.json({ limit: '200kb' }));
 app.use(express.json({ limit: '32kb' }));
 app.use(express.urlencoded({ extended: true, limit: '10kb' }));
 
@@ -125,6 +132,9 @@ app.use('/api/goodbits', goodBitRoutes);
 
 // SpendWise Feature Routes
 app.use('/api/spendwise', spendwiseRoutes);
+
+// MemoSpace Feature Routes
+app.use('/api/memospace', memospaceRoutes);
 
 // 14. API 404 Catch-All: ensures unmatched /api routes always return a JSON 404 and never index.html
 app.use('/api', notFoundHandler);

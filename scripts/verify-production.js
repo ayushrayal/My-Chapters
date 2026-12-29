@@ -137,7 +137,7 @@ async function verify() {
   }
 
   // 5. SPA Fallback routes
-  const spaRoutes = ['/gymflow', '/dayflow', '/someday', '/profile', '/dashboard', '/signin', '/signup'];
+  const spaRoutes = ['/gymflow', '/dayflow', '/someday', '/memospace', '/profile', '/dashboard', '/signin', '/signup'];
   for (const route of spaRoutes) {
     const routeRes = await request({
       hostname: 'localhost',

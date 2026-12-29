@@ -1,0 +1,1123 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// ==============================================================================
+// MEMOSPACE
+// ==============================================================================
+
+.memospace-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+
+  &--form {
+    max-width: 760px;
+    margin: 0 auto;
+    gap: 20px;
+  }
+
+  &__section {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: $font-size-20;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__more {
+    align-self: center;
+  }
+}
+
+.memospace-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+
+  &__title {
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: 26px;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.2;
+
+    @include respond-to('tablet') {
+      font-size: 32px;
+    }
+  }
+
+  &__subtitle {
+    margin: 8px 0 0;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 12px;
+
+    @include mobile-only {
+      width: 100%;
+
+      .btn {
+        flex: 1 1 auto;
+        min-height: 48px;
+        padding: 0 12px;
+      }
+    }
+  }
+}
+
+.memospace-back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 4px;
+  min-height: 44px;
+  margin-bottom: -12px;
+  font-size: $font-size-14;
+  font-weight: $font-weight-bold;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.memo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+// --- Saved memories ---
+.memory-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  @media (min-width: 560px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include respond-to('laptop') {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+.memory-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  @include neo-card;
+
+  &--loading {
+    height: 280px;
+    background-color: $color-subtle-border;
+  }
+
+  &__link {
+    display: block;
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -4px;
+    }
+
+    &:hover .memory-card__title {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+
+  &__cover {
+    position: relative;
+    @include flex-center;
+    aspect-ratio: 4 / 3;
+    border-bottom: $border-navy;
+    background-color: $color-subtle-border;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__month {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 4px 10px;
+    border: $border-navy;
+    border-radius: $radius-chip;
+    background-color: $color-accent-lime;
+    font-size: $font-size-13;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__title {
+    padding: 14px 16px 0;
+    font-family: $font-family-heading;
+    font-size: $font-size-20;
+    font-weight: $font-weight-extrabold;
+    line-height: $line-height-snug;
+    overflow-wrap: anywhere;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 6px 16px 16px;
+  }
+
+  &__meta {
+    min-width: 0;
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+}
+
+// --- Templates ---
+.template-picker {
+  min-width: 0;
+  border: none;
+
+  .form-label {
+    margin-bottom: 8px;
+  }
+
+  &__options {
+    display: grid;
+    gap: 12px;
+  }
+}
+
+.template-option {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr);
+  align-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  @include neo-card($shadow: $shadow-xs);
+
+  @include respond-to('tablet') {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &:focus-within {
+    @include focus-ring;
+  }
+
+  &--selected {
+    background-color: $color-accent-lime;
+  }
+
+  &__preview {
+    align-self: stretch;
+    border-right: $border-navy;
+    background-color: $color-white;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 84px;
+    }
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 14px;
+  }
+
+  &__name {
+    font-family: $font-family-heading;
+    font-size: $font-size-16;
+    font-weight: $font-weight-extrabold;
+    overflow-wrap: anywhere;
+  }
+
+  &__description {
+    font-size: $font-size-13;
+    line-height: 1.4;
+  }
+}
+
+.template-list {
+  display: grid;
+  gap: 24px;
+}
+
+.template-row {
+  &__preview {
+    overflow: hidden;
+    margin-bottom: 14px;
+    border: $border-navy;
+    border-radius: $radius-card;
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+  }
+
+  &__name {
+    font-family: $font-family-heading;
+    font-size: $font-size-18;
+    font-weight: $font-weight-extrabold;
+    overflow-wrap: anywhere;
+  }
+
+  &__description {
+    margin: 4px 0 14px;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+
+  &__form-actions {
+    margin-top: 14px;
+  }
+}
+
+// --- Create and edit ---
+.memory-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  &__media {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  &__submit {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: $font-size-14;
+
+    @include mobile-only {
+      align-items: stretch;
+    }
+  }
+
+  &__danger {
+    margin-top: 12px;
+    padding-top: 20px;
+    border-top: $border-navy;
+  }
+}
+
+.memory-fields {
+  display: grid;
+  gap: 16px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.media-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  border: $border-navy-dashed;
+  border-radius: $radius-card;
+  background-color: $color-white;
+  text-align: center;
+
+  &--compact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 14px;
+    text-align: left;
+  }
+
+  &--over {
+    background-color: $color-accent-lime;
+  }
+
+  &--error {
+    border-color: $color-error-red;
+  }
+
+  &__hint {
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+}
+
+.rejected-files {
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+
+  ul {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+}
+
+.media-badge {
+  position: absolute;
+  @include flex-center;
+  height: 26px;
+  min-width: 26px;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-accent-lime;
+  color: $color-deep-navy;
+  font-size: $font-size-12;
+  font-weight: $font-weight-extrabold;
+
+  &--corner {
+    bottom: 6px;
+    left: 6px;
+  }
+
+  &--cover {
+    top: 6px;
+    left: 6px;
+    padding: 0 8px;
+  }
+
+  &--done {
+    top: 6px;
+    right: 6px;
+    background-color: $color-fresh-green;
+    color: $color-white;
+  }
+}
+
+%tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+
+  @media (min-width: 480px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+}
+
+%progress {
+  display: block;
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  appearance: none;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-subtle-border;
+
+  &::-webkit-progress-bar {
+    background-color: $color-subtle-border;
+  }
+
+  &::-webkit-progress-value {
+    background-color: $color-primary-blue;
+  }
+
+  &::-moz-progress-bar {
+    background-color: $color-primary-blue;
+  }
+}
+
+.upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  &__summary {
+    font-weight: $font-weight-bold;
+  }
+
+  &__failed {
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+.upload-grid {
+  @extend %tile-grid;
+}
+
+.upload-tile {
+  min-width: 0;
+  font-size: $font-size-13;
+
+  &__preview {
+    position: relative;
+    @include flex-center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-subtle-border;
+
+    img,
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &--failed &__preview {
+    border: $border-width-thick solid $color-error-red;
+  }
+
+  &__remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+
+    // A 44px touch target around a smaller visible button
+    svg {
+      box-sizing: content-box;
+      padding: 4px;
+      border: $border-navy;
+      border-radius: $radius-4;
+      background-color: $color-white;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -4px;
+    }
+  }
+
+  &__progress {
+    @extend %progress;
+    margin-top: 6px;
+  }
+
+  &__name {
+    margin-top: 6px;
+    color: $color-text-muted;
+    @include truncate;
+  }
+
+  &__status {
+    font-weight: $font-weight-bold;
+  }
+
+  &__error {
+    color: $color-error-red;
+    font-weight: $font-weight-semibold;
+    line-height: 1.35;
+  }
+
+  &__cover {
+    min-height: 44px;
+    font-weight: $font-weight-bold;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
+.media-grid {
+  @extend %tile-grid;
+}
+
+.media-tile {
+  min-width: 0;
+  overflow: hidden;
+  @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
+
+  &--dragged {
+    background-color: $color-accent-lime;
+    box-shadow: $shadow-lg;
+  }
+
+  &__open {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-bottom: $border-navy;
+    background-color: $color-subtle-border;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -4px;
+    }
+  }
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+  }
+
+  &__handle {
+    gap: 4px;
+    min-width: 56px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+    cursor: grab;
+    touch-action: none; // the finger drags the tile, not the page
+
+    &:disabled {
+      cursor: default;
+      color: $color-text-muted;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -4px;
+    }
+  }
+
+  &__marks {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 10px;
+  }
+}
+
+.media-details {
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .form-textarea {
+    border: $border-navy;
+    border-radius: $radius-input;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__preview {
+    max-height: 200px;
+    margin: 0 auto;
+    border: $border-navy;
+    border-radius: $radius-6;
+  }
+
+  &__audio {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    audio {
+      width: 100%;
+    }
+  }
+
+  &__manage {
+    padding-top: 20px;
+    border-top: $border-subtle;
+  }
+}
+
+// ==============================================================================
+// OPEN MEMORY (full screen)
+// ==============================================================================
+
+.is-gallery-open,
+.is-gallery-open body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.memory-gallery {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background-color: $color-white;
+
+  &--list {
+    overflow-y: auto;
+    background-color: $color-canvas;
+  }
+
+  &--message,
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  &__empty {
+    position: absolute;
+    inset: 0;
+  }
+
+  &__bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+    pointer-events: none; // the gallery behind the empty parts can still be dragged
+
+    > a,
+    > button {
+      flex-shrink: 0;
+      pointer-events: auto;
+    }
+
+    @include respond-to('tablet') {
+      padding: 16px 20px;
+    }
+  }
+
+  &--list &__bar {
+    position: sticky;
+    border-bottom: $border-navy-thick;
+    background-color: $color-white;
+  }
+
+  &__back {
+    @include mobile-only {
+      width: 44px;
+      padding: 0;
+
+      span {
+        display: none;
+      }
+    }
+  }
+
+  &__heading {
+    min-width: 0;
+    margin-right: auto;
+    padding: 2px 10px 4px;
+    border-radius: $radius-6;
+    background-color: $color-white; // stays readable over a picture that passes behind it
+    line-height: 1.25;
+
+    h1 {
+      font-family: $font-family-heading;
+      font-size: $font-size-16;
+      font-weight: $font-weight-extrabold;
+      @include truncate;
+
+      @include respond-to('tablet') {
+        font-size: $font-size-20;
+      }
+    }
+
+    p {
+      font-size: $font-size-13;
+      color: $color-text-muted;
+      @include truncate;
+    }
+  }
+}
+
+.curved-gallery {
+  &__stage {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none; // swipes walk through the corridor
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+
+    &:focus-visible {
+      outline: 3px solid $color-primary-blue;
+      outline-offset: -3px;
+    }
+  }
+
+  &--pointing {
+    cursor: pointer;
+  }
+
+  &--dragging {
+    cursor: grabbing;
+  }
+
+  &__canvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  &__loading {
+    position: absolute;
+    inset: 0;
+    @include flex-center;
+  }
+
+  &__controls {
+    position: absolute;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    translate: -50% 0;
+  }
+
+  &__counter {
+    height: 44px;
+    min-width: 92px;
+    padding: 0 14px;
+    border: $border-navy;
+    border-radius: $radius-10;
+    background-color: $color-accent-lime;
+    box-shadow: $shadow-xs;
+    font-size: $font-size-14;
+    font-weight: $font-weight-extrabold;
+    font-variant-numeric: tabular-nums;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__hint {
+    position: absolute;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: 50%;
+    width: max-content;
+    max-width: calc(100% - 28px);
+    padding: 8px 14px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-white;
+    font-size: $font-size-13;
+    font-weight: $font-weight-semibold;
+    text-align: center;
+    pointer-events: none;
+    translate: -50% 0;
+  }
+
+  &__hint-touch {
+    display: none;
+  }
+
+  @media (pointer: coarse) {
+    &__hint-mouse {
+      display: none;
+    }
+
+    &__hint-touch {
+      display: inline;
+    }
+  }
+}
+
+// --- List view, and the fallback without WebGL ---
+.media-walls {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 14px 60px;
+
+  &__notice {
+    margin-bottom: 20px;
+    padding: 12px 14px;
+    border: $border-navy;
+    border-radius: $radius-card;
+    background-color: $color-white;
+    font-size: $font-size-14;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 20px 14px;
+
+    @include respond-to('tablet') {
+      gap: 40px 48px;
+    }
+  }
+
+  // The two columns are the two walls
+  &__item:nth-child(2) {
+    margin-top: 40px;
+  }
+
+  &__button {
+    position: relative;
+    display: block;
+    width: 100%;
+    border: $border-navy;
+    background-color: $color-subtle-border;
+    box-shadow: $shadow-md;
+
+    img {
+      width: 100%;
+      height: auto;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__note {
+    margin-top: 12px;
+    font-size: $font-size-14;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+// --- One photo or video ---
+.media-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  overflow: hidden;
+  background-color: $color-white;
+
+  &__area {
+    position: absolute;
+    inset: 0;
+
+    &--photo {
+      touch-action: none;
+      cursor: zoom-in;
+    }
+  }
+
+  &__stage {
+    position: absolute;
+
+    &--zoomed {
+      cursor: grab;
+    }
+  }
+
+  &__photo,
+  &__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  &__video {
+    background-color: $color-deep-navy;
+  }
+
+  &__stage:not(&__stage--zoomed) &__photo,
+  &__video {
+    outline: $border-navy-thick;
+  }
+
+  &__spinner {
+    position: absolute;
+    top: calc(50% - 18px);
+    left: calc(50% - 18px);
+    width: 36px;
+    height: 36px;
+    border: 4px solid $color-deep-navy;
+    border-right-color: transparent;
+    border-radius: $radius-full;
+    animation: btn-spin 0.8s linear infinite;
+  }
+
+  &__message {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 16px;
+    border: $border-navy-dashed;
+    background-color: $color-canvas;
+    text-align: center;
+  }
+
+  &__bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
+    pointer-events: none;
+
+    > button,
+    .media-viewer__tools > * {
+      pointer-events: auto;
+    }
+  }
+
+  &__back {
+    padding: 0 14px 0 10px;
+  }
+
+  &__position {
+    padding: 4px 10px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-white;
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__tools {
+    display: flex;
+    gap: 8px;
+  }
+
+  &__reset {
+    @include mobile-only {
+      display: none; // a double tap does the same, and there is no room
+    }
+  }
+
+  &__step {
+    position: absolute;
+    z-index: 1; // above the details panel on phones
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+
+    &--previous {
+      left: 14px;
+    }
+
+    &--next {
+      right: 14px;
+    }
+
+    @media (min-width: 768px), (orientation: landscape) {
+      top: calc(50% - 22px);
+      bottom: auto;
+    }
+  }
+
+  &__details {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 18px;
+    background-color: $color-white;
+
+    &--right {
+      top: 72px;
+      right: 14px;
+      max-height: calc(100% - 100px);
+      border: $border-navy;
+      border-radius: $radius-card;
+      box-shadow: $shadow-md;
+    }
+
+    // Leaves room for the previous and next buttons under it
+    &--bottom {
+      right: 0;
+      bottom: 0;
+      left: 0;
+      padding-bottom: 80px;
+      border-top: $border-navy-thick;
+    }
+  }
+
+  &__note {
+    font-size: $font-size-16;
+    line-height: $line-height-relaxed;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__audio {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    audio {
+      width: 100%;
+    }
+  }
+
+  &__audio-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      @include truncate;
+    }
+  }
+}

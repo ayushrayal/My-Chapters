@@ -74,6 +74,14 @@ export function DesktopNavigation({
             Good Bits
           </NavLink>
           <NavLink
+            to="/memospace"
+            className={({ isActive }) =>
+              `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`
+            }
+          >
+            MemoSpace
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) =>
               `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`

@@ -26,7 +26,19 @@ const envSchema = z.object({
   AUTH_CACHE_TTL_SECONDS: z.coerce.number().int().positive().default(45),
   AUTH_CACHE_MAX_ENTRIES: z.coerce.number().int().positive().default(1000),
   SLOW_QUERY_THRESHOLD_MS: z.coerce.number().int().positive().default(100),
-  ENABLE_QUERY_PROFILING: z.enum(['true', 'false']).default('true')
+  ENABLE_QUERY_PROFILING: z.enum(['true', 'false']).default('true'),
+  // MemoSpace storage. Optional, so the rest of the app runs without it.
+  IMAGEKIT_PRIVATE_KEY: z.string().trim().optional().default(''),
+  IMAGEKIT_URL_ENDPOINT: z
+    .string()
+    .trim()
+    .optional()
+    .default('')
+    .refine((value) => value === '' || URL.canParse(value), 'IMAGEKIT_URL_ENDPOINT must be a valid URL'),
+  // Upload limits. The defaults match ImageKit's free plan; raise them only on a larger plan.
+  MEMOSPACE_MAX_IMAGE_MB: z.coerce.number().positive().default(25),
+  MEMOSPACE_MAX_VIDEO_MB: z.coerce.number().positive().default(100),
+  MEMOSPACE_MAX_AUDIO_MB: z.coerce.number().positive().default(25)
 });
 
 let parsedEnv;
@@ -46,7 +58,12 @@ try {
     AUTH_CACHE_TTL_SECONDS: process.env.AUTH_CACHE_TTL_SECONDS,
     AUTH_CACHE_MAX_ENTRIES: process.env.AUTH_CACHE_MAX_ENTRIES,
     SLOW_QUERY_THRESHOLD_MS: process.env.SLOW_QUERY_THRESHOLD_MS,
-    ENABLE_QUERY_PROFILING: process.env.ENABLE_QUERY_PROFILING
+    ENABLE_QUERY_PROFILING: process.env.ENABLE_QUERY_PROFILING,
+    IMAGEKIT_PRIVATE_KEY: process.env.IMAGEKIT_PRIVATE_KEY,
+    IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT,
+    MEMOSPACE_MAX_IMAGE_MB: process.env.MEMOSPACE_MAX_IMAGE_MB || undefined,
+    MEMOSPACE_MAX_VIDEO_MB: process.env.MEMOSPACE_MAX_VIDEO_MB || undefined,
+    MEMOSPACE_MAX_AUDIO_MB: process.env.MEMOSPACE_MAX_AUDIO_MB || undefined
   });
 } catch (error) {
   if (error instanceof z.ZodError) {

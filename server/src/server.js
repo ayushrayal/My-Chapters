@@ -25,11 +25,18 @@ async function startServer() {
       console.warn('[Server] Notice: Someday category auto-provisioning deferred:', migErr.message);
     }
 
+    // Finish MemoSpace work with ImageKit files that was interrupted earlier
+    const { MediaCleanupService } = await import('./services/media-cleanup.service.js');
+    const { MemoryFolderService } = await import('./services/memory-folder.service.js');
+    void MemoryFolderService.resume().then(() => MediaCleanupService.run());
+
     // 3. Start HTTP server listening on 0.0.0.0 for container/Render compatibility
     server = app.listen(env.PORT, '0.0.0.0', () => {
       console.log(`[Server] My Chapters backend running on http://0.0.0.0:${env.PORT} [${env.NODE_ENV}]`);
       console.log(`[Server] Health check available at http://localhost:${env.PORT}/api/health`);
     });
+    // Node's default of 5 minutes would cut off a large video on a slow connection
+    server.requestTimeout = 30 * 60 * 1000;
   } catch (error) {
     console.error('[Server] Fatal startup failure:', error.message);
     process.exit(1);

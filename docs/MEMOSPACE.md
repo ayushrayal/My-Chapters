@@ -1,0 +1,91 @@
+# MemoSpace
+
+Personal travel memories. A memory has a title, an optional travel date, and photos and videos that hang in a gallery template. Every photo and video has its own optional note and audio.
+
+## Setup
+
+Set these on the server (Render: *Environment*). Without them the app runs normally, and MemoSpace says that storage is not set up.
+
+| Variable | Needed | Purpose |
+| --- | --- | --- |
+| `IMAGEKIT_PRIVATE_KEY` | yes | Uploads, deletions and URL signing. Server only. |
+| `IMAGEKIT_URL_ENDPOINT` | no | Only if your account delivers from its own domain, which is then added to the security policy. The delivery address itself is read from what ImageKit returns for each upload. |
+| `IMAGEKIT_PUBLIC_KEY` | no | Only for uploads straight from a browser, which this app does not do. Not read. |
+| `MEMOSPACE_MAX_IMAGE_MB`, `MEMOSPACE_MAX_VIDEO_MB`, `MEMOSPACE_MAX_AUDIO_MB` | no | Default 25, 100, 25: ImageKit's free plan. Raise them only on a larger plan. |
+
+Keep *automatic format optimisation* on in the ImageKit dashboard (it is by default). HEIC photos need it to be shown.
+
+## Data
+
+| Collection | Holds |
+| --- | --- |
+| `Memory` | Title, date, `templateId`, `coverMediaId` (null: first photo), `mediaCount`, `nextSortOrder`, `folderName` |
+| `MemoryMedia` | One photo or video: ImageKit ID, path and URL, size, dimensions, duration, `sortOrder`, `note`, `audio` |
+| `MemoryTemplate` | A Space's own name for a template |
+| `MediaCleanup` | ImageKit files and folders still to be deleted |
+
+- Every record has `spaceId`, and all but `MediaCleanup` have `userId`. Every query filters by both.
+- The template's name is not stored on memories, so a rename shows everywhere at once.
+- A memory is listed once its first file has arrived. Empty ones older than a day are removed when the next memory is created.
+
+## API
+
+All under `/api/memospace`, with the usual session cookie and response format.
+
+| Method and path | Purpose |
+| --- | --- |
+| `GET /templates` | Templates, upload limits, whether storage is ready |
+| `PATCH /templates/:templateId` | Rename `{ name }` |
+| `GET /memories?page&limit` | List with covers |
+| `POST /memories` | Create `{ title, templateId, travelDate? }` |
+| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, coverMediaId? }`; delete with all files |
+| `GET /memories/:id/media?page&limit` | Media in order |
+| `POST /memories/:id/media` | Multipart: `files` (up to 10), and per file an optional `requestId` and `sortOrder` |
+| `PUT /memories/:id/media/order` | `{ mediaIds }`, the complete new order |
+| `PATCH, DELETE /memories/:id/media/:mediaId` | Change `{ note }`; delete |
+| `PUT, DELETE /memories/:id/media/:mediaId/audio` | Multipart `audio`: add or replace; remove |
+
+An upload answers 201 when every file was saved and 207 with one result per file when some were.
+
+## Uploads
+
+1. The browser checks type and size, then sends **one file per request, three at a time**. Each has its own progress, and a retry sends only what failed. `requestId` makes a repeated request safe.
+2. The server checks ownership before it reads the upload, streams it to a temporary file, and recognises the type from the content, not from the name.
+3. At most three files go to ImageKit at a time. They are streamed from disk with a custom `fetch` (`utils/streaming-fetch.js`), because the SDK's `files.upload()` holds the whole file in memory.
+4. Files are stored as **private** in `my-chapters/memospace/{title}/images|videos|audio`, for example `memospace/Rishikesh/images`. There is no `covers` folder: a cover is one of the photos.
+
+### Folder names
+
+- ImageKit allows only English letters, digits, `_` and `-`, so *Goa & Hampi* becomes `Goa_Hampi`. A title without any of them, for example in Hindi, becomes `Memory`.
+- A second memory with the same title gets a number: `Rishikesh_2`. This also keeps Spaces apart.
+- A new title moves the files to a new folder in the background. Folders from before names were used are moved at the next server start.
+- A folder is only deleted when no saved file is in it any more. Moved videos use their video units again.
+
+The API returns signed URLs that expire after 24 to 48 hours. Anyone who is given such a URL can open that one file until then.
+
+Deletions are recorded in the same transaction as the database change and removed once ImageKit confirms. What fails is tried again after the next deletion and at every server start.
+
+## Limits
+
+| Limit | Value | Effect |
+| --- | --- | --- |
+| ImageKit free plan, file size | 25 MB photo, 100 MB video, 25 MB audio | Checked before the upload |
+| ImageKit free plan, photo resolution | 25 megapixels | Larger photos may upload but not be shown |
+| ImageKit free plan, storage and traffic | 3 GB in total, 20 GB a month | About 30 full-size videos fill the storage |
+| ImageKit free plan, video units | 500 a month | A video uses about 12 once: a 10-second silent 480p preview and a poster. A 720p copy is only made for a browser that cannot play the original |
+| Render, one request | 100 minutes | Not reached. The server allows 30 minutes |
+| Render, disk | Lost on restart | Only temporary files are kept there |
+| Render, free instance | 512 MB memory, sleeps after 15 idle minutes | The first request can take a minute. A restart during an upload fails those files, and they can be retried |
+
+Plan values are from ImageKit's and Render's websites in December 2026 and can change.
+
+## Adding a template
+
+1. Add an entry to `GALLERY_TEMPLATES` in `server/src/constants/memospace.js`. Its `id` must never change.
+2. Add a renderer to `client/src/features/memospace/templates/registry.js`. The comment there lists what it receives.
+
+The create form, viewer, notes, audio and list view work for every template.
+
+## Tests
+
+`npm test` in `server` and in `client`. The server tests run the real ImageKit SDK against a local stand-in (`tests/fake-imagekit.js`), so no account or key is needed.

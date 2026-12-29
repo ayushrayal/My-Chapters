@@ -50,5 +50,13 @@ export const queryKeys = {
   spendwise: {
     all: (spaceId) => ['spendwise', spaceId || 'anonymous'],
     section: (spaceId, name, params) => ['spendwise', spaceId || 'anonymous', name, params ?? null]
+  },
+
+  memospace: {
+    all: (spaceId) => ['memospace', spaceId || 'anonymous'],
+    templates: (spaceId) => ['memospace', spaceId || 'anonymous', 'templates'],
+    memories: (spaceId) => ['memospace', spaceId || 'anonymous', 'memories'],
+    memory: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'memory', id],
+    media: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'media', id]
   }
 };
