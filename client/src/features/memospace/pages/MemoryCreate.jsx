@@ -16,7 +16,7 @@ import { useUploadQueue } from '../hooks/useUploadQueue.js';
 import { memospaceApi } from '../services/memospace.api.js';
 import { getRenderer } from '../templates/registry.js';
 
-/** Creates a memory: template, title, date and files on one page, then straight into the gallery. */
+/** Creates a memory: template, title, date, note and files on one page, then straight into the gallery. */
 export function MemoryCreate() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -25,7 +25,7 @@ export function MemoryCreate() {
   const { queue, items, isBusy } = useUploadQueue();
   const [memoryId, setMemoryId] = useState(null); // set once the memory exists and files are sent
   const { createMemory, refreshMemory } = useMemospaceActions(memoryId);
-  const [values, setValues] = useState({ title: '', travelDate: '' });
+  const [values, setValues] = useState({ title: '', travelDate: '', description: '' });
   const [chosenTemplateId, setTemplateId] = useState(searchParams.get('template'));
   const [coverFileId, setCoverFileId] = useState(null);
   const [errors, setErrors] = useState({});
@@ -73,13 +73,18 @@ export function MemoryCreate() {
 
     setIsCreating(true);
     try {
-      const memory = await createMemory({ title: values.title.trim(), travelDate: values.travelDate || null, templateId });
+      const memory = await createMemory({
+        title: values.title.trim(),
+        travelDate: values.travelDate || null,
+        description: values.description.trim(),
+        templateId
+      });
       setMemoryId(memory.id);
       queue.start(memory.id, 0);
     } catch (error) {
       const { message, fieldErrors } = parseApiError(error);
       setErrors(fieldErrors);
-      if (!fieldErrors.title && !fieldErrors.travelDate) toast.error(message);
+      if (!fieldErrors.title && !fieldErrors.travelDate && !fieldErrors.description) toast.error(message);
     }
     setIsCreating(false);
   };

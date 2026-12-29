@@ -233,10 +233,7 @@ export class MemoryMediaService {
       if (memory.coverMediaId?.equals(media._id)) {
         await Memory.updateOne({ _id: memoryId }, { $set: { coverMediaId: null } }, { session });
       }
-      await MediaCleanupService.enqueue(
-        [media.imageKitFileId, media.audio?.imageKitFileId].filter(Boolean).map((id) => MediaCleanupService.file(spaceId, id)),
-        session
-      );
+      await MediaCleanupService.enqueue(MediaCleanupService.filesOf(media), session);
     });
     void MediaCleanupService.run();
     return { id: mediaId, deleted: true };

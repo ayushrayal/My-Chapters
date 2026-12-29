@@ -29,6 +29,11 @@ export const PlayIcon = (props) => (
     <path d="m7 4 13 8-13 8z" fill="currentColor" />
   </Icon>
 );
+export const PauseIcon = (props) => (
+  <Icon {...props}>
+    <path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" strokeWidth="1" />
+  </Icon>
+);
 export const NoteIcon = (props) => (
   <Icon {...props}>
     <path d="M4 5h16M4 12h16M4 19h9" />
@@ -57,18 +62,5 @@ export const ZoomOutIcon = (props) => (
   <Icon {...props}>
     <circle cx="11" cy="11" r="8" />
     <path d="m21 21-4.3-4.3M8 11h6" />
-  </Icon>
-);
-export const ListIcon = (props) => (
-  <Icon {...props}>
-    <rect x="3" y="3" width="7" height="8" />
-    <rect x="14" y="3" width="7" height="5" />
-    <rect x="14" y="12" width="7" height="9" />
-    <rect x="3" y="15" width="7" height="6" />
-  </Icon>
-);
-export const CorridorIcon = (props) => (
-  <Icon {...props}>
-    <path d="M3 3v18M21 3v18M3 7c6 1 12 1 18-3M3 17c6-1 12-1 18 3" />
   </Icon>
 );

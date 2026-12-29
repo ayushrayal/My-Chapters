@@ -1,14 +1,13 @@
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronLeftIcon, EditIcon } from '../../../components/common/Icons.jsx';
-import { IconButton } from '../../../components/common/IconButton.jsx';
 import { Loader } from '../../../components/common/Loader.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
 import { LoadError } from '../components/LoadError.jsx';
 import { MediaDetailsModal } from '../components/MediaDetailsModal.jsx';
 import { MediaViewer } from '../components/MediaViewer.jsx';
 import { MediaWalls } from '../components/MediaWalls.jsx';
-import { CorridorIcon, ListIcon } from '../components/MemoIcons.jsx';
+import { MemoryNote } from '../components/MemoryNote.jsx';
 import { useMemory, useMemoryMedia, useMemospaceActions, useTemplates } from '../hooks/useMemospace.js';
 import { getRenderer } from '../templates/registry.js';
 import { describeMedia, formatTravelDate } from '../utils/format.js';
@@ -48,7 +47,7 @@ export function MemoryGallery() {
   const { query: mediaQuery, media, total } = useMemoryMedia(memoryId);
   const limits = useTemplates().data?.maxFileSizes;
   const actions = useMemospaceActions(memoryId);
-  const [view, setView] = useState('gallery');
+  const [wall, setWall] = useState(null); // lets the viewer open an item on the wall of the template
   const [isTemplateUnavailable, setIsTemplateUnavailable] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const clickedId = useRef(null);
@@ -98,11 +97,6 @@ export function MemoryGallery() {
     },
     [navigate]
   );
-  const showItem = (index) => {
-    clickedId.current = null;
-    if (index >= media.length - 3) loadMore();
-    navigate({ search: `?item=${media[index].id}` }, { replace: true, state: location.state });
-  };
   const closeItem = useCallback(() => {
     if (location.state?.canGoBack) navigate(-1);
     else navigate({ search: '' }, { replace: true });
@@ -125,15 +119,14 @@ export function MemoryGallery() {
   }
 
   const renderer = getRenderer(memory.templateId);
-  const isTemplateShown = Boolean(renderer) && !isTemplateUnavailable;
-  const isGallery = isTemplateShown && view === 'gallery';
+  const isGallery = Boolean(renderer) && !isTemplateUnavailable;
   const isEmpty = media.length === 0;
   const notice = isTemplateUnavailable
     ? 'The 3D gallery could not start on this device, so your memory is shown as a list.'
     : !renderer && 'The template of this memory is not available, so it is shown as a list.';
 
   return (
-    <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'}`}>
+    <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${openMedia ? 'memory-gallery--open' : ''}`}>
       <header className="memory-gallery__bar">
         <Link to="/memospace" className="btn btn--secondary btn--md memory-gallery__back" aria-label="Back to MemoSpace">
           <ChevronLeftIcon size={18} />
@@ -142,12 +135,8 @@ export function MemoryGallery() {
         <div className="memory-gallery__heading">
           <h1>{memory.title}</h1>
           {memory.travelDate && <p>{formatTravelDate(memory.travelDate)}</p>}
+          {memory.description && <MemoryNote text={memory.description} />}
         </div>
-        {isTemplateShown && !isEmpty && (
-          <IconButton ariaLabel={isGallery ? 'Show as list' : 'Show as gallery'} onClick={() => setView(isGallery ? 'list' : 'gallery')}>
-            {isGallery ? <ListIcon /> : <CorridorIcon />}
-          </IconButton>
-        )}
         <Link to={`/memospace/${memoryId}/edit`} className="icon-btn" aria-label="Edit memory">
           <EditIcon size={18} />
         </Link>
@@ -183,6 +172,7 @@ export function MemoryGallery() {
               onLoadMore={loadMore}
               openId={openMedia ? openId : null}
               onOpen={openItem}
+              onReady={setWall}
               onMediaError={refreshLinks}
               onUnavailable={() => setIsTemplateUnavailable(true)}
             />
@@ -193,16 +183,15 @@ export function MemoryGallery() {
         <MediaWalls media={media} hasMore={hasNextPage} onLoadMore={loadMore} onOpen={openItem} notice={notice} />
       )}
 
-      {openMedia && (
+      {openMedia && (wall || !isGallery) && (
         <MediaViewer
           key={openMedia.id}
+          wall={isGallery ? wall : null}
           media={openMedia}
           index={openIndex}
           total={total}
           autoPlay={clickedId.current === openMedia.id}
           isEditing={isEditing}
-          onPrevious={openIndex > 0 ? () => showItem(openIndex - 1) : undefined}
-          onNext={openIndex < media.length - 1 ? () => showItem(openIndex + 1) : undefined}
           onClose={closeItem}
           onEdit={() => setIsEditing(true)}
         />

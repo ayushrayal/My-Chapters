@@ -118,11 +118,16 @@ export function SortableMedia({ media, coverId, canReorder, onReorder, onOpen })
                 <GripVerticalIcon size={18} />
                 <span>{index + 1}</span>
               </button>
-              <span className="media-tile__marks">
+              <button
+                type="button"
+                className="media-tile__edit"
+                onClick={() => onOpen(item.id)}
+                aria-label={`Edit note and audio of ${item.mediaType === 'video' ? 'video' : 'photo'} ${index + 1}`}
+              >
                 {item.note && <NoteIcon size={16} />}
                 {item.audio && <AudioIcon size={16} />}
-                <EditIcon size={16} />
-              </span>
+                <EditIcon size={18} />
+              </button>
             </div>
           </li>
         );

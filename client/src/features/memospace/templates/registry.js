@@ -7,8 +7,15 @@ import { CurvedGalleryPreview } from './curved-gallery/CurvedGalleryPreview.jsx'
  *
  * `Gallery` receives:
  * - memory, media (loaded so far, in order), total, hasMore, onLoadMore()
- * - openId: the item shown in the viewer, which covers the gallery, or null
- * - onOpen(id): opens an item in the viewer
+ * - openId: the opened item, or null
+ * - onOpen(id): opens an item
+ * - onReady(wall): hands over what the viewer needs to show an opened item in its place on the wall,
+ *   and null when that is gone:
+ *   - focus(id, layout, { instantly, onAspect }): brings the item to `layout.picture` on the screen
+ *     and keeps `layout.panel` free, see `utils/viewer-stage.js`. Resolves when it is there.
+ *   - zoom({ scale, x, y }): enlarges it, see `utils/zoom.js`
+ *   - retry(id): loads it again if that failed
+ *   The template goes back to the gallery by itself when `openId` becomes null.
  * - onMediaError(): a picture could not be loaded; the page asks the server for new links
  * - onUnavailable(): this browser cannot show the template; the page falls back to the list
  */

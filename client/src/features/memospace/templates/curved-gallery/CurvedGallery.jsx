@@ -3,7 +3,6 @@ import { ChevronLeftIcon, ChevronRightIcon } from '../../../../components/common
 import { IconButton } from '../../../../components/common/IconButton.jsx';
 import { Loader } from '../../../../components/common/Loader.jsx';
 import { countItems, describeMedia, formatTravelDate } from '../../utils/format.js';
-import { getAspect, getStageRect, hasDetails } from '../../utils/viewer-stage.js';
 import { GalleryScene } from './gallery-scene.js';
 
 const CLICK_TOLERANCE = 8; // pixels a finger may move during a tap
@@ -22,34 +21,24 @@ function wheelPixels(event) {
 /**
  * The Curved Gallery template. See `templates/registry.js` for what every template receives.
  */
-export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openId, onOpen, onMediaError, onUnavailable }) {
+export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openId, onOpen, onReady, onMediaError, onUnavailable }) {
   const containerRef = useRef(null);
   const canvasRef = useRef(null);
   const sceneRef = useRef(null);
-  const openedRef = useRef(null);
+  const wasOpen = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [hasMoved, setHasMoved] = useState(false);
   const isEmpty = media.length === 0;
 
   // Handlers read the latest props without setting up the scene again
   const latest = useRef({});
-  latest.current = { media, currentIndex, onOpen, onMediaError, onUnavailable, isOpen: Boolean(openId) };
+  latest.current = { onOpen, onReady, onMediaError, onUnavailable, isOpen: Boolean(openId) };
 
-  const getRect = useCallback((item) => {
-    const { clientWidth, clientHeight } = containerRef.current;
-    return getStageRect({ viewportWidth: clientWidth, viewportHeight: clientHeight, aspect: getAspect(item), hasDetails: hasDetails(item) });
+  const open = useCallback((id) => {
+    const scene = sceneRef.current;
+    // Tapping a picture that failed to load tries it again instead
+    if (scene && !latest.current.isOpen && !scene.retry(id)) latest.current.onOpen(id);
   }, []);
-
-  const open = useCallback(
-    async (id) => {
-      const item = latest.current.media.find((entry) => entry.id === id);
-      const scene = sceneRef.current;
-      if (!item || !scene || latest.current.isOpen || scene.retry(id)) return;
-      await scene.openPicture(id, getRect(item));
-      if (!scene.isDisposed) latest.current.onOpen(id);
-    },
-    [getRect]
-  );
 
   // --- Scene life cycle ---
   useEffect(() => {
@@ -68,6 +57,11 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       return undefined;
     }
     sceneRef.current = scene;
+    latest.current.onReady({
+      focus: (id, layout, options) => scene.focusPicture(id, layout, options),
+      zoom: (zoom) => scene.setZoom(zoom),
+      retry: (id) => scene.retry(id)
+    });
 
     const container = containerRef.current;
     const resize = () => scene.resize(container.clientWidth, container.clientHeight);
@@ -86,7 +80,7 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       clearTimeout(restoreTimer);
       scene.invalidate();
     };
-    const handleVisibility = () => scene.setPaused(document.hidden || latest.current.isOpen);
+    const handleVisibility = () => scene.setPaused(document.hidden);
     canvas.addEventListener('webglcontextlost', handleLost);
     canvas.addEventListener('webglcontextrestored', handleRestored);
     document.addEventListener('visibilitychange', handleVisibility);
@@ -97,6 +91,7 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       canvas.removeEventListener('webglcontextlost', handleLost);
       canvas.removeEventListener('webglcontextrestored', handleRestored);
       document.removeEventListener('visibilitychange', handleVisibility);
+      latest.current.onReady(null);
       scene.dispose();
       sceneRef.current = null;
     };
@@ -112,6 +107,7 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       isCurrent &&
       sceneRef.current?.setMemory({
         title: memory.title,
+        description: memory.description,
         date: memory.travelDate ? formatTravelDate(memory.travelDate) : '',
         count: countItems(memory.mediaCount)
       });
@@ -121,29 +117,20 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
     return () => {
       isCurrent = false;
     };
-  }, [memory.title, memory.travelDate, memory.mediaCount]);
+  }, [memory.title, memory.description, memory.travelDate, memory.mediaCount]);
 
   useEffect(() => {
     if (hasMore && currentIndex >= media.length - LOAD_MORE_WITHIN) onLoadMore();
   }, [hasMore, currentIndex, media.length, onLoadMore]);
 
-  // --- Opening and closing the viewer ---
+  // The viewer opens an item through `onReady`; the way back starts here
   useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    if (openId) {
-      openedRef.current = openId;
-      const index = latest.current.media.findIndex((item) => item.id === openId);
-      scene.goTo(index, { instantly: true });
-      scene.setPaused(true);
-    } else if (openedRef.current) {
-      const item = latest.current.media.find((entry) => entry.id === openedRef.current);
-      openedRef.current = null;
-      scene.setPaused(false);
-      scene.closePicture(item?.id, item && getRect(item));
+    if (wasOpen.current && !openId) {
+      sceneRef.current?.releaseFocus();
       containerRef.current.focus({ preventScroll: true });
     }
-  }, [openId, getRect]);
+    wasOpen.current = Boolean(openId);
+  }, [openId]);
 
   // --- Input ---
   useEffect(() => {
@@ -201,9 +188,11 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       drag = null;
       container.classList.remove('curved-gallery--dragging');
       const scene = sceneRef.current;
-      if (!scene || event.type === 'pointercancel') return;
-      if (axis) {
-        if (event.timeStamp - time < 80) scene.fling(velocity);
+      if (!scene) return;
+      if (event.type === 'pointercancel') {
+        scene.release();
+      } else if (axis) {
+        scene.release(event.timeStamp - time < 80 ? velocity : 0);
       } else {
         const id = scene.pick(...position(event));
         if (id) open(id);
@@ -238,14 +227,16 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
       ArrowUp: () => goTo(currentIndex - 1),
       Home: () => goTo(0),
       End: () => goTo(media.length - 1),
-      Enter: () => current && open(current.id)
+      Enter: () => nearest && open(nearest.id)
     };
     if (!actions[event.key]) return;
     event.preventDefault();
     actions[event.key]();
   };
 
-  const current = media[currentIndex];
+  // -1 is the title board, before the first picture
+  const nearestIndex = Math.max(0, currentIndex);
+  const nearest = media[nearestIndex];
 
   return (
     <div className="curved-gallery" aria-hidden={openId ? true : undefined}>
@@ -281,10 +272,10 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
             <button
               type="button"
               className="curved-gallery__counter"
-              onClick={() => current && open(current.id)}
-              aria-label={current ? `Open ${describeMedia(current, currentIndex)}` : 'Open'}
+              onClick={() => open(nearest.id)}
+              aria-label={`Open ${describeMedia(nearest, nearestIndex)}`}
             >
-              {Math.max(1, currentIndex + 1)} / {total}
+              {nearestIndex + 1} / {total}
             </button>
             <IconButton ariaLabel="Next" onClick={() => goTo(currentIndex + 1)} disabled={currentIndex >= media.length - 1}>
               <ChevronRightIcon size={20} />

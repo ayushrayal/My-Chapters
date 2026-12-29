@@ -36,8 +36,8 @@ function wrap(context, text, maxWidth, maxLines) {
   return shown.map((line) => truncate(context, line, maxWidth));
 }
 
-/** The panel at the start of the corridor: title, date and size of the memory. */
-export function createBoardTexture({ title, date, count }, aspect) {
+/** The panel at the start of the corridor: title, note, date and size of the memory. */
+export function createBoardTexture({ title, description, date, count }, aspect) {
   const width = 1024;
   const height = Math.round(width / aspect);
   const margin = 84;
@@ -47,14 +47,23 @@ export function createBoardTexture({ title, date, count }, aspect) {
     context.fillStyle = NAVY;
     context.textBaseline = 'top';
 
+    const titleHeight = height * (description ? 0.42 : 0.6);
     let size = 168;
     let lines;
     do {
       size -= 8;
       context.font = `800 ${size}px ${HEADING}`;
       lines = wrap(context, title.toUpperCase(), width - margin * 2, 4);
-    } while (size > 72 && (lines.length * size * 1.02 > height * 0.6 || lines.some((line) => line.endsWith('…'))));
+    } while (size > 72 && (lines.length * size * 1.02 > titleHeight || lines.some((line) => line.endsWith('…'))));
     lines.forEach((line, index) => context.fillText(line, margin, margin + index * size * 1.02));
+
+    if (description) {
+      const top = margin + lines.length * size * 1.02 + 20;
+      const available = height - margin - (date ? 190 : 70) - top;
+      context.font = `500 42px ${BODY}`;
+      const text = wrap(context, description, width - margin * 2, Math.max(1, Math.min(4, Math.floor(available / 56))));
+      text.forEach((line, index) => context.fillText(line, margin, top + index * 56));
+    }
 
     const footer = height - margin;
     context.textBaseline = 'alphabetic';

@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { MAX_FILES_PER_REQUEST, MAX_NOTE_LENGTH, MAX_TEMPLATE_NAME_LENGTH, MAX_TITLE_LENGTH } from '../constants/memospace.js';
+import {
+  MAX_DESCRIPTION_LENGTH,
+  MAX_FILES_PER_REQUEST,
+  MAX_NOTE_LENGTH,
+  MAX_TEMPLATE_NAME_LENGTH,
+  MAX_TITLE_LENGTH
+} from '../constants/memospace.js';
 
 const objectId = (label) => z.string({ error: `${label} is required` }).regex(/^[0-9a-fA-F]{24}$/, `Invalid ${label.toLowerCase()} format`);
 
@@ -18,14 +24,22 @@ const travelDate = z
   }, 'Travel date must be a valid calendar date')
   .nullable();
 
+const description = z.string().trim().max(MAX_DESCRIPTION_LENGTH, `Memory note cannot exceed ${MAX_DESCRIPTION_LENGTH} characters`);
+
 const templateId = z.string({ error: 'Choose a gallery template' }).trim().min(1, 'Choose a gallery template').max(60);
 
-export const createMemorySchema = z.object({ title, travelDate: travelDate.optional().default(null), templateId });
+export const createMemorySchema = z.object({
+  title,
+  travelDate: travelDate.optional().default(null),
+  description: description.optional().default(''),
+  templateId
+});
 
 export const updateMemorySchema = z
   .object({
     title: title.optional(),
     travelDate: travelDate.optional(),
+    description: description.optional(),
     coverMediaId: objectId('Cover photo').nullable().optional()
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), { message: 'Nothing to update' });

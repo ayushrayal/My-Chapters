@@ -23,31 +23,51 @@ const LANDSCAPE = {
   maxItemWidth: 2.75,
   maxItemHeight: 2.35,
   innerScale: 0.86, // the inner wall is closer, so its pictures are smaller
+  innerFrameScale: 1,
   gap: 1,
   boardWidth: 2.6,
   // Angle ahead of the visitor at which a picture on each wall is seen best
-  sweetSpot: { outer: 0.72, inner: 0.46 }
+  sweetSpot: { outer: 0.72, inner: 0.46 },
+  minStep: 0.1, // between two pictures on opposite walls, along the way
+  visible: { behind: -0.45, ahead: 2.05 }, // outside this range nothing exists
+  sharp: { behind: -0.3, ahead: 1.25 }, // gets the larger rendition
+  isSnapping: false
 };
 
 /**
- * Phones held upright only see a narrow slice of the room. They get their own corridor: smaller,
- * so the pictures are close, and with a gaze that turns to whichever wall comes next. Without
- * that turn the inner wall would never be on the screen.
+ * Phones held upright only see a narrow slice of the room, so they get their own corridor. It is
+ * tighter and relatively wider, and the visitor always faces the current picture, which puts it in
+ * the middle of the screen with the other wall still visible beside it. A swipe ends at a picture.
  */
 const PORTRAIT = {
-  radius: 5.2,
-  halfWidth: 1.05,
-  wallHeight: 5.2,
+  radius: 4,
+  halfWidth: 1.4,
+  wallHeight: 5.4,
   fov: 62,
-  lookAhead: { outer: 0.98, inner: 1.22 },
-  itemArea: 2.9,
-  maxItemWidth: 1.75,
-  maxItemHeight: 2.3,
-  innerScale: 0.66,
-  gap: 0.55,
-  boardWidth: 1.8,
-  sweetSpot: { outer: 1.02, inner: 0.42 }
+  itemArea: 5.4,
+  maxItemWidth: 2.75,
+  maxItemHeight: 3.1,
+  innerScale: 0.36,
+  innerFrameScale: 0.45,
+  gap: 0.6,
+  boardWidth: 2.6,
+  sweetSpot: { outer: 1.5, inner: 0.38 },
+  minStep: 0.24,
+  visible: { behind: -0.45, ahead: 2.5 },
+  sharp: { behind: -0.2, ahead: 1.95 },
+  isSnapping: true
 };
+/** How far ahead to look to face the middle of a picture at the sweet spot of its wall. */
+function getFacing(wall, room) {
+  const radius = getWallRadius(wall, room);
+  const width = 2.2 * (wall === INNER ? room.innerScale : 1); // of an average picture
+  const [near, far] = [-1, 1].map((side) => {
+    const angle = room.sweetSpot[wall] + side * getHalfAngle(width, radius);
+    return Math.atan2(room.radius - radius * Math.cos(angle), radius * Math.sin(angle));
+  });
+  // The average of both edges. A point of the path is seen at half its angle ahead.
+  return near + far;
+}
 
 export function getRoom(viewportWidth, viewportHeight) {
   return viewportWidth / viewportHeight < 0.85 ? PORTRAIT : LANDSCAPE;
@@ -66,13 +86,14 @@ function getItemSize(aspect, room) {
     : fitInside(aspect, room.maxItemWidth, room.maxItemHeight);
 }
 
-export const getWallRadius = (wall, room) => room.radius + (wall === OUTER ? room.halfWidth : -room.halfWidth);
+export function getWallRadius(wall, room) {
+  return room.radius + (wall === OUTER ? room.halfWidth : -room.halfWidth);
+}
 
 /** Half the angle a picture covers. Pictures follow the curve of their wall. */
-const getHalfAngle = (width, wallRadius) => width / 2 / wallRadius;
+export const getHalfAngle = (width, wallRadius) => width / 2 / wallRadius;
 
-// Two pictures on opposite walls are at least this far apart on the way, in radians
-const MIN_STEP = 0.1;
+PORTRAIT.lookAhead = { outer: getFacing(OUTER, PORTRAIT), inner: getFacing(INNER, PORTRAIT) };
 
 /**
  * Hangs the media so that they are passed in order: each goes to the wall where it will be seen
@@ -87,14 +108,15 @@ export function hangMedia(media, room) {
   // begins beside the entrance, so there is something on both sides from the first moment.
   const free = { [OUTER]: boardEnd, [INNER]: -room.sweetSpot[OUTER] + room.sweetSpot[INNER] - 0.12 };
   const wallRadii = { [OUTER]: outerRadius, [INNER]: innerRadius };
-  let previous = -Infinity; // viewing angle of the picture before
+  const start = -room.sweetSpot[OUTER]; // facing the title board
+  let previous = room.isSnapping ? start : -Infinity; // viewing angle of the picture before
 
   const items = media.map((item) => {
     const { width, height } = getItemSize(getAspect(item), room);
     const [first, second] = [INNER, OUTER].map((wall) => {
       const scale = wall === INNER ? room.innerScale : 1;
       const halfAngle = getHalfAngle(width * scale, wallRadii[wall]);
-      const angle = Math.max(free[wall] + halfAngle, previous + MIN_STEP + room.sweetSpot[wall]);
+      const angle = Math.max(free[wall] + halfAngle, previous + room.minStep + room.sweetSpot[wall]);
       return { wall, halfAngle, angle, width: width * scale, height: height * scale };
     });
     const place = getViewingAngle(first, room) <= getViewingAngle(second, room) ? first : second;
@@ -103,20 +125,20 @@ export function hangMedia(media, room) {
     return { media: item, wall: place.wall, angle: place.angle, width: place.width, height: place.height };
   });
 
-  const start = -room.sweetSpot[OUTER]; // facing the title board
   const last = items.reduce((end, item) => Math.max(end, getViewingAngle(item, room)), start);
   return { items, start, end: last + 0.15 };
 }
 
 /**
- * Whether a picture has come around the bend. Pictures hang slightly off the wall, so without this
- * their edges would show as thin lines past the horizon of the inner wall.
+ * Whether a picture is on this side of the bend. Pictures hang slightly off the wall, so without
+ * this their edges would show as thin lines past the horizon of the inner wall.
+ * @param {{ radius: number, angle: number }} viewer - Where the camera is, on the same ring
  */
-export function isAroundTheBend(item, position, room) {
-  if (item.wall === OUTER) return true;
-  const horizon = Math.acos(getWallRadius(INNER, room) / room.radius);
-  const nearEdge = item.angle - getHalfAngle(item.width, getWallRadius(INNER, room));
-  return nearEdge < position + horizon - 0.03;
+export function isAroundTheBend(item, viewer, room) {
+  const wallRadius = getWallRadius(INNER, room);
+  if (item.wall === OUTER || viewer.radius <= wallRadius) return true;
+  const horizon = Math.acos(wallRadius / viewer.radius);
+  return Math.abs(item.angle - viewer.angle) - getHalfAngle(item.width, wallRadius) < horizon - 0.03;
 }
 
 /** Where to stand to see an item best. */
@@ -136,10 +158,15 @@ export function findCurrentIndex(items, position, room) {
   return best;
 }
 
+/** Every place where a swipe can end: the title board and all pictures. */
+export const getStops = ({ items, start }, room) => [start, ...items.map((item) => getViewingAngle(item, room))];
+
 /** How far ahead to look from a position: blends between the pictures before and after it. */
 export function getLookAhead(items, position, room) {
   let before = null;
   let after = null;
+  const board = -room.sweetSpot[OUTER];
+  if (room.isSnapping && board <= position) before = { angle: board, wall: OUTER };
   for (const item of items) {
     const angle = getViewingAngle(item, room);
     if (angle <= position && !(before?.angle > angle)) before = { angle, wall: item.wall };
@@ -163,4 +190,26 @@ export function getWallPose(wall, angle, room, offset = 0) {
     z: -radius * Math.sin(angle),
     rotationY: angle + (isOuter ? -Math.PI / 2 : Math.PI / 2)
   };
+}
+
+/**
+ * The angle along a wall at which something appears `offset` away from an opened picture, which
+ * the camera faces from `distance`. The offset is measured on the plane of that picture.
+ */
+export function getAngleAt(offset, distance, wall, room) {
+  const radius = getWallRadius(wall, room);
+  const isOuter = wall === OUTER;
+  // The outer wall bends towards the camera, the inner one away from it
+  const project = (angle) => {
+    const depth = distance + (isOuter ? -1 : 1) * radius * (1 - Math.cos(angle));
+    return depth > 0.1 ? (radius * Math.sin(angle) * distance) / depth : Infinity;
+  };
+  let low = 0;
+  let high = isOuter ? Math.PI / 2 : Math.acos(radius / (radius + distance)); // up to its horizon
+  for (let i = 0; i < 24; i += 1) {
+    const middle = (low + high) / 2;
+    if (project(middle) < offset) low = middle;
+    else high = middle;
+  }
+  return high;
 }

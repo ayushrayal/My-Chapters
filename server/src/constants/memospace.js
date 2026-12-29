@@ -14,6 +14,7 @@ export const MEDIA_TYPE_VALUES = Object.values(MEDIA_TYPE);
 
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_NOTE_LENGTH = 2000;
+export const MAX_DESCRIPTION_LENGTH = 500;
 export const MAX_TEMPLATE_NAME_LENGTH = 40;
 
 // One request may carry several files, but the client sends one per request so that each has its

@@ -1,8 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   findCurrentIndex,
+  getAngleAt,
+  getHalfAngle,
   getLookAhead,
   getRoom,
+  getStops,
   getViewingAngle,
   getWallPose,
   getWallRadius,
@@ -14,7 +17,7 @@ import { Motion } from '../templates/curved-gallery/motion.js';
 import { TextureCache } from '../templates/curved-gallery/texture-cache.js';
 import { VideoPreview } from '../templates/curved-gallery/video-preview.js';
 import { move } from '../utils/order.js';
-import { getStageRect } from '../utils/viewer-stage.js';
+import { getFocusLayout } from '../utils/viewer-stage.js';
 import { MAX_SCALE, NO_ZOOM, pan, zoomTo } from '../utils/zoom.js';
 
 const SHAPES = [[1600, 1200], [1200, 1600], [4000, 1000], [1080, 1920], [null, null]];
@@ -70,6 +73,36 @@ describe.each(ROOMS)('hanging media on a %s', (_name, room) => {
   });
 });
 
+// The horizontal place of a point on a wall, from -1 at the left edge of the screen to 1 at the right
+function project(wall, angle, position, layout, room, aspect) {
+  const look = getLookAhead(layout.items, position, room) / 2; // to the left of the way ahead
+  const radius = getWallRadius(wall, room);
+  const bearing = Math.atan2(room.radius - radius * Math.cos(angle - position), radius * Math.sin(angle - position));
+  return Math.tan(look - bearing) / (Math.tan((room.fov * Math.PI) / 360) * aspect);
+}
+
+it.each([[360, 800], [390, 844], [430, 932], [768, 1024]])('centres every picture on a %ix%i screen, uncut', (width, height) => {
+  const room = getRoom(width, height);
+  const layout = hangMedia(makeMedia(30), room);
+  layout.items.forEach((item) => {
+    const position = getViewingAngle(item, room);
+    const half = getHalfAngle(item.width, getWallRadius(item.wall, room));
+    const [a, b] = [-half, half].map((side) => project(item.wall, item.angle + side, position, layout, room, width / height));
+    expect(Math.abs((a + b) / 2)).toBeLessThan(0.16);
+    expect(Math.max(Math.abs(a), Math.abs(b))).toBeLessThan(1);
+  });
+});
+
+it('finds where something beside an opened picture appears on both walls', () => {
+  const room = getRoom(1280, 760);
+  for (const wall of [INNER, OUTER]) {
+    const angle = getAngleAt(2, 3.5, wall, room);
+    const radius = getWallRadius(wall, room);
+    const depth = 3.5 + (wall === OUTER ? -1 : 1) * radius * (1 - Math.cos(angle));
+    expect((radius * Math.sin(angle) * 3.5) / depth).toBeCloseTo(2, 2);
+  }
+});
+
 it('gives upright phones their own room, where the gaze turns to the inner wall', () => {
   const phone = getRoom(390, 844);
   expect(phone).not.toBe(getRoom(844, 390));
@@ -101,6 +134,20 @@ describe('Motion', () => {
     expect(motion.position).toBeLessThan(1);
     expect(settle(motion)).toBe(2);
     expect(motion.step(1 / 60)).toBe(false);
+  });
+
+  it('ends a swipe at a stop, and a flick at least at the next one', () => {
+    const motion = new Motion();
+    motion.setRange(0, 3);
+    motion.jumpTo(1.1);
+    const stops = [0, 1, 2, 3];
+    expect(motion.findStop(stops, 0)).toBe(1);
+    expect(motion.findStop(stops, 0.4)).toBe(2);
+    expect(motion.findStop(stops, -0.4)).toBe(1);
+    expect(motion.findStop(stops, 50)).toBe(3);
+    const room = getRoom(390, 844);
+    const layout = hangMedia(makeMedia(4), room);
+    expect(getStops(layout, room)).toEqual([layout.start, ...layout.items.map((item) => getViewingAngle(item, room))]);
   });
 
   it('stays inside the corridor', () => {
@@ -263,19 +310,32 @@ describe('zoom', () => {
   });
 });
 
-it.each([[360, 740], [390, 844], [844, 390], [768, 1024], [1280, 760], [1920, 1080]])(
-  'keeps an opened picture of any shape on a %ix%i screen, clear of the controls',
+it.each([[360, 740], [390, 844], [430, 932], [844, 390], [768, 1024], [1280, 760], [1920, 1080]])(
+  'keeps an opened picture of any shape and its panel on a %ix%i screen, clear of the controls and each other',
   (viewportWidth, viewportHeight) => {
+    const contents = [{}, { note: 'Short' }, { note: 'Long note. '.repeat(180) }, { audio: {} }, { note: 'Short', audio: {} }];
     for (const aspect of [0.4, 0.75, 1, 1.78, 4]) {
-      for (const hasDetails of [true, false]) {
-        const rect = getStageRect({ viewportWidth, viewportHeight, aspect, hasDetails });
-        const e = 0.001; // rounding
-        expect(rect.left).toBeGreaterThanOrEqual(-e);
-        expect(rect.top).toBeGreaterThanOrEqual(72 - e);
-        expect(rect.left + rect.width).toBeLessThanOrEqual(viewportWidth + e);
-        expect(rect.top + rect.height).toBeLessThanOrEqual(viewportHeight + e);
-        expect(rect.width / rect.height).toBeCloseTo(aspect);
-        expect(rect.width).toBeGreaterThan(80);
+      for (const content of contents) {
+        const { picture, panel } = getFocusLayout({ viewportWidth, viewportHeight, aspect, ...content });
+        expect(picture.left).toBeGreaterThanOrEqual(20);
+        expect(picture.top).toBeGreaterThanOrEqual(72);
+        expect(picture.left + picture.width).toBeLessThanOrEqual(viewportWidth - 20);
+        expect(picture.top + picture.height).toBeLessThanOrEqual(viewportHeight - 16);
+        expect(picture.width / picture.height).toBeCloseTo(aspect);
+        expect(picture.width).toBeGreaterThan(80);
+
+        const right = panel?.side === 'right' ? panel.left + panel.width : picture.left + picture.width;
+        expect((picture.left + right) / 2).toBeCloseTo(viewportWidth / 2); // centred together
+        if (!content.note && !content.audio) {
+          expect(panel).toBeNull();
+          continue;
+        }
+        expect(panel.left).toBeGreaterThanOrEqual(14);
+        expect(panel.left + panel.width).toBeLessThanOrEqual(viewportWidth - 14);
+        expect(panel.top + panel.maxHeight).toBeLessThanOrEqual(viewportHeight - 15);
+        expect(panel.maxHeight).toBeGreaterThan(content.audio ? 124 : 70); // the player, or one line
+        if (panel.side === 'right') expect(panel.left).toBeGreaterThan(picture.left + picture.width);
+        else expect(panel.top).toBeGreaterThan(picture.top + picture.height);
       }
     }
   }

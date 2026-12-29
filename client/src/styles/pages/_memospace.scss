@@ -336,13 +336,30 @@
   }
 }
 
+%note-field {
+  .form-textarea {
+    border: $border-navy;
+    border-radius: $radius-input;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}
+
 .memory-fields {
+  @extend %note-field;
   display: grid;
   gap: 16px;
 
   @include respond-to('tablet') {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+
+    // The note is beside the title, as high as title and date together
+    > :last-child {
+      grid-area: 1 / 2 / span 2;
+    }
   }
 }
 
@@ -620,28 +637,35 @@
     }
   }
 
-  &__marks {
+  &__edit {
     display: flex;
+    flex: 1;
     align-items: center;
+    justify-content: flex-end;
     gap: 6px;
-    padding-right: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-left: $border-navy;
+
+    &:hover {
+      background-color: $color-accent-lime;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+      outline-offset: -4px;
+    }
   }
 }
 
 .media-details {
+  @extend %note-field;
+
   &__content {
     display: flex;
     flex-direction: column;
     gap: 20px;
-  }
-
-  .form-textarea {
-    border: $border-navy;
-    border-radius: $radius-input;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 
   &__preview {
@@ -655,10 +679,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-
-    audio {
-      width: 100%;
-    }
   }
 
   &__manage {
@@ -725,6 +745,11 @@
     }
   }
 
+  // An opened item has its own bar
+  &--open &__bar {
+    visibility: hidden;
+  }
+
   &--list &__bar {
     position: sticky;
     border-bottom: $border-navy-thick;
@@ -766,6 +791,155 @@
       color: $color-text-muted;
       @include truncate;
     }
+  }
+}
+
+// The note about the whole memory, under its title
+.memory-note {
+  display: block;
+  max-width: 420px;
+  margin-top: 2px;
+  font-size: $font-size-13;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: auto;
+
+  span {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 1;
+
+    @media (min-width: 768px) and (min-height: 500px) {
+      -webkit-line-clamp: 2;
+    }
+  }
+
+  &--open span {
+    display: block;
+    max-height: 50vh;
+    overflow-y: auto;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.audio-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 12px 10px 10px;
+  border: $border-navy;
+  border-radius: $radius-6;
+  background-color: $color-white;
+  box-shadow: $shadow-xs;
+
+  &--failed {
+    border-color: $color-error-red;
+  }
+
+  &__button {
+    @include flex-center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-accent-lime;
+    color: $color-deep-navy;
+
+    &:hover {
+      background-color: $color-deep-navy;
+      color: $color-accent-lime;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__spinner {
+    width: 20px;
+    height: 20px;
+    border: 3px solid currentColor;
+    border-right-color: transparent;
+    border-radius: $radius-full;
+    animation: btn-spin 0.8s linear infinite;
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+
+    svg {
+      flex-shrink: 0;
+    }
+
+    span {
+      @include truncate;
+    }
+  }
+
+  &__track {
+    position: relative;
+    height: 12px;
+    margin: 6px 0 4px;
+    border: $border-navy;
+    border-radius: $radius-4;
+    background-color: $color-subtle-border;
+
+    &:focus-within {
+      @include focus-ring;
+    }
+
+    // The native slider lies over the bar, invisible and larger, so it is easy to hit
+    input {
+      position: absolute;
+      inset: -10px -2px;
+      width: calc(100% + 4px);
+      height: 28px;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+
+      &:disabled {
+        cursor: default;
+      }
+    }
+  }
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background-color: $color-primary-blue;
+  }
+
+  &__times {
+    display: flex;
+    justify-content: space-between;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semibold;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__error {
+    margin-top: 4px;
+    font-size: $font-size-13;
+    font-weight: $font-weight-semibold;
+    color: $color-error-red;
   }
 }
 
@@ -863,7 +1037,7 @@
   }
 }
 
-// --- List view, and the fallback without WebGL ---
+// --- The fallback without WebGL ---
 .media-walls {
   max-width: 1040px;
   margin: 0 auto;
@@ -930,7 +1104,10 @@
   inset: 0;
   z-index: 950;
   overflow: hidden;
-  background-color: $color-white;
+
+  &--plain {
+    background-color: $color-white;
+  }
 
   &__area {
     position: absolute;
@@ -966,8 +1143,9 @@
     background-color: $color-deep-navy;
   }
 
-  &__stage:not(&__stage--zoomed) &__photo,
-  &__video {
+  // On the wall the picture has its own frame
+  &--plain &__stage:not(&__stage--zoomed) &__photo,
+  &--plain &__video {
     outline: $border-navy-thick;
   }
 
@@ -1040,50 +1218,24 @@
     }
   }
 
-  &__step {
-    position: absolute;
-    z-index: 1; // above the details panel on phones
-    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-
-    &--previous {
-      left: 14px;
-    }
-
-    &--next {
-      right: 14px;
-    }
-
-    @media (min-width: 768px), (orientation: landscape) {
-      top: calc(50% - 22px);
-      bottom: auto;
-    }
-  }
-
-  &__details {
+  &__panel {
     position: absolute;
     display: flex;
     flex-direction: column;
     gap: 16px;
     overflow-y: auto;
     padding: 18px;
+    border: $border-navy;
+    border-radius: $radius-card;
     background-color: $color-white;
+    box-shadow: $shadow-md;
 
-    &--right {
-      top: 72px;
-      right: 14px;
-      max-height: calc(100% - 100px);
-      border: $border-navy;
-      border-radius: $radius-card;
-      box-shadow: $shadow-md;
+    &--hidden {
+      visibility: hidden;
     }
 
-    // Leaves room for the previous and next buttons under it
-    &--bottom {
-      right: 0;
-      bottom: 0;
-      left: 0;
-      padding-bottom: 80px;
-      border-top: $border-navy-thick;
+    > * {
+      flex-shrink: 0;
     }
   }
 
@@ -1092,32 +1244,5 @@
     line-height: $line-height-relaxed;
     white-space: pre-line;
     overflow-wrap: anywhere;
-  }
-
-  &__audio {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-
-    audio {
-      width: 100%;
-    }
-  }
-
-  &__audio-name {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-    font-size: $font-size-14;
-    font-weight: $font-weight-bold;
-
-    svg {
-      flex-shrink: 0;
-    }
-
-    span {
-      @include truncate;
-    }
   }
 }

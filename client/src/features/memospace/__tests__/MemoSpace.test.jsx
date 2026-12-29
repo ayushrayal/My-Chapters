@@ -4,6 +4,7 @@ import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '../../../context/ToastContext.jsx';
 import * as authHook from '../../auth/hooks/useAuth.js';
+import { AudioPlayer } from '../components/AudioPlayer.jsx';
 import { MediaViewer } from '../components/MediaViewer.jsx';
 import { MemoryCreate } from '../pages/MemoryCreate.jsx';
 import { MemoryEdit } from '../pages/MemoryEdit.jsx';
@@ -23,6 +24,7 @@ const makeMemory = (changes = {}) => ({
   id: 'mem1',
   title: 'Mussoorie Trip',
   travelDate: '2026-12-20',
+  description: '',
   templateId: 'curved-gallery',
   templateName: 'Curved Gallery',
   coverMediaId: null,
@@ -168,6 +170,7 @@ describe('Creating a memory', () => {
     memospaceApi.uploadMedia.mockImplementation(async (_id, { file }) => makeMedia(`saved-${file.name}`));
     open('/memospace/new');
     await userEvent.type(await screen.findByLabelText(/memory title/i), 'Mussoorie Trip');
+    await userEvent.type(screen.getByLabelText(/memory note \(optional\)/i), 'With everyone');
     fireEvent.change(screen.getByTestId('media-input'), {
       target: { files: [photoFile('a.jpg'), new File(['x'], 'clip.mp4'), photoFile('b.jpg'), new File(['x'], 'notes.txt')] }
     });
@@ -177,7 +180,12 @@ describe('Creating a memory', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save memory' }));
 
     await waitFor(() => expect(location.pathname).toBe('/memospace/mem1'));
-    expect(memospaceApi.createMemory).toHaveBeenCalledWith({ title: 'Mussoorie Trip', travelDate: null, templateId: 'curved-gallery' });
+    expect(memospaceApi.createMemory).toHaveBeenCalledWith({
+      title: 'Mussoorie Trip',
+      travelDate: null,
+      description: 'With everyone',
+      templateId: 'curved-gallery'
+    });
     expect(memospaceApi.uploadMedia.mock.calls.map(([, item]) => [item.file.name, item.sortOrder])).toEqual([['a.jpg', 0], ['clip.mp4', 1], ['b.jpg', 2]]);
     expect(memospaceApi.updateMemory).toHaveBeenCalledWith('mem1', { coverMediaId: 'saved-b.jpg' });
   });
@@ -224,7 +232,40 @@ describe('Editing a memory', () => {
     fireEvent.change(title, { target: { value: 'Landour' } });
     fireEvent.change(screen.getByLabelText(/travel date/i), { target: { value: '' } });
     await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
-    await waitFor(() => expect(memospaceApi.updateMemory).toHaveBeenCalledWith('mem1', { title: 'Landour', travelDate: null }));
+    await waitFor(() => expect(memospaceApi.updateMemory).toHaveBeenCalledWith('mem1', { title: 'Landour', travelDate: null, description: '' }));
+  });
+
+  it('loads and changes the note about the whole memory', async () => {
+    memospaceApi.getMemory.mockResolvedValue(makeMemory({ description: 'Sunrise views' }));
+    memospaceApi.updateMemory.mockResolvedValue(makeMemory({ description: 'Sunrise views and chai' }));
+    open('/memospace/mem1/edit');
+    const note = await screen.findByLabelText(/memory note/i);
+    expect(note.value).toBe('Sunrise views');
+    expect(screen.getByRole('button', { name: 'Save details' }).disabled).toBe(true);
+    await userEvent.type(note, ' and chai');
+    await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
+    await waitFor(() =>
+      expect(memospaceApi.updateMemory).toHaveBeenCalledWith('mem1', expect.objectContaining({ title: 'Mussoorie Trip', description: 'Sunrise views and chai' }))
+    );
+  });
+
+  it('opens the right item with the edit button of every card', async () => {
+    const items = [PHOTO, PLAIN, VIDEO, makeMedia('p3', { note: 'The last one' })];
+    memospaceApi.getMedia.mockResolvedValue(page(items));
+    memospaceApi.updateNote.mockImplementation(async (_memoryId, id, note) => ({ ...items.find((item) => item.id === id), note }));
+    open('/memospace/mem1/edit');
+    const buttons = await screen.findAllByRole('button', { name: /^edit note and audio of/i });
+    expect(buttons.map((button) => button.getAttribute('aria-label').split(' of ')[1])).toEqual(['photo 1', 'photo 2', 'video 3', 'photo 4']);
+    for (const [index, item] of items.entries()) {
+      await userEvent.click(screen.getAllByRole('button', { name: /^edit note and audio of/i })[index]);
+      const input = within(screen.getByRole('dialog')).getByLabelText(/note/i);
+      expect(input.value).toBe(item.note);
+      fireEvent.change(input, { target: { value: `Changed ${item.id}` } });
+      await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+      expect(memospaceApi.updateNote).toHaveBeenLastCalledWith('mem1', item.id, `Changed ${item.id}`);
+      expect(screen.getByRole('button', { name: new RegExp(`${index + 1}: Changed ${item.id}$`) })).toBeDefined();
+    }
   });
 
   it('saves note and audio for one item only, and offers a video no cover option', async () => {
@@ -238,7 +279,7 @@ describe('Editing a memory', () => {
     expect(await screen.findByRole('button', { name: 'Replace audio' })).toBeDefined();
     expect(memospaceApi.setAudio.mock.calls[0].slice(0, 2)).toEqual(['mem1', 'p2']);
 
-    await userEvent.type(screen.getByLabelText(/note/i), 'First time here');
+    await userEvent.type(screen.getByLabelText(/^note/i), 'First time here');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(memospaceApi.updateNote).toHaveBeenCalledWith('mem1', 'p2', 'First time here'));
     expect(await screen.findByRole('button', { name: 'Edit Photo 2: First time here' })).toBeDefined();
@@ -274,8 +315,8 @@ describe('Curved Gallery', () => {
   beforeEach(() => {
     GalleryScene.mockImplementation(function MockScene(_canvas, options) {
       scene = {
-        options, setMedia: vi.fn(), setMemory: vi.fn(), resize: vi.fn(), scrollBy: vi.fn(), fling: vi.fn(), goTo: vi.fn(), hover: vi.fn(),
-        pick: vi.fn(() => null), retry: vi.fn(() => false), openPicture: vi.fn(() => Promise.resolve()), closePicture: vi.fn(),
+        options, setMedia: vi.fn(), setMemory: vi.fn(), resize: vi.fn(), scrollBy: vi.fn(), release: vi.fn(), goTo: vi.fn(), hover: vi.fn(),
+        pick: vi.fn(() => null), retry: vi.fn(() => false), focusPicture: vi.fn(() => Promise.resolve()), releaseFocus: vi.fn(), setZoom: vi.fn(),
         setPaused: vi.fn(), invalidate: vi.fn(), dispose: vi.fn()
       };
       return scene;
@@ -292,7 +333,7 @@ describe('Curved Gallery', () => {
     open('/memospace/mem1');
     await getStage();
     expect(scene.setMedia.mock.lastCall[0].map((item) => item.id)).toEqual(['p1', 'p2', 'v1']);
-    expect(scene.setMemory).toHaveBeenCalledWith({ title: 'Mussoorie Trip', date: 'December 20, 2026', count: '3 items' });
+    expect(scene.setMemory).toHaveBeenCalledWith({ title: 'Mussoorie Trip', description: '', date: 'December 20, 2026', count: '3 items' });
   });
 
   it('walks with the wheel, a drag and a swipe', async () => {
@@ -312,28 +353,49 @@ describe('Curved Gallery', () => {
     pointer('pointermove', stage, { clientX: 184, clientY: 500, pointerType: 'touch' });
     expect(scene.scrollBy).toHaveBeenLastCalledWith(100, 'drag');
     pointer('pointerup', stage, { clientX: 184, clientY: 500, pointerType: 'touch' });
-    expect(scene.fling).toHaveBeenCalled();
-    expect(scene.openPicture).not.toHaveBeenCalled();
+    expect(scene.release).toHaveBeenCalled();
+    expect(scene.focusPicture).not.toHaveBeenCalled();
   });
 
-  it('opens a clicked photo, pauses behind it, and goes back', async () => {
+  it('has no list button, and shows the note of the memory under its title', async () => {
+    memospaceApi.getMemory.mockResolvedValue(makeMemory({ description: 'A beautiful trip' }));
+    open('/memospace/mem1');
+    await getStage();
+    expect(screen.queryByRole('button', { name: /show as/i })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Edit memory' })).toBeDefined();
+    const note = screen.getByRole('button', { name: 'A beautiful trip' });
+    await userEvent.click(note);
+    expect(note.getAttribute('aria-expanded')).toBe('true');
+  });
+
+  it('opens a clicked photo on its wall, with the note beside it, and goes back', async () => {
     open('/memospace/mem1');
     const stage = await getStage();
     scene.pick.mockReturnValue('p1');
     pointer('pointerdown', stage, { clientX: 300, clientY: 300 });
     pointer('pointerup', stage, { clientX: 301, clientY: 300 });
-    expect(scene.openPicture).toHaveBeenCalledWith('p1', expect.objectContaining({ width: expect.any(Number) }));
 
     const viewer = await screen.findByRole('dialog', { name: /photo 1/i });
     expect(location.search).toBe('?item=p1');
-    expect(scene.setPaused).toHaveBeenLastCalledWith(true);
-    expect(within(viewer).getByText('Sunset at the viewpoint')).toBeDefined();
+    const [id, layout, options] = scene.focusPicture.mock.lastCall;
+    expect([id, options.instantly]).toEqual(['p1', false]);
+    expect(layout.panel.left).toBeGreaterThan(layout.picture.left + layout.picture.width);
+    expect(viewer.querySelector('img')).toBeNull(); // the picture itself stays on the wall
+    expect(await within(viewer).findByText('Sunset at the viewpoint')).toBeDefined();
+    expect(within(viewer).queryByRole('button', { name: /previous|next/i })).toBeNull();
 
     await userEvent.click(within(viewer).getByRole('button', { name: 'Gallery' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(location.search).toBe('');
-    expect(scene.setPaused).toHaveBeenLastCalledWith(false);
-    expect(scene.closePicture).toHaveBeenCalledWith('p1', expect.anything());
+    expect(scene.releaseFocus).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens a linked item at once, and passes zooming on to the wall', async () => {
+    open('/memospace/mem1?item=p2');
+    await screen.findByRole('dialog', { name: 'Photo 2' });
+    expect(scene.focusPicture).toHaveBeenLastCalledWith('p2', expect.anything(), expect.objectContaining({ instantly: true }));
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    expect(scene.setZoom.mock.lastCall[0].scale).toBeCloseTo(1.6);
   });
 
   it('asks for new links once when pictures cannot be loaded', async () => {
@@ -386,7 +448,7 @@ describe('Curved Gallery', () => {
 
 describe('MediaViewer', () => {
   const show = (media, props = {}) => {
-    const handlers = { onClose: vi.fn(), onNext: vi.fn(), onPrevious: vi.fn(), onEdit: vi.fn() };
+    const handlers = { onClose: vi.fn(), onEdit: vi.fn() };
     render(<MediaViewer media={media} index={0} total={3} {...handlers} {...props} />);
     return handlers;
   };
@@ -394,8 +456,9 @@ describe('MediaViewer', () => {
   it('shows note and audio only where they exist, and never starts the audio', () => {
     show(PHOTO);
     expect(screen.getByText('Sunset at the viewpoint')).toBeDefined();
-    const audio = screen.getByLabelText('Audio: sunset-memory.mp3');
-    expect([audio.controls, audio.autoplay, audio.preload]).toEqual([true, false, 'none']);
+    expect(screen.getByRole('group', { name: 'Audio: sunset-memory.mp3' })).toBeDefined();
+    const audio = document.querySelector('audio');
+    expect([audio.controls, audio.autoplay, audio.preload]).toEqual([false, false, 'metadata']);
     expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
   });
 
@@ -456,11 +519,9 @@ describe('MediaViewer', () => {
     expect(HTMLMediaElement.prototype.pause.mock.contexts.at(-1)).toBe(document.querySelector('audio'));
   });
 
-  it('closes and moves with the keyboard, but not while a note is being edited', () => {
+  it('closes with the keyboard, but not while a note is being edited', () => {
     const handlers = show(PLAIN);
-    fireEvent.keyDown(window, { key: 'ArrowRight' });
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(handlers.onNext).toHaveBeenCalledTimes(1);
     expect(handlers.onClose).toHaveBeenCalledTimes(1);
   });
 
@@ -468,5 +529,53 @@ describe('MediaViewer', () => {
     const handlers = show(PLAIN, { isEditing: true });
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(handlers.onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe('AudioPlayer', () => {
+  const setup = () => {
+    const props = { onPlay: vi.fn() };
+    render(<AudioPlayer src={url('sunset')} title="sunset-memory.mp3" {...props} />);
+    const audio = document.querySelector('audio');
+    Object.defineProperty(audio, 'duration', { value: 75, configurable: true });
+    return { audio, ...props };
+  };
+
+  it('shows the title, plays, pauses, and follows the time', async () => {
+    const { audio, onPlay } = setup();
+    expect(screen.getByText('sunset-memory.mp3')).toBeDefined();
+    expect(screen.getByText('Loading')).toBeDefined();
+    fireEvent.loadedMetadata(audio);
+    expect(screen.getByText('1:15')).toBeDefined();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Play audio' }));
+    expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
+    fireEvent.play(audio);
+    fireEvent.playing(audio);
+    expect(onPlay).toHaveBeenCalledTimes(1);
+    audio.currentTime = 15;
+    fireEvent.timeUpdate(audio);
+    expect(screen.getByText('0:15')).toBeDefined();
+    expect(document.querySelector('.audio-player__fill').style.width).toBe('20%');
+    await userEvent.click(screen.getByRole('button', { name: 'Pause audio' }));
+    expect(HTMLMediaElement.prototype.pause).toHaveBeenCalled();
+  });
+
+  it('seeks with the progress bar', () => {
+    const { audio } = setup();
+    fireEvent.loadedMetadata(audio);
+    fireEvent.change(screen.getByRole('slider', { name: 'Position in the audio' }), { target: { value: '30' } });
+    expect(audio.currentTime).toBe(30);
+    expect(screen.getByText('0:30')).toBeDefined();
+  });
+
+  it('says when it cannot be played, and tries again', async () => {
+    const { audio } = setup();
+    fireEvent.error(audio);
+    expect(screen.getByRole('alert').textContent).toMatch(/could not be played/i);
+    await userEvent.click(screen.getByRole('button', { name: 'Try the audio again' }));
+    expect(HTMLMediaElement.prototype.load).toHaveBeenCalled();
+    fireEvent.playing(audio);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });

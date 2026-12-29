@@ -18,10 +18,17 @@ import { countItems, describeMedia } from '../utils/format.js';
 
 function DetailsForm({ memory, onSave }) {
   const { toast } = useToast();
-  const [values, setValues] = useState({ title: memory.title, travelDate: memory.travelDate || '' });
+  const [values, setValues] = useState({
+    title: memory.title,
+    travelDate: memory.travelDate || '',
+    description: memory.description || ''
+  });
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
-  const isChanged = values.title.trim() !== memory.title || values.travelDate !== (memory.travelDate || '');
+  const isChanged =
+    values.title.trim() !== memory.title ||
+    values.travelDate !== (memory.travelDate || '') ||
+    values.description.trim() !== (memory.description || '');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -31,7 +38,7 @@ function DetailsForm({ memory, onSave }) {
     }
     setIsSaving(true);
     try {
-      await onSave({ title: values.title.trim(), travelDate: values.travelDate || null });
+      await onSave({ title: values.title.trim(), travelDate: values.travelDate || null, description: values.description.trim() });
       toast.success('Memory saved');
     } catch (error) {
       const { message, fieldErrors } = parseApiError(error);
@@ -60,7 +67,7 @@ function DetailsForm({ memory, onSave }) {
   );
 }
 
-/** Edits a memory. Title and date are saved with a button, everything about media right away. */
+/** Edits a memory. Title, date and note are saved with a button, everything about media right away. */
 export function MemoryEdit() {
   const { memoryId } = useParams();
   const navigate = useNavigate();
@@ -117,7 +124,7 @@ export function MemoryEdit() {
       <section className="memory-form__media" aria-label="Photos and videos">
         <h2 className="memospace-page__section">Photos and videos</h2>
         <p className="form-hint">
-          Open an item to add a note or audio, make it the cover or remove it. Drag the handle to change the order.
+          Use the pencil to add a note or audio, make an item the cover or remove it. Drag the handle to change the order.
         </p>
         <SortableMedia
           media={media}

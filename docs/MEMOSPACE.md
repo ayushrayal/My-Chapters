@@ -1,6 +1,6 @@
 # MemoSpace
 
-Personal travel memories. A memory has a title, an optional travel date, and photos and videos that hang in a gallery template. Every photo and video has its own optional note and audio.
+Personal travel memories. A memory has a title, an optional travel date, an optional note, and photos and videos that hang in a gallery template. Every photo and video has its own optional note and audio.
 
 ## Setup
 
@@ -19,7 +19,7 @@ Keep *automatic format optimisation* on in the ImageKit dashboard (it is by defa
 
 | Collection | Holds |
 | --- | --- |
-| `Memory` | Title, date, `templateId`, `coverMediaId` (null: first photo), `mediaCount`, `nextSortOrder`, `folderName` |
+| `Memory` | Title, date, `description` (the note about the whole trip), `templateId`, `coverMediaId` (null: first photo), `mediaCount`, `nextSortOrder`, `folderName` |
 | `MemoryMedia` | One photo or video: ImageKit ID, path and URL, size, dimensions, duration, `sortOrder`, `note`, `audio` |
 | `MemoryTemplate` | A Space's own name for a template |
 | `MediaCleanup` | ImageKit files and folders still to be deleted |
@@ -37,8 +37,8 @@ All under `/api/memospace`, with the usual session cookie and response format.
 | `GET /templates` | Templates, upload limits, whether storage is ready |
 | `PATCH /templates/:templateId` | Rename `{ name }` |
 | `GET /memories?page&limit` | List with covers |
-| `POST /memories` | Create `{ title, templateId, travelDate? }` |
-| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, coverMediaId? }`; delete with all files |
+| `POST /memories` | Create `{ title, templateId, travelDate?, description? }` |
+| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, description?, coverMediaId? }`; delete with all files |
 | `GET /memories/:id/media?page&limit` | Media in order |
 | `POST /memories/:id/media` | Multipart: `files` (up to 10), and per file an optional `requestId` and `sortOrder` |
 | `PUT /memories/:id/media/order` | `{ mediaIds }`, the complete new order |
@@ -65,6 +65,10 @@ The API returns signed URLs that expire after 24 to 48 hours. Anyone who is give
 
 Deletions are recorded in the same transaction as the database change and removed once ImageKit confirms. What fails is tried again after the next deletion and at every server start.
 
+- Deleting a photo or video deletes its file and its audio. Deleting a memory deletes every file in it, then the empty folder. Files are always deleted by their stored ImageKit file ID.
+- A file that another record still uses is kept. One that is already gone counts as deleted.
+- Choosing another cover never deletes anything: a cover is one of the photos, not a copy.
+
 ## Limits
 
 | Limit | Value | Effect |
@@ -84,7 +88,7 @@ Plan values are from ImageKit's and Render's websites in December 2026 and can c
 1. Add an entry to `GALLERY_TEMPLATES` in `server/src/constants/memospace.js`. Its `id` must never change.
 2. Add a renderer to `client/src/features/memospace/templates/registry.js`. The comment there lists what it receives.
 
-The create form, viewer, notes, audio and list view work for every template.
+The create form, opened items, notes and audio work for every template. The list is only shown when a template cannot start.
 
 ## Tests
 

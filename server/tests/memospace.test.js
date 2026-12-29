@@ -195,14 +195,34 @@ describe('MemoSpace', () => {
       assert.equal((await call('patch', `/memories/${memory.id}`).send({})).status, 400);
     });
 
+    test('keeps an optional note about the whole memory, apart from the notes of its photos', async () => {
+      assert.equal((await createMemory()).description, '');
+      const { memory, media } = await createMemoryWith([jpg()], { description: '  A beautiful trip by the river. ' });
+      assert.equal((await call('get', `/memories/${memory.id}`)).body.data.description, 'A beautiful trip by the river.');
+
+      await call('patch', `/memories/${memory.id}/media/${media[0].id}`).send({ note: 'Evening aarti' });
+      const edited = await call('patch', `/memories/${memory.id}`).send({ description: 'Unforgettable.' });
+      assert.equal(edited.body.data.description, 'Unforgettable.');
+      assert.equal(edited.body.data.title, 'Mussoorie Trip');
+      assert.equal((await call('get', `/memories/${memory.id}/media`)).body.data[0].note, 'Evening aarti');
+
+      assert.equal((await call('patch', `/memories/${memory.id}`).send({ description: '' })).body.data.description, '');
+      assert.equal((await call('patch', `/memories/${memory.id}`).send({ description: 'x'.repeat(501) })).status, 400);
+    });
+
     test('deletes a memory with its media, audio and ImageKit folder, and leaves others alone', async () => {
       const { memory, media } = await createMemoryWith([jpg(), mp4()]);
       const kept = await createMemoryWith([jpg()]);
       await call('put', `/memories/${memory.id}/media/${media[0].id}/audio`).attach('audio', FILES.mp3, 'sea.mp3');
       assert.equal(fakeImageKit.files.size, 4);
 
+      const stored = await MemoryMedia.find({ memoryId: memory.id }).lean();
+      const fileIds = stored.flatMap((item) => [item.imageKitFileId, item.audio?.imageKitFileId]).filter(Boolean);
+      assert.equal(fileIds.length, 3);
       assert.equal((await call('delete', `/memories/${memory.id}`)).status, 200);
       await cleanupDone();
+      assert.deepEqual([...fakeImageKit.deletedFileIds].sort(), fileIds.sort()); // by ID, before the folder
+      assert.equal((await call('delete', `/memories/${memory.id}`)).status, 404);
       assert.equal(await MemoryMedia.countDocuments({ memoryId: memory.id }), 0);
       assert.equal(fakeImageKit.files.size, 1);
       assert.match(fakeImageKit.paths()[0], /memospace\/Mussoorie_Trip_2\/images/);
@@ -576,8 +596,11 @@ describe('MemoSpace', () => {
       await call('patch', `/memories/${memory.id}`).send({ coverMediaId: media[0].id });
       await call('put', `${url(0)}/audio`).attach('audio', FILES.mp3, 'a.mp3');
 
+      const { imageKitFileId, audio } = await MemoryMedia.findById(media[0].id).lean();
       assert.equal((await call('delete', url(0))).status, 200);
       await cleanupDone();
+      assert.deepEqual([...fakeImageKit.deletedFileIds].sort(), [imageKitFileId, audio.imageKitFileId].sort());
+      assert.equal((await call('delete', url(0))).status, 404); // repeating it is harmless
       assert.equal(fakeImageKit.files.size, 1);
       const saved = (await call('get', `/memories/${memory.id}`)).body.data;
       assert.equal(saved.coverMediaId, null);
@@ -588,6 +611,51 @@ describe('MemoSpace', () => {
       assert.equal(last.status, 409);
       assert.equal(await MemoryMedia.countDocuments(), 1);
       assert.equal(fakeImageKit.files.size, 1);
+    });
+  });
+
+  describe('ImageKit clean-up', () => {
+    const orders = () => MediaCleanup.countDocuments();
+
+    test('of one item is kept and repeated when ImageKit fails, and the item is gone from the gallery at once', async () => {
+      const { memory, media } = await createMemoryWith([jpg('1.jpg'), jpg('2.jpg')]);
+      const { imageKitFileId } = await MemoryMedia.findById(media[0].id).lean();
+      fakeImageKit.failWith = (operation) => (operation === 'delete' ? 400 : undefined);
+      assert.equal((await call('delete', `/memories/${memory.id}/media/${media[0].id}`)).status, 200);
+      assert.equal((await call('get', `/memories/${memory.id}/media`)).body.data.length, 1);
+      await waitFor(async () => (await MediaCleanup.findOne().lean())?.attempts === 1, 'the failure was not recorded');
+      assert.equal((await MediaCleanup.findOne().lean()).target, imageKitFileId);
+
+      fakeImageKit.failWith = () => undefined;
+      await MediaCleanupService.run();
+      assert.equal(await orders(), 0);
+      assert.equal(fakeImageKit.files.size, 1);
+    });
+
+    test('never touches a file that another record still uses', async () => {
+      const { memory, media } = await createMemoryWith([jpg('1.jpg'), jpg('2.jpg')]);
+      const [first, second] = await MemoryMedia.find().sort({ sortOrder: 1 }).lean();
+      await MemoryMedia.updateOne({ _id: second._id }, { imageKitFileId: first.imageKitFileId });
+      await call('delete', `/memories/${memory.id}/media/${media[0].id}`);
+      await cleanupDone();
+      assert.equal(fakeImageKit.files.has(first.imageKitFileId), true);
+    });
+
+    test('does not happen when only the cover, the order or a note changes', async () => {
+      const { memory, media } = await createMemoryWith([jpg('1.jpg'), jpg('2.jpg')]);
+      for (const { id } of media) await call('patch', `/memories/${memory.id}`).send({ coverMediaId: id });
+      await call('put', `/memories/${memory.id}/media/order`).send({ mediaIds: media.map(({ id }) => id).reverse() });
+      await call('patch', `/memories/${memory.id}/media/${media[0].id}`).send({ note: 'New' });
+      assert.equal(await orders(), 0);
+      assert.equal(fakeImageKit.files.size, 2);
+      assert.deepEqual(fakeImageKit.deletedFileIds, []);
+    });
+
+    test('takes a file that is already gone as deleted', async () => {
+      const { memory, media } = await createMemoryWith([jpg('1.jpg'), jpg('2.jpg')]);
+      fakeImageKit.files.clear();
+      assert.equal((await call('delete', `/memories/${memory.id}/media/${media[0].id}`)).status, 200);
+      await cleanupDone();
     });
   });
 

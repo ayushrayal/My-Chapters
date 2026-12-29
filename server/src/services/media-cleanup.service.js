@@ -3,7 +3,7 @@ import { MediaCleanup } from '../models/media-cleanup.model.js';
 import { MemoryMedia } from '../models/memory-media.model.js';
 import { ImageKitService } from './imagekit.service.js';
 
-const MAX_PER_RUN = 100;
+const MAX_PER_RUN = 1000;
 const LOCK_MS = 5 * 60 * 1000;
 
 /** Whether any saved photo, video or audio is still in a folder. */
@@ -12,12 +12,17 @@ async function isFolderInUse(folderPath) {
   return Boolean(await MemoryMedia.exists({ $or: [{ imageKitFilePath: inside }, { 'audio.imageKitFilePath': inside }] }));
 }
 
+/** Whether a saved record still points to a file. */
+async function isFileInUse(fileId) {
+  return Boolean(await MemoryMedia.exists({ $or: [{ imageKitFileId: fileId }, { 'audio.imageKitFileId': fileId }] }));
+}
+
 async function attempt(task) {
   try {
     if (task.kind === CLEANUP_KIND.FOLDER) {
       if (await isFolderInUse(task.target)) throw new Error('Folder is still in use');
       await ImageKitService.deleteFolder(task.target);
-    } else {
+    } else if (!(await isFileInUse(task.target))) {
       await ImageKitService.deleteFile(task.target);
     }
     await MediaCleanup.deleteOne({ _id: task._id });
@@ -32,6 +37,11 @@ async function attempt(task) {
 export class MediaCleanupService {
   static file(spaceId, fileId) {
     return { spaceId, kind: CLEANUP_KIND.FILE, target: fileId };
+  }
+
+  /** The photo or video of a media record, and its audio if it has one. */
+  static filesOf({ spaceId, imageKitFileId, audio }) {
+    return [imageKitFileId, audio?.imageKitFileId].filter(Boolean).map((fileId) => this.file(spaceId, fileId));
   }
 
   static folder(spaceId, folderPath) {
@@ -55,7 +65,7 @@ export class MediaCleanupService {
             $or: [{ lockedUntil: null }, { lockedUntil: { $lt: new Date() } }]
           },
           { $set: { lockedUntil: new Date(Date.now() + LOCK_MS) } },
-          { sort: { attempts: 1, createdAt: 1 }, returnDocument: 'after' }
+          { sort: { attempts: 1, createdAt: 1, _id: 1 }, returnDocument: 'after' }
         ).lean();
         if (!task) return;
         await attempt(task);

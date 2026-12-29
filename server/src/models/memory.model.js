@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { GALLERY_TEMPLATE_IDS, MAX_TITLE_LENGTH } from '../constants/memospace.js';
+import { GALLERY_TEMPLATE_IDS, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../constants/memospace.js';
 
 const memorySchema = new mongoose.Schema(
   {
@@ -14,6 +14,13 @@ const memorySchema = new mongoose.Schema(
     },
     // Calendar date (YYYY-MM-DD), so it never shifts with the time zone
     travelDate: { type: String, match: [/^\d{4}-\d{2}-\d{2}$/, 'Travel date must be YYYY-MM-DD'], default: null },
+    // A note about the whole trip. Photos and videos have their own notes.
+    description: {
+      type: String,
+      trim: true,
+      maxlength: [MAX_DESCRIPTION_LENGTH, `Memory note cannot exceed ${MAX_DESCRIPTION_LENGTH} characters`],
+      default: ''
+    },
     // The template's display name is not copied here: it can be renamed
     templateId: {
       type: String,

@@ -37,6 +37,7 @@ function present(memory, templateNames, cover) {
     id: memory._id.toString(),
     title: memory.title,
     travelDate: memory.travelDate,
+    description: memory.description || '',
     templateId: memory.templateId,
     templateName: templateNames.get(memory.templateId) || memory.templateId,
     coverMediaId: memory.coverMediaId?.toString() || null,
@@ -84,12 +85,12 @@ export class MemoryService {
   }
 
   /** Creates the memory. It is listed once its first photo or video has been uploaded. */
-  static async create({ spaceId, userId, title, travelDate, templateId }) {
+  static async create({ spaceId, userId, title, travelDate, description, templateId }) {
     ImageKitService.assertConfigured();
     MemoryTemplateService.assertUsable(templateId);
     await this.#removeUnfinished({ spaceId, userId });
     const memory = await MemoryFolderService.withFreeName(title, (folderName) =>
-      Memory.create({ spaceId, userId, title, travelDate, templateId, folderName })
+      Memory.create({ spaceId, userId, title, travelDate, description, templateId, folderName })
     );
     return this.#presentOne(memory.toObject());
   }
@@ -118,19 +119,21 @@ export class MemoryService {
     return this.#presentOne(memory);
   }
 
-  /** Deletes the memory with all its records. Its ImageKit folder is queued in the same transaction. */
+  /**
+   * Deletes the memory with all its records. In the same transaction every photo, video and audio
+   * file is queued for deletion from ImageKit by its file ID, and then the empty folder.
+   */
   static async remove({ spaceId, userId, memoryId }) {
     await mongoose.connection.transaction(async (session) => {
       const memory = await Memory.findOneAndDelete({ _id: memoryId, spaceId, userId }, { session }).lean();
       if (!memory) throw AppError.notFound('Memory not found');
-      const folder = ImageKitService.memoryFolder(memory);
-      // Usually none: files that a new title has not moved into the folder yet
-      const outside = (await MemoryMedia.find({ memoryId, spaceId, userId }).session(session).lean())
-        .flatMap((media) => [media, media.audio])
-        .filter((file) => file && !file.imageKitFilePath.startsWith(`${folder}/`));
+      const media = await MemoryMedia.find({ memoryId, spaceId, userId }).session(session).lean();
       await MemoryMedia.deleteMany({ memoryId, spaceId, userId }, { session });
       await MediaCleanupService.enqueue(
-        [MediaCleanupService.folder(spaceId, folder), ...outside.map((file) => MediaCleanupService.file(spaceId, file.imageKitFileId))],
+        [
+          ...media.flatMap((item) => MediaCleanupService.filesOf(item)),
+          MediaCleanupService.folder(spaceId, ImageKitService.memoryFolder(memory))
+        ],
         session
       );
     });

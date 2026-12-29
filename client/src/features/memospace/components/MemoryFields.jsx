@@ -1,6 +1,8 @@
 import { Input } from '../../../components/common/Input.jsx';
+import { Textarea } from '../../../components/common/Textarea.jsx';
 
 export const MAX_TITLE_LENGTH = 120;
+export const MAX_DESCRIPTION_LENGTH = 500;
 
 export function MemoryFields({ values, errors, onChange, disabled }) {
   const handleChange = (event) => onChange({ [event.target.name]: event.target.value });
@@ -24,6 +26,17 @@ export function MemoryFields({ values, errors, onChange, disabled }) {
         min="1900-01-01"
         value={values.travelDate}
         error={errors.travelDate}
+        onChange={handleChange}
+        disabled={disabled}
+      />
+      <Textarea
+        label="Memory note (optional)"
+        name="description"
+        rows={5}
+        placeholder="What made this trip special?"
+        value={values.description}
+        maxLength={MAX_DESCRIPTION_LENGTH}
+        error={errors.description}
         onChange={handleChange}
         disabled={disabled}
       />

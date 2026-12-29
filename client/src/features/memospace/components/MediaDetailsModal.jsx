@@ -5,7 +5,7 @@ import { Textarea } from '../../../components/common/Textarea.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { parseApiError } from '../../../utils/error-handler.js';
 import { AUDIO_ACCEPT, getAudioFileError } from '../utils/files.js';
-import { AudioIcon } from './MemoIcons.jsx';
+import { AudioPlayer } from './AudioPlayer.jsx';
 
 const MAX_NOTE_LENGTH = 2000;
 
@@ -83,15 +83,7 @@ export function MediaDetailsModal({ media, title, limits, actions, manage, onClo
 
         <section className="media-details__audio" aria-label="Audio">
           <p className="form-label">Audio (optional)</p>
-          {media.audio && (
-            <>
-              <p className="media-viewer__audio-name">
-                <AudioIcon size={16} />
-                <span>{media.audio.originalFileName || 'Audio'}</span>
-              </p>
-              <audio src={media.audio.url} controls preload="none" />
-            </>
-          )}
+          {media.audio && <AudioPlayer key={media.audio.url} src={media.audio.url} title={media.audio.originalFileName} />}
           <input ref={audioInputRef} type="file" hidden accept={AUDIO_ACCEPT} onChange={handleAudio} data-testid="audio-input" />
           <div className="memo-actions">
             <Button variant="secondary" onClick={() => audioInputRef.current.click()} disabled={Boolean(busy)}>

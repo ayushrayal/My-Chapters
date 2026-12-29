@@ -19,9 +19,10 @@ export const fakeImageKit = {
   /** Return an HTTP status to make a call fail: (operation, details) => number | undefined */
   failWith: () => undefined,
   onUploaded: async () => {},
+  deletedFileIds: [],
 
   reset() {
-    Object.assign(this, { uploadCount: 0, activeUploads: 0, maxActiveUploads: 0, uploadDelayMs: 0 });
+    Object.assign(this, { uploadCount: 0, activeUploads: 0, maxActiveUploads: 0, uploadDelayMs: 0, deletedFileIds: [] });
     this.files.clear();
     this.failWith = () => undefined;
     this.onUploaded = async () => {};
@@ -83,6 +84,7 @@ async function handleDelete(req, res) {
   const fileId = req.url.split('/').pop();
   const failure = fake.failWith('delete', { fileId });
   if (failure) return reply(res, failure, { message: 'Injected failure' });
+  fake.deletedFileIds.push(fileId);
   return fake.files.delete(fileId) ? reply(res, 204) : reply(res, 404, { message: 'File not found' });
 }
 

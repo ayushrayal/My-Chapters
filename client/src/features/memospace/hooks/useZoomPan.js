@@ -9,12 +9,12 @@ const CENTER = { x: 0, y: 0 };
  * Mouse wheel, double click, drag, pinch and double tap for one picture.
  * @param {React.RefObject<HTMLElement>} areaRef - Receives the gestures
  * @param {{ left: number, top: number, width: number, height: number }} stage - The unzoomed picture
- * @param {{ enabled: boolean, onTapOutside: () => void }} options
+ * @param {{ enabled: boolean, onTap: () => void, onTapOutside: () => void }} options
  */
-export function useZoomPan(areaRef, stage, { enabled, onTapOutside }) {
+export function useZoomPan(areaRef, stage, { enabled, onTap, onTapOutside }) {
   const [zoom, setZoom] = useState(NO_ZOOM);
   const latest = useRef({});
-  latest.current = { stage, zoom, onTapOutside };
+  latest.current = { stage, zoom, onTap, onTapOutside };
 
   const zoomBy = useCallback((factor, point = CENTER) => {
     setZoom((state) => zoomTo(state, state.scale * factor, point, latest.current.stage));
@@ -82,6 +82,7 @@ export function useZoomPan(areaRef, stage, { enabled, onTapOutside }) {
         latest.current.onTapOutside();
         return;
       }
+      latest.current.onTap?.();
       if (event.timeStamp - lastTap < DOUBLE_TAP_MS) {
         toggleZoom(point);
         lastTap = 0;

@@ -38,6 +38,9 @@ const memoryMediaSchema = new mongoose.Schema(
 );
 
 memoryMediaSchema.index({ memoryId: 1, sortOrder: 1, _id: 1 });
+// Checked before a file is deleted from ImageKit
+memoryMediaSchema.index({ imageKitFileId: 1 });
+memoryMediaSchema.index({ 'audio.imageKitFileId': 1 }, { sparse: true });
 memoryMediaSchema.index({ memoryId: 1, mediaType: 1, sortOrder: 1 });
 memoryMediaSchema.index(
   { memoryId: 1, requestId: 1 },

@@ -1,5 +1,6 @@
 const SMOOTHNESS = { walk: 7, drag: 20, glide: 4.5 };
 const REST = 0.0002;
+const FLING_SECONDS = 0.45;
 
 /** Smooth movement along the corridor: input moves a target, and the visitor follows it. */
 export class Motion {
@@ -30,8 +31,15 @@ export class Motion {
 
   /** Carries on after a finger is lifted. `velocity` is in radians per second. */
   fling(velocity) {
-    this.smoothness = SMOOTHNESS.glide;
-    this.target = this.#clamp(this.position + velocity * 0.45);
+    this.glideTo(this.position + velocity * FLING_SECONDS);
+  }
+
+  /** The stop closest to where a fling would end. A clear flick always reaches the next one. */
+  findStop(stops, velocity) {
+    const end = this.position + velocity * FLING_SECONDS;
+    const isFlick = Math.abs(velocity) > 0.3;
+    const reachable = isFlick ? stops.filter((stop) => (stop - this.position) * velocity > 0.02 * Math.abs(velocity)) : stops;
+    return (reachable.length > 0 ? reachable : stops).reduce((best, stop) => (Math.abs(stop - end) < Math.abs(best - end) ? stop : best));
   }
 
   glideTo(position) {
