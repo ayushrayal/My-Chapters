@@ -84,6 +84,22 @@ Deletions are recorded in the same transaction as the database change and remove
 
 Plan values are from ImageKit's and Render's websites in December 2026 and can change.
 
+## Templates
+
+| ID | What it is | Drawn with |
+| --- | --- | --- |
+| `curved-gallery` | A corridor to walk through | Three.js |
+| `orbit-gallery` | Every item around a central point, each with a line to it | HTML elements and a canvas for the lines |
+| `3d-world-gallery` | A floating park in space, with the items on its walls | Three.js |
+
+All three show the same records in the same order. IDs never change; names can be edited per Space.
+
+- **Orbit Gallery** (`templates/orbit-gallery`): `layout.js` places the items along a loosened sunflower spiral and moves overlapping ones apart. `orbit-stage.js` handles dragging, zooming and opening.
+- **3D World Gallery** (`templates/world-gallery`): `layout.js` makes the walls as long as the items need. Up to 5 items hang on the back wall, up to 26 on three walls, more on four, and from 57 on in rows. `environment.js` builds the park, `camera-rig.js` moves the camera, `world-scene.js` ties it together.
+- Walls with their back to the camera fade away. Items close to the camera get larger files, and one video at a time plays silently.
+- The 3D World draws nothing 45 seconds after the last input, in a hidden tab, or while an item is open. On a slow device it lowers its resolution.
+- `templates/shared` holds what both use: gestures, controls, and the way to an opened item and back.
+
 ## Adding a template
 
 1. Add an entry to `GALLERY_TEMPLATES` in `server/src/constants/memospace.js`. Its `id` must never change.

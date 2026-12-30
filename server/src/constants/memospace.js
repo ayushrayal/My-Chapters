@@ -4,7 +4,9 @@
  * the user can be edited per Space.
  */
 export const GALLERY_TEMPLATES = Object.freeze([
-  Object.freeze({ id: 'curved-gallery', type: 'curved-gallery', defaultName: 'Curved Gallery', isActive: true })
+  Object.freeze({ id: 'curved-gallery', type: 'curved-gallery', defaultName: 'Curved Gallery', isActive: true }),
+  Object.freeze({ id: 'orbit-gallery', type: 'orbit-gallery', defaultName: 'Orbit Gallery', isActive: true }),
+  Object.freeze({ id: '3d-world-gallery', type: '3d-world-gallery', defaultName: '3D World Gallery', isActive: true })
 ]);
 
 export const GALLERY_TEMPLATE_IDS = GALLERY_TEMPLATES.map((template) => template.id);

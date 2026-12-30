@@ -1,5 +1,7 @@
 import { lazy } from 'react';
 import { CurvedGalleryPreview } from './curved-gallery/CurvedGalleryPreview.jsx';
+import { OrbitGalleryPreview } from './orbit-gallery/OrbitGalleryPreview.jsx';
+import { WorldGalleryPreview } from './world-gallery/WorldGalleryPreview.jsx';
 
 /**
  * Renderers for the gallery templates the server offers, by template type. To add a template,
@@ -24,6 +26,16 @@ export const TEMPLATE_RENDERERS = {
     Gallery: lazy(() => import('./curved-gallery/CurvedGallery.jsx').then((module) => ({ default: module.CurvedGallery }))),
     Preview: CurvedGalleryPreview,
     description: 'Walk through a curved corridor with your photos and videos on both walls.'
+  },
+  'orbit-gallery': {
+    Gallery: lazy(() => import('./orbit-gallery/OrbitGallery.jsx').then((module) => ({ default: module.OrbitGallery }))),
+    Preview: OrbitGalleryPreview,
+    description: 'Your photos and videos float around one point, and a line connects each of them to it.'
+  },
+  '3d-world-gallery': {
+    Gallery: lazy(() => import('./world-gallery/WorldGallery.jsx').then((module) => ({ default: module.WorldGallery }))),
+    Preview: WorldGalleryPreview,
+    description: 'Explore a floating park in space, with your photos and videos glowing on its walls.'
   }
 };
 

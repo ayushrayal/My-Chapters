@@ -108,11 +108,13 @@ describe('MemoSpace', () => {
   });
 
   describe('Templates', () => {
-    test('lists the curved gallery with upload limits', async () => {
+    test('lists the gallery templates with upload limits', async () => {
       const res = await call('get', '/templates');
       assert.equal(res.status, 200);
       assert.deepEqual(res.body.data, [
-        { id: 'curved-gallery', type: 'curved-gallery', name: 'Curved Gallery', defaultName: 'Curved Gallery', isActive: true }
+        { id: 'curved-gallery', type: 'curved-gallery', name: 'Curved Gallery', defaultName: 'Curved Gallery', isActive: true },
+        { id: 'orbit-gallery', type: 'orbit-gallery', name: 'Orbit Gallery', defaultName: 'Orbit Gallery', isActive: true },
+        { id: '3d-world-gallery', type: '3d-world-gallery', name: '3D World Gallery', defaultName: '3D World Gallery', isActive: true }
       ]);
       assert.equal(res.body.meta.isStorageReady, true);
       assert.equal(res.body.meta.maxFileSizes.video, 100 * 1024 * 1024);
@@ -130,6 +132,18 @@ describe('MemoSpace', () => {
       assert.equal(saved.templateId, 'curved-gallery');
       assert.equal((await call('get', '/templates', other)).body.data[0].name, 'Curved Gallery');
     });
+
+    for (const templateId of ['orbit-gallery', '3d-world-gallery']) {
+      test(`saves a memory with ${templateId}, and keeps the template when names change`, async () => {
+        const { memory } = await createMemoryWith([jpg(), mp4()], { templateId });
+        assert.equal(memory.templateId, templateId);
+        await call('patch', `/templates/${templateId}`).send({ name: 'My favourite' });
+        await call('patch', `/memories/${memory.id}`).send({ title: 'Another title' });
+        const saved = (await call('get', `/memories/${memory.id}`)).body.data;
+        assert.deepEqual([saved.templateId, saved.templateName, saved.title, saved.mediaCount], [templateId, 'My favourite', 'Another title', 2]);
+        assert.equal((await call('get', `/memories/${memory.id}`, other)).status, 404);
+      });
+    }
 
     test('rejects an empty name and an unknown template', async () => {
       assert.equal((await call('patch', '/templates/curved-gallery').send({ name: ' ' })).status, 400);

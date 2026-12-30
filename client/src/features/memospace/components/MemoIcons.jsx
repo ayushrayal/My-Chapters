@@ -64,3 +64,9 @@ export const ZoomOutIcon = (props) => (
     <path d="m21 21-4.3-4.3M8 11h6" />
   </Icon>
 );
+export const WholeViewIcon = (props) => (
+  <Icon {...props}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+  </Icon>
+);
