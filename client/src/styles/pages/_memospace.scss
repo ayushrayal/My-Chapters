@@ -363,6 +363,23 @@
   }
 }
 
+.upload-quality {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: $font-size-13;
+  text-align: left;
+  cursor: pointer;
+
+  input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    accent-color: $color-primary-blue;
+  }
+}
+
 .media-drop {
   display: flex;
   flex-direction: column;

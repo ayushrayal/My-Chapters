@@ -22,6 +22,6 @@ export const MAX_TEMPLATE_NAME_LENGTH = 40;
 export const MAX_FILES_PER_REQUEST = 10;
 
 // Files sent to ImageKit at the same time, across all requests of this server process
-export const IMAGEKIT_UPLOAD_CONCURRENCY = 3;
+export const IMAGEKIT_UPLOAD_CONCURRENCY = 5;
 
 export const CLEANUP_KIND = Object.freeze({ FILE: 'file', FOLDER: 'folder' });

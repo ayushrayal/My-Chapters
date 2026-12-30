@@ -49,10 +49,11 @@ An upload answers 201 when every file was saved and 207 with one result per file
 
 ## Uploads
 
-1. The browser checks type and size, then sends **one file per request, three at a time**. Each has its own progress, and a retry sends only what failed. `requestId` makes a repeated request safe.
-2. The server checks ownership before it reads the upload, streams it to a temporary file, and recognises the type from the content, not from the name.
-3. At most three files go to ImageKit at a time. They are streamed from disk with a custom `fetch` (`utils/streaming-fetch.js`), because the SDK's `files.upload()` holds the whole file in memory.
-4. Files are stored as **private** in `my-chapters/memospace/{title}/images|videos|audio`, for example `memospace/Rishikesh/images`. There is no `covers` folder: a cover is one of the photos.
+1. The browser checks type and size, then sends **one file per request, three at a time**. The next ones start while ImageKit is still saving, up to five in total. Each has its own progress, and a retry sends only what failed. `requestId` makes a repeated request safe.
+2. Photos over 1.5 MB (JPEG, HEIC) are first made smaller in the browser: at most 7 megapixels, JPEG quality 85. The stored file then has no EXIF data such as the camera or place. "Keep photos in original quality" switches this off. Videos are always sent as they are.
+3. The server checks ownership before it reads the upload, streams it to a temporary file, and recognises the type from the content, not from the name.
+4. At most five files go to ImageKit at a time. They are streamed from disk with a custom `fetch` (`utils/streaming-fetch.js`), because the SDK's `files.upload()` holds the whole file in memory.
+5. Files are stored as **private** in `my-chapters/memospace/{title}/images|videos|audio`, for example `memospace/Rishikesh/images`. There is no `covers` folder: a cover is one of the photos.
 
 ### Folder names
 

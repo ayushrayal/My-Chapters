@@ -4,7 +4,7 @@ import { formatFileSize, MEDIA_ACCEPT } from '../utils/files.js';
 import { UploadIcon } from './MemoIcons.jsx';
 
 /** Chooses photos and videos, several at once, from a dialog or by dropping them. */
-export function MediaDropZone({ limits, onFiles, isCompact = false, error, disabled = false }) {
+export function MediaDropZone({ limits, onFiles, isFast, onFastChange, isCompact = false, error, disabled = false }) {
   const inputRef = useRef(null);
   const [isOver, setIsOver] = useState(false);
 
@@ -46,6 +46,10 @@ export function MediaDropZone({ limits, onFiles, isCompact = false, error, disab
       <p className="media-drop__hint">
         Photos up to {formatFileSize(limits?.image ?? 25 * 1024 * 1024)}, videos up to {formatFileSize(limits?.video ?? 100 * 1024 * 1024)}.
       </p>
+      <label className="upload-quality">
+        <input type="checkbox" checked={!isFast} onChange={(event) => onFastChange(!event.target.checked)} disabled={disabled} />
+        <span>Keep photos in original quality (slower upload)</span>
+      </label>
       {error && (
         <p className="form-error" role="alert">
           {error}

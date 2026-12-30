@@ -1,7 +1,10 @@
 import { parseApiError } from '../../../utils/error-handler.js';
-import { getFileKind, getMediaFileError } from './files.js';
+import { getFileKind, getMediaFileError, shrinkPhoto } from './files.js';
 
-export const UPLOAD_CONCURRENCY = 3;
+export const UPLOAD_CONCURRENCY = 3; // files being sent
+// Including those that are only waiting for ImageKit to save them. That uses no bandwidth, so the
+// next files start meanwhile. Browsers allow six connections, and one stays free for the page.
+export const MAX_ACTIVE = 5;
 
 /** queued -> uploading (with progress) -> saving (ImageKit) -> done | failed */
 const isActive = (item) => item.status === 'uploading' || item.status === 'saving';
@@ -15,6 +18,8 @@ export class UploadQueue {
   #controllers = new Map();
   #memoryId = null;
   #nextSortOrder = 0;
+  /** Sends photos smaller than they are. Can be changed at any time, for the files after that. */
+  isFast = true;
 
   /** @param {{ upload: Function, onUploaded?: Function }} options */
   constructor({ upload, onUploaded }) {
@@ -85,7 +90,8 @@ export class UploadQueue {
 
   #pump() {
     if (!this.#memoryId) return;
-    const free = UPLOAD_CONCURRENCY - this.items.filter(isActive).length;
+    const uploading = this.items.filter((item) => item.status === 'uploading').length;
+    const free = Math.min(UPLOAD_CONCURRENCY - uploading, MAX_ACTIVE - this.items.filter(isActive).length);
     this.items
       .filter((item) => item.status === 'queued')
       .slice(0, Math.max(0, free))
@@ -98,13 +104,20 @@ export class UploadQueue {
     const controller = new AbortController();
     this.#controllers.set(item.id, controller);
     this.#update(item.id, { status: 'uploading', sortOrder });
+    const memoryId = this.#memoryId;
     try {
+      const file = this.isFast ? await shrinkPhoto(item.file) : item.file;
+      controller.signal.throwIfAborted();
       const media = await this.upload(
-        this.#memoryId,
-        { file: item.file, requestId: item.id, sortOrder },
+        memoryId,
+        { file, requestId: item.id, sortOrder },
         {
           signal: controller.signal,
-          onProgress: (progress) => this.#update(item.id, { progress, status: progress >= 1 ? 'saving' : 'uploading' })
+          onProgress: (progress) => {
+            const isSent = progress >= 1;
+            this.#update(item.id, { progress, status: isSent ? 'saving' : 'uploading' });
+            if (isSent) this.#pump();
+          }
         }
       );
       this.#update(item.id, { status: 'done', progress: 1, media });

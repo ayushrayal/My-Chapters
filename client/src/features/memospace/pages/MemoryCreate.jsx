@@ -22,7 +22,7 @@ export function MemoryCreate() {
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const templatesQuery = useTemplates();
-  const { queue, items, isBusy } = useUploadQueue();
+  const { queue, items, isBusy, isFast, setIsFast } = useUploadQueue();
   const [memoryId, setMemoryId] = useState(null); // set once the memory exists and files are sent
   const { createMemory, refreshMemory } = useMemospaceActions(memoryId);
   const [values, setValues] = useState({ title: '', travelDate: '', description: '' });
@@ -122,7 +122,16 @@ export function MemoryCreate() {
 
           <section className="memory-form__media" aria-label="Photos and videos">
             <p className="form-label">Photos and videos</p>
-            {!memoryId && <MediaDropZone limits={limits} onFiles={handleFiles} isCompact={items.length > 0} error={errors.media} />}
+            {!memoryId && (
+              <MediaDropZone
+                limits={limits}
+                onFiles={handleFiles}
+                isFast={isFast}
+                onFastChange={setIsFast}
+                isCompact={items.length > 0}
+                error={errors.media}
+              />
+            )}
             <RejectedFiles files={rejected} onDismiss={() => setRejected([])} />
             {items.length > 0 && !memoryId && (
               <p className="form-hint">The first photo is the cover unless you choose another. Notes and audio can be added afterwards.</p>

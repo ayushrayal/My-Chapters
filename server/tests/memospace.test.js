@@ -368,7 +368,7 @@ describe('MemoSpace', () => {
       };
       const responses = await Promise.all(names.map(sendOne));
       assert.ok(responses.every((res) => res.status === 201));
-      assert.ok(fakeImageKit.maxActiveUploads <= 3, `${fakeImageKit.maxActiveUploads} uploads ran at once`);
+      assert.ok(fakeImageKit.maxActiveUploads <= 5, `${fakeImageKit.maxActiveUploads} uploads ran at once`);
 
       const res = await call('get', `/memories/${memory.id}/media`);
       assert.deepEqual(res.body.data.map((media) => media.originalFileName), names);

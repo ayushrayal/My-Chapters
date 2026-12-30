@@ -64,3 +64,42 @@ export function getPhotoPreview(file) {
   previewChain = preview;
   return preview;
 }
+
+// About 3000 x 2300 for a usual photo: more than any screen here shows, and sharp when zoomed in
+const MAX_UPLOAD_PIXELS = 7e6;
+const UPLOAD_QUALITY = 0.85;
+const MIN_SHRINK_SIZE = 1.5 * 1024 * 1024;
+let shrinkChain = Promise.resolve();
+
+async function createSmallerPhoto(file) {
+  const bitmap = await createImageBitmap(file); // upright: applies the EXIF orientation
+  const canvas = document.createElement('canvas');
+  try {
+    // By area, not by width, so that a panorama keeps its height
+    const scale = Math.min(1, Math.sqrt(MAX_UPLOAD_PIXELS / (bitmap.width * bitmap.height)));
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const context = canvas.getContext('2d');
+    context.imageSmoothingQuality = 'high';
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } finally {
+    bitmap.close();
+  }
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', UPLOAD_QUALITY));
+  canvas.width = 0; // gives the memory back at once
+  if (blob?.type !== 'image/jpeg' || blob.size > file.size * 0.8) return file;
+  return new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg', lastModified: file.lastModified });
+}
+
+/**
+ * A photo as it is sent in a fast upload: usually a fraction of the size, with no visible
+ * difference in the gallery. Small photos, videos, and formats that may be animated or transparent
+ * are returned as they are, and so is anything this browser cannot read. One at a time, because
+ * a decoded photo takes a lot of memory.
+ */
+export function shrinkPhoto(file) {
+  if (!/\.(jpe?g|heic|heif)$/i.test(file.name) || file.size < MIN_SHRINK_SIZE) return Promise.resolve(file);
+  const smaller = shrinkChain.then(() => createSmallerPhoto(file)).catch(() => file);
+  shrinkChain = smaller;
+  return smaller;
+}

@@ -76,7 +76,7 @@ export function MemoryEdit() {
   const { query: mediaQuery, media } = useMemoryMedia(memoryId, { loadAll: true });
   const actions = useMemospaceActions(memoryId);
   const limits = useTemplates().data?.maxFileSizes;
-  const { queue, items: uploads, isBusy } = useUploadQueue();
+  const { queue, items: uploads, isBusy, isFast, setIsFast } = useUploadQueue();
   const [rejected, setRejected] = useState([]);
   const [openId, setOpenId] = useState(null);
   const [mediaToRemove, setMediaToRemove] = useState(null);
@@ -141,7 +141,7 @@ export function MemoryEdit() {
           ) : (
             <Loader size="sm" text="Loading the rest..." />
           ))}
-        <MediaDropZone limits={limits} onFiles={handleFiles} isCompact />
+        <MediaDropZone limits={limits} onFiles={handleFiles} isFast={isFast} onFastChange={setIsFast} isCompact />
         <RejectedFiles files={rejected} onDismiss={() => setRejected([])} />
         <UploadList items={uploads} isStarted onRemove={(id) => queue.remove(id)} onRetry={() => queue.retryFailed()} />
       </section>

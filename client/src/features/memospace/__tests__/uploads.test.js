@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import api from '../../../lib/axios.js';
 import { memospaceApi } from '../services/memospace.api.js';
-import { getAudioFileError, getFileKind, getMediaFileError } from '../utils/files.js';
-import { UPLOAD_CONCURRENCY, UploadQueue } from '../utils/upload-queue.js';
+import { getAudioFileError, getFileKind, getMediaFileError, shrinkPhoto } from '../utils/files.js';
+import { MAX_ACTIVE, UPLOAD_CONCURRENCY, UploadQueue } from '../utils/upload-queue.js';
 
 const file = (name, size = 1000) => {
   const result = new File(['x'], name);
@@ -52,6 +52,7 @@ describe('UploadQueue', () => {
     const queue = new UploadQueue({ upload });
     queue.add([file('a.jpg'), file('b.mp4')], LIMITS);
     queue.start('memory', 0);
+    await tick();
     calls[0].options.onProgress(0.4);
     calls[1].options.onProgress(1);
     expect(queue.items.map(({ status, progress }) => [status, progress])).toEqual([['uploading', 0.4], ['saving', 1]]);
@@ -65,6 +66,7 @@ describe('UploadQueue', () => {
     const queue = new UploadQueue({ upload });
     queue.add([file('a.jpg'), file('b.jpg'), file('c.jpg'), file('d.jpg')], LIMITS);
     queue.start('memory', 5);
+    await tick();
     calls[1].fail({ response: { status: 503, data: { message: 'Media storage is not available right now' } } });
     await tick();
     expect(calls.map((call) => call.name)).toEqual(['a.jpg', 'b.jpg', 'c.jpg', 'd.jpg']);
@@ -74,6 +76,7 @@ describe('UploadQueue', () => {
     expect(queue.items[1].error).toBe('Media storage is not available right now');
 
     queue.retryFailed();
+    await tick();
     expect(calls).toHaveLength(5);
     expect(calls[4].item).toMatchObject({ requestId: calls[1].item.requestId, sortOrder: 6 });
   });
@@ -83,6 +86,7 @@ describe('UploadQueue', () => {
     const queue = new UploadQueue({ upload });
     queue.add([file('a.jpg')], LIMITS);
     queue.start('memory', 0);
+    await tick();
     calls[0].fail(Object.assign(new Error('Network Error'), { code: 'ERR_NETWORK' }));
     await tick();
     expect(queue.items[0].error).toMatch(/connection was lost/i);
@@ -100,11 +104,85 @@ describe('UploadQueue', () => {
     const queue = new UploadQueue({ upload });
     queue.add([file('a.jpg'), file('b.jpg')], LIMITS);
     queue.start('memory', 0);
+    await tick();
     queue.remove(queue.items[0].id);
     expect(calls[0].options.signal.aborted).toBe(true);
     expect(queue.items).toHaveLength(1);
     queue.stop();
     expect(calls[1].options.signal.aborted).toBe(true);
+  });
+});
+
+describe('fast uploads', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
+  /** A browser in which every photo is `width` x `height` and shrinks to `size` bytes. */
+  function stubPhoto(width, height, size) {
+    const drawn = [];
+    vi.stubGlobal('createImageBitmap', vi.fn(async () => ({ width, height, close: vi.fn() })));
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: (_bitmap, _x, _y, w, h) => drawn.push([w, h]) });
+    vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob([new Uint8Array(size)], { type: 'image/jpeg' })));
+    return drawn;
+  }
+
+  it('sends large photos smaller, in the same shape, as JPEG', async () => {
+    const drawn = stubPhoto(4032, 3024, 1000);
+    const result = await shrinkPhoto(file('IMG_1.HEIC', 6 * MB));
+    expect([result.name, result.type, result.size]).toEqual(['IMG_1.jpg', 'image/jpeg', 1000]);
+    const [[width, height]] = drawn;
+    expect(width / height).toBeCloseTo(4 / 3, 2);
+    expect(width * height).toBeLessThan(7.01e6);
+  });
+
+  it('leaves videos, small photos, PNG and GIF alone, and what the browser cannot read', async () => {
+    stubPhoto(4032, 3024, 1000);
+    for (const same of [file('a.mp4', 9 * MB), file('a.jpg', MB), file('a.png', 9 * MB), file('a.gif', 9 * MB)]) {
+      expect(await shrinkPhoto(same)).toBe(same);
+    }
+    createImageBitmap.mockRejectedValue(new Error('Unsupported'));
+    const heic = file('a.heic', 9 * MB);
+    expect(await shrinkPhoto(heic)).toBe(heic);
+  });
+
+  it('keeps the original when that was asked for', async () => {
+    stubPhoto(4032, 3024, 1000);
+    const { calls, upload } = controlledUpload();
+    const queue = new UploadQueue({ upload });
+    queue.isFast = false;
+    const photo = file('a.jpg', 6 * MB);
+    queue.add([photo], LIMITS);
+    queue.start('memory', 0);
+    await tick();
+    expect(calls[0].item.file).toBe(photo);
+    expect(createImageBitmap).not.toHaveBeenCalled();
+  });
+
+  it('sends the next files while ImageKit is still saving, up to a limit', async () => {
+    const { calls, upload } = controlledUpload();
+    const queue = new UploadQueue({ upload });
+    queue.add(Array.from({ length: 9 }, (_, i) => file(`${i}.jpg`)), LIMITS);
+    queue.start('memory', 0);
+    await tick();
+    expect(calls).toHaveLength(UPLOAD_CONCURRENCY);
+    calls.slice(0, 3).forEach((call) => call.options.onProgress(1));
+    await tick();
+    expect(calls).toHaveLength(MAX_ACTIVE);
+    calls[0].finish();
+    await tick();
+    expect(calls).toHaveLength(MAX_ACTIVE + 1);
+  });
+
+  it('does not send a photo that was removed while it was made smaller', async () => {
+    const { upload } = controlledUpload();
+    const queue = new UploadQueue({ upload });
+    queue.add([file('a.jpg')], LIMITS);
+    queue.start('memory', 0);
+    queue.remove(queue.items[0].id);
+    await tick();
+    expect(upload).not.toHaveBeenCalled();
   });
 });
 

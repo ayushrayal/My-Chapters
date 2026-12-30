@@ -10,6 +10,8 @@ export function useUploadQueue({ onUploaded } = {}) {
   const [queue] = useState(
     () => new UploadQueue({ upload: memospaceApi.uploadMedia, onUploaded: (media) => onUploadedRef.current?.(media) })
   );
+  const [isFast, setIsFast] = useState(queue.isFast);
+  queue.isFast = isFast;
   const items = useSyncExternalStore(queue.subscribe, queue.getSnapshot);
   const isBusy = items.some((item) => item.status === 'uploading' || item.status === 'saving');
 
@@ -21,7 +23,7 @@ export function useUploadQueue({ onUploaded } = {}) {
     return () => window.removeEventListener('beforeunload', warn);
   }, [isBusy]);
 
-  return { queue, items, isBusy };
+  return { queue, items, isBusy, isFast, setIsFast };
 }
 
 export function useIsOnline() {
