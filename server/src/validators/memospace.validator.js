@@ -40,6 +40,7 @@ export const updateMemorySchema = z
     title: title.optional(),
     travelDate: travelDate.optional(),
     description: description.optional(),
+    templateId: templateId.optional(),
     coverMediaId: objectId('Cover photo').nullable().optional()
   })
   .refine((body) => Object.values(body).some((value) => value !== undefined), { message: 'Nothing to update' });

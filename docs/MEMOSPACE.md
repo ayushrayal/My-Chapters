@@ -38,7 +38,7 @@ All under `/api/memospace`, with the usual session cookie and response format.
 | `PATCH /templates/:templateId` | Rename `{ name }` |
 | `GET /memories?page&limit` | List with covers |
 | `POST /memories` | Create `{ title, templateId, travelDate?, description? }` |
-| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, description?, coverMediaId? }`; delete with all files |
+| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, description?, templateId?, coverMediaId? }`; delete with all files |
 | `GET /memories/:id/media?page&limit` | Media in order |
 | `POST /memories/:id/media` | Multipart: `files` (up to 10), and per file an optional `requestId` and `sortOrder` |
 | `PUT /memories/:id/media/order` | `{ mediaIds }`, the complete new order |
@@ -91,14 +91,28 @@ Plan values are from ImageKit's and Render's websites in December 2026 and can c
 | `curved-gallery` | A corridor to walk through | Three.js |
 | `orbit-gallery` | Every item around a central point, each with a line to it | HTML elements and a canvas for the lines |
 | `3d-world-gallery` | A floating park in space, with the items on its walls | Three.js |
+| `memory-book` | A travel scrapbook that opens, with pages to turn | HTML elements in CSS 3D |
 
-All three show the same records in the same order. IDs never change; names can be edited per Space.
+All of them show the same records in the same order. IDs never change; names can be edited per Space. The template of a memory can be changed on its edit page: that only changes `templateId`, no file or record of its media.
 
 - **Orbit Gallery** (`templates/orbit-gallery`): `layout.js` places the items along a loosened sunflower spiral and moves overlapping ones apart. `orbit-stage.js` handles dragging, zooming and opening.
 - **3D World Gallery** (`templates/world-gallery`): `layout.js` makes the walls as long as the items need. Up to 5 items hang on the back wall, up to 26 on three walls, more on four, and from 57 on in rows. `environment.js` builds the park, `camera-rig.js` moves the camera, `world-scene.js` ties it together.
 - Walls with their back to the camera fade away. Items close to the camera get larger files, and one video at a time plays silently.
 - The 3D World draws nothing 45 seconds after the last input, in a hidden tab, or while an item is open. On a slow device it lowers its resolution.
-- `templates/shared` holds what both use: gestures, keys, and the way to an opened item and back.
+- **Memory Book** (`templates/memory-book`):
+  - `binding.js` puts 2 to 4 items on a page, in order, and adds a title page and covers. On a screen that is too narrow for two pages it shows one taller page at a time.
+  - `page-layout.js` tries several designs for each page, takes the one that shows its photos largest, and puts up to 3 stickers into the largest empty spots. Nothing is random: a page looks the same every time.
+  - `book-stage.js` moves everything. A page that is turned is copied into upright strips that follow the curve of `paper.js`; it is removed when the page has landed. Only the open pages and their neighbours exist.
+  - It uses `translate`, `rotate` and `scale`, never `transform`, because the app switches that off for people who prefer less motion. They see the pages change at once.
+  - `Sticker.jsx` has all drawings, `theme.js` the papers and cover colours.
+- `templates/shared` holds what several use: gestures, keys, and the way to an opened item and back.
+
+| In the Memory Book | Mouse or touchpad | Phone | Keyboard |
+| --- | --- | --- | --- |
+| Open | Click the cover | Tap the cover | Right or Space |
+| Next or previous page | Click beside the photos on the right or left half, drag a page, or scroll | Swipe or tap | Right, Left, Space |
+| Front or back cover | | | `Home`, `End` |
+| Look at a photo | Click it | Tap it | Tab, then Enter. Escape goes back |
 
 An open memory is only for looking. On top of it is a back icon, and for an opened item with a note or audio an icon that hides them. Changes are made on the edit page. A template with a dark background sets `isDark` in the registry, which makes the icons white.
 

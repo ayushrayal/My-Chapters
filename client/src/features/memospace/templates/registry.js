@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 import { CurvedGalleryPreview } from './curved-gallery/CurvedGalleryPreview.jsx';
+import { MemoryBookPreview } from './memory-book/MemoryBookPreview.jsx';
 import { OrbitGalleryPreview } from './orbit-gallery/OrbitGalleryPreview.jsx';
 import { WorldGalleryPreview } from './world-gallery/WorldGalleryPreview.jsx';
 
@@ -40,6 +41,12 @@ export const TEMPLATE_RENDERERS = {
     Preview: WorldGalleryPreview,
     isDark: true,
     description: 'Explore a floating park in space, with your photos and videos glowing on its walls.'
+  },
+  'memory-book': {
+    Gallery: lazy(() => import('./memory-book/MemoryBook.jsx').then((module) => ({ default: module.MemoryBook }))),
+    Preview: MemoryBookPreview,
+    isDark: true,
+    description: 'Open a travel scrapbook and turn its pages, with your photos and videos glued in between drawings.'
   }
 };
 

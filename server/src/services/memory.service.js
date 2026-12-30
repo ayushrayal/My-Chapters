@@ -102,6 +102,8 @@ export class MemoryService {
 
   static async update({ spaceId, userId, memoryId, changes }) {
     await this.findOwned({ spaceId, userId, memoryId });
+    // Only another way to show the same records: no file is touched
+    if (changes.templateId) MemoryTemplateService.assertUsable(changes.templateId);
     if (changes.coverMediaId) {
       const cover = await MemoryMedia.findOne({ _id: changes.coverMediaId, memoryId, spaceId, userId }).lean();
       if (!cover) throw AppError.notFound('Cover photo not found in this memory');

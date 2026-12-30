@@ -114,7 +114,8 @@ describe('MemoSpace', () => {
       assert.deepEqual(res.body.data, [
         { id: 'curved-gallery', type: 'curved-gallery', name: 'Curved Gallery', defaultName: 'Curved Gallery', isActive: true },
         { id: 'orbit-gallery', type: 'orbit-gallery', name: 'Orbit Gallery', defaultName: 'Orbit Gallery', isActive: true },
-        { id: '3d-world-gallery', type: '3d-world-gallery', name: '3D World Gallery', defaultName: '3D World Gallery', isActive: true }
+        { id: '3d-world-gallery', type: '3d-world-gallery', name: '3D World Gallery', defaultName: '3D World Gallery', isActive: true },
+        { id: 'memory-book', type: 'memory-book', name: 'Memory Book', defaultName: 'Memory Book', isActive: true }
       ]);
       assert.equal(res.body.meta.isStorageReady, true);
       assert.equal(res.body.meta.maxFileSizes.video, 100 * 1024 * 1024);
@@ -133,7 +134,7 @@ describe('MemoSpace', () => {
       assert.equal((await call('get', '/templates', other)).body.data[0].name, 'Curved Gallery');
     });
 
-    for (const templateId of ['orbit-gallery', '3d-world-gallery']) {
+    for (const templateId of ['orbit-gallery', '3d-world-gallery', 'memory-book']) {
       test(`saves a memory with ${templateId}, and keeps the template when names change`, async () => {
         const { memory } = await createMemoryWith([jpg(), mp4()], { templateId });
         assert.equal(memory.templateId, templateId);
@@ -144,6 +145,27 @@ describe('MemoSpace', () => {
         assert.equal((await call('get', `/memories/${memory.id}`, other)).status, 404);
       });
     }
+
+    test('shows the same memory in another template without touching its records or files', async () => {
+      const { memory, media } = await createMemoryWith([jpg('a.jpg'), jpg('b.jpg'), mp4()]);
+      const url = `/memories/${memory.id}`;
+      await call('patch', url).send({ coverMediaId: media[1].id });
+      await call('patch', `${url}/media/${media[0].id}`).send({ note: 'By the river' });
+      const records = () => MemoryMedia.find({ memoryId: memory.id }).sort({ sortOrder: 1 }).lean();
+      const before = await records();
+
+      for (const templateId of ['memory-book', 'orbit-gallery', '3d-world-gallery', 'curved-gallery', 'memory-book']) {
+        const changed = await call('patch', url).send({ templateId });
+        assert.equal(changed.status, 200);
+        assert.deepEqual([changed.body.data.templateId, changed.body.data.cover.mediaId], [templateId, media[1].id]);
+      }
+      assert.deepEqual(await records(), before);
+      assert.equal(await MediaCleanup.countDocuments(), 0);
+
+      assert.equal((await call('patch', url).send({ templateId: 'spiral' })).body.errors[0].field, 'templateId');
+      assert.equal((await call('patch', url, other).send({ templateId: 'orbit-gallery' })).status, 404);
+      assert.equal((await call('get', url)).body.data.templateId, 'memory-book');
+    });
 
     test('rejects an empty name and an unknown template', async () => {
       assert.equal((await call('patch', '/templates/curved-gallery').send({ name: ' ' })).status, 400);

@@ -11,21 +11,26 @@ import { MediaDetailsModal } from '../components/MediaDetailsModal.jsx';
 import { MediaDropZone } from '../components/MediaDropZone.jsx';
 import { MemoryFields } from '../components/MemoryFields.jsx';
 import { SortableMedia } from '../components/SortableMedia.jsx';
+import { TemplatePicker } from '../components/TemplatePicker.jsx';
 import { RejectedFiles, UploadList } from '../components/UploadList.jsx';
 import { useMemory, useMemoryMedia, useMemospaceActions, useTemplates } from '../hooks/useMemospace.js';
 import { useUploadQueue } from '../hooks/useUploadQueue.js';
+import { getRenderer } from '../templates/registry.js';
 import { countItems, describeMedia } from '../utils/format.js';
 
-function DetailsForm({ memory, onSave }) {
+function DetailsForm({ memory, templates, onSave }) {
   const { toast } = useToast();
   const [values, setValues] = useState({
     title: memory.title,
     travelDate: memory.travelDate || '',
     description: memory.description || ''
   });
+  const [templateId, setTemplateId] = useState(memory.templateId);
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
+  const hasNewTemplate = templateId !== memory.templateId;
   const isChanged =
+    hasNewTemplate ||
     values.title.trim() !== memory.title ||
     values.travelDate !== (memory.travelDate || '') ||
     values.description.trim() !== (memory.description || '');
@@ -38,7 +43,12 @@ function DetailsForm({ memory, onSave }) {
     }
     setIsSaving(true);
     try {
-      await onSave({ title: values.title.trim(), travelDate: values.travelDate || null, description: values.description.trim() });
+      await onSave({
+        title: values.title.trim(),
+        travelDate: values.travelDate || null,
+        description: values.description.trim(),
+        ...(hasNewTemplate && { templateId })
+      });
       toast.success('Memory saved');
     } catch (error) {
       const { message, fieldErrors } = parseApiError(error);
@@ -58,6 +68,7 @@ function DetailsForm({ memory, onSave }) {
           setErrors({});
         }}
       />
+      {templates.length > 1 && <TemplatePicker templates={templates} value={templateId} onChange={setTemplateId} />}
       <div>
         <Button type="submit" isLoading={isSaving} disabled={!isChanged}>
           Save details
@@ -67,7 +78,7 @@ function DetailsForm({ memory, onSave }) {
   );
 }
 
-/** Edits a memory. Title, date and note are saved with a button, everything about media right away. */
+/** Edits a memory. Title, date, note and template are saved with a button, everything about media right away. */
 export function MemoryEdit() {
   const { memoryId } = useParams();
   const navigate = useNavigate();
@@ -75,7 +86,9 @@ export function MemoryEdit() {
   const memoryQuery = useMemory(memoryId);
   const { query: mediaQuery, media } = useMemoryMedia(memoryId, { loadAll: true });
   const actions = useMemospaceActions(memoryId);
-  const limits = useTemplates().data?.maxFileSizes;
+  const settings = useTemplates().data;
+  const limits = settings?.maxFileSizes;
+  const templates = (settings?.templates || []).filter((item) => item.isActive && getRenderer(item.type));
   const { queue, items: uploads, isBusy, isFast, setIsFast } = useUploadQueue();
   const [rejected, setRejected] = useState([]);
   const [openId, setOpenId] = useState(null);
@@ -119,7 +132,7 @@ export function MemoryEdit() {
       </Link>
       <h1 className="memospace-header__title">Edit memory</h1>
 
-      <DetailsForm key={memory.id} memory={memory} onSave={actions.updateMemory} />
+      <DetailsForm key={memory.id} memory={memory} templates={templates} onSave={actions.updateMemory} />
 
       <section className="memory-form__media" aria-label="Photos and videos">
         <h2 className="memospace-page__section">Photos and videos</h2>
