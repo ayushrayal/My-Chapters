@@ -92,6 +92,7 @@ export class WorldScene {
   #hasArrived = false;
   #isPaused = false;
   #slowFrames = 0;
+  #keys = null;
   #raycaster = new Raycaster();
 
   /**
@@ -347,9 +348,24 @@ export class WorldScene {
     this.#move((rig) => rig.fling(velocityX / side, velocityY / side, isPan));
   }
 
+  /** Goes forward to what is under the cursor, or back. */
   zoomBy(factor, point) {
-    const hit = factor > 1 && point ? this.#castRay(point, [...this.#getSolidMeshes()])?.point : null;
-    this.#move((rig) => rig.zoom(factor, hit));
+    const hit = factor > 1 && point && this.#environment ? this.#castRay(point, this.#getSolidMeshes()) : null;
+    const direction = factor > 1 && point ? this.#raycaster.ray.direction.clone() : undefined;
+    this.#move((rig) => rig.move(Math.log(factor), hit?.point, direction));
+  }
+
+  /** Walks to a place on the floor or at a wall. In the sky there is none: shows the whole park. */
+  goToPoint(point) {
+    const hit = this.#environment && this.#castRay(point, this.#getSolidMeshes());
+    this.#move((rig) => (hit ? rig.goToPlace(hit.point) : rig.goHome()));
+  }
+
+  /** @param {{ forward?, side?, turn?, up? } | null} keys - What is held down, each from -1 to 1 */
+  setKeys(keys) {
+    this.#keys = keys;
+    this.#lastInput = performance.now();
+    this.invalidate();
   }
 
   goTo(index) {
@@ -377,6 +393,18 @@ export class WorldScene {
     if (!this.#environment || !this.width) return null;
     const images = [...this.#pictures.values()].filter(({ group }) => group.visible).map(({ image }) => image);
     return this.#castRay(point, [...images, ...this.#getSolidMeshes()])?.object.userData.mediaId ?? null;
+  }
+
+  /** The picture closest to the middle of the screen. */
+  pickCentral() {
+    const place = new Vector3();
+    let best = null;
+    for (const [id, { group }] of this.#pictures) {
+      place.copy(group.position).project(this.camera);
+      const distance = Math.hypot(place.x, place.y);
+      if (group.visible && place.z < 1 && distance < (best?.distance ?? 1)) best = { id, distance };
+    }
+    return best?.id ?? null;
   }
 
   hover(point) {
@@ -473,8 +501,9 @@ export class WorldScene {
 
   #placeCamera() {
     const { camera, width, height } = this;
-    camera.position.copy(this.#rig.getPosition());
-    camera.lookAt(this.#rig.target);
+    const { position, target } = this.#rig.getView();
+    camera.position.copy(position);
+    camera.lookAt(target);
 
     const picture = this.#flight.id === null ? null : this.#pictures.get(this.#flight.id);
     if (!picture) {
@@ -560,7 +589,12 @@ export class WorldScene {
     const seconds = elapsed > 200 ? 1 / 60 : elapsed / 1000;
     this.#lastTime = now;
 
-    const isTurning = this.#rig.step(seconds);
+    if (this.#keys && this.#flight.id === null) {
+      this.#lastInput = now;
+      this.#rig.drive(this.#keys, seconds);
+      if (this.reduceMotion) this.#rig.jump();
+    }
+    const isTurning = this.#rig.step(seconds) || Boolean(this.#keys);
     const wasOpen = this.#flight.id !== null;
     const isFlying = this.#flight.step(now);
     if (wasOpen && this.#flight.id === null) this.#endFocus();
@@ -617,7 +651,7 @@ export class WorldScene {
     clearTimeout(this.#timer);
     this.#endFocus();
     this.video.stop();
-    for (const id of [...this.#pictures.keys()]) this.#removePicture(id);
+    for (const id of this.#pictures.keys()) this.#removePicture(id);
     this.#removeEnvironment();
     this.textures.dispose();
     this.playTexture.dispose();

@@ -338,7 +338,12 @@ export function createEnvironment(plan, { isDetailed }) {
     beam.position.y = beamHeight / 2 + 0.05;
     beam.renderOrder = 10;
     group.add(beam);
-    animated.push((time) => (material.uniforms.time.value = time));
+    animated.push((time, viewer) => {
+      material.uniforms.time.value = time;
+      // Thinner for someone who walks up to it, so that it does not blind them
+      const distance = viewer ? Math.hypot(viewer.x, viewer.z) / lightScale : 20;
+      material.uniforms.strength.value = options.strength * Math.min(1, Math.max(0.12, (distance - 1) / 9));
+    });
   }
   const poolMaterial = createPoolMaterial();
   const pool = new Mesh(new CircleGeometry(poolRadius, 40), poolMaterial);

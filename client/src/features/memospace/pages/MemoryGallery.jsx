@@ -1,16 +1,13 @@
 import { Component, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ChevronLeftIcon, EditIcon } from '../../../components/common/Icons.jsx';
 import { Loader } from '../../../components/common/Loader.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
+import { GalleryBar } from '../components/GalleryBar.jsx';
 import { LoadError } from '../components/LoadError.jsx';
-import { MediaDetailsModal } from '../components/MediaDetailsModal.jsx';
 import { MediaViewer } from '../components/MediaViewer.jsx';
 import { MediaWalls } from '../components/MediaWalls.jsx';
-import { MemoryNote } from '../components/MemoryNote.jsx';
-import { useMemory, useMemoryMedia, useMemospaceActions, useTemplates } from '../hooks/useMemospace.js';
+import { useMemory, useMemoryMedia } from '../hooks/useMemospace.js';
 import { getRenderer } from '../templates/registry.js';
-import { describeMedia, formatTravelDate } from '../utils/format.js';
 
 const REFRESH_LINKS_EVERY_MS = 15 * 1000;
 
@@ -33,7 +30,8 @@ class TemplateBoundary extends Component {
 }
 
 /**
- * Opens a memory full screen in its template. The item in the viewer is part of the address
+ * Opens a memory full screen in its template, to look at and nothing else: changes are made on the
+ * edit page. The item in the viewer is part of the address
  * (`?item=`), so the back button and the back gesture of a phone close it.
  */
 export function MemoryGallery() {
@@ -45,11 +43,9 @@ export function MemoryGallery() {
 
   const memoryQuery = useMemory(memoryId);
   const { query: mediaQuery, media, total } = useMemoryMedia(memoryId);
-  const limits = useTemplates().data?.maxFileSizes;
-  const actions = useMemospaceActions(memoryId);
   const [wall, setWall] = useState(null); // lets the viewer open an item on the wall of the template
   const [isTemplateUnavailable, setIsTemplateUnavailable] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
+  const [isDescriptionHidden, setIsDescriptionHidden] = useState(false); // stays so for the next items
   const clickedId = useRef(null);
 
   const memory = memoryQuery.data;
@@ -79,8 +75,6 @@ export function MemoryGallery() {
       document.title = previous;
     };
   }, [memory]);
-
-  useEffect(() => setIsEditing(false), [openId]);
 
   const openIndex = openId ? media.findIndex((item) => item.id === openId) : -1;
   const openMedia = media[openIndex];
@@ -126,21 +120,9 @@ export function MemoryGallery() {
     : !renderer && 'The template of this memory is not available, so it is shown as a list.';
 
   return (
-    <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${openMedia ? 'memory-gallery--open' : ''}`}>
-      <header className="memory-gallery__bar">
-        <Link to="/memospace" className="btn btn--secondary btn--md memory-gallery__back" aria-label="Back to MemoSpace">
-          <ChevronLeftIcon size={18} />
-          <span>MemoSpace</span>
-        </Link>
-        <div className="memory-gallery__heading">
-          <h1>{memory.title}</h1>
-          {memory.travelDate && <p>{formatTravelDate(memory.travelDate)}</p>}
-          {memory.description && <MemoryNote text={memory.description} />}
-        </div>
-        <Link to={`/memospace/${memoryId}/edit`} className="icon-btn" aria-label="Edit memory">
-          <EditIcon size={18} />
-        </Link>
-      </header>
+    <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${isGallery && renderer.isDark && !isEmpty ? 'memory-gallery--dark' : ''}`}>
+      <h1 className="sr-only">{memory.title}</h1>
+      {!openMedia && <GalleryBar backLabel="Back to MemoSpace" backTo="/memospace" />}
 
       {isEmpty && (
         <div className="memory-gallery__empty">
@@ -189,20 +171,10 @@ export function MemoryGallery() {
           wall={isGallery ? wall : null}
           media={openMedia}
           index={openIndex}
-          total={total}
           autoPlay={clickedId.current === openMedia.id}
-          isEditing={isEditing}
+          isDescriptionHidden={isDescriptionHidden}
+          onToggleDescription={() => setIsDescriptionHidden(!isDescriptionHidden)}
           onClose={closeItem}
-          onEdit={() => setIsEditing(true)}
-        />
-      )}
-      {openMedia && isEditing && (
-        <MediaDetailsModal
-          media={openMedia}
-          title={describeMedia({ ...openMedia, note: '' }, openIndex)}
-          limits={limits}
-          actions={actions}
-          onClose={() => setIsEditing(false)}
         />
       )}
     </main>

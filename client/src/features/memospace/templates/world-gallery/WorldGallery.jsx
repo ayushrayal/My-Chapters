@@ -1,15 +1,31 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { describeMedia } from '../../utils/format.js';
-import { createKeyHandler, StageControls } from '../shared/StageControls.jsx';
+import { useCallback, useEffect, useRef } from 'react';
 import { useLoadAll } from '../shared/useLoadAll.js';
 import { useStageGestures } from '../shared/useStageGestures.js';
 import { WorldScene } from './world-scene.js';
 
 const CONTEXT_RESTORE_MS = 2500;
-const HINT = {
-  mouse: 'Drag to look around. Scroll to zoom. Click a photo to open it.',
-  touch: 'Drag, pinch to zoom, tap a photo.'
+
+// By the place of the key, so they are together on every keyboard layout
+const WALK_KEYS = {
+  KeyW: { forward: 1 },
+  ArrowUp: { forward: 1 },
+  KeyS: { forward: -1 },
+  ArrowDown: { forward: -1 },
+  KeyA: { side: -1 },
+  KeyD: { side: 1 },
+  ArrowLeft: { turn: -1 },
+  ArrowRight: { turn: 1 },
+  KeyE: { up: 1 },
+  KeyQ: { up: -1 }
 };
+
+/** What all held keys do together, or null. */
+function combineKeys(codes) {
+  if (codes.size === 0) return null;
+  const sum = {};
+  for (const code of codes) for (const [name, value] of Object.entries(WALK_KEYS[code])) sum[name] = (sum[name] || 0) + value;
+  return sum;
+}
 
 const matches = (query) => window.matchMedia?.(query).matches ?? false;
 
@@ -20,12 +36,9 @@ const matches = (query) => window.matchMedia?.(query).matches ?? false;
 export function WorldGallery({ memory, media, total, hasMore, onLoadMore, openId, onOpen, onReady, onMediaError, onUnavailable }) {
   const stageRef = useRef(null);
   const canvasRef = useRef(null);
-  const tooltipRef = useRef(null);
   const sceneRef = useRef(null);
   const wasOpen = useRef(false);
-  const [currentIndex, setCurrentIndex] = useState(-1);
-  const [hoveredId, setHoveredId] = useState(null);
-  const [hasMoved, setHasMoved] = useState(false);
+  const currentIndex = useRef(-1); // of the picture the visitor went to with the keyboard
 
   // Handlers read the latest props without setting up the scene again
   const latest = useRef({});
@@ -103,45 +116,73 @@ export function WorldGallery({ memory, media, total, hasMore, onLoadMore, openId
       sceneRef.current?.releaseFocus();
       stageRef.current.focus({ preventScroll: true });
     }
-    if (openId) {
-      setCurrentIndex(latest.current.media.findIndex(({ id }) => id === openId));
-      setHoveredId(null);
-    }
+    if (openId) currentIndex.current = latest.current.media.findIndex(({ id }) => id === openId);
     wasOpen.current = Boolean(openId);
   }, [openId]);
 
-  const act = (action) => {
-    setHasMoved(true);
-    if (sceneRef.current) action(sceneRef.current);
-  };
   useStageGestures(stageRef, {
-    onDrag: (dx, dy, isSecondary) => act((scene) => scene.dragBy(dx, dy, isSecondary)),
-    onRelease: (x, y, isSecondary) => act((scene) => scene.fling(x, y, isSecondary)),
-    onZoom: (factor, point) => act((scene) => scene.zoomBy(factor, point)),
-    onPinchMove: (dx, dy) => act((scene) => scene.dragBy(dx, dy, true)),
+    onDrag: (dx, dy, isSecondary) => sceneRef.current?.dragBy(dx, dy, isSecondary),
+    onRelease: (x, y, isSecondary) => sceneRef.current?.fling(x, y, isSecondary),
+    onZoom: (factor, point) => sceneRef.current?.zoomBy(factor, point),
+    onPinchMove: (dx, dy) => sceneRef.current?.dragBy(dx, dy, true),
+    onSwipe: (dx) => sceneRef.current?.dragBy(dx, 0),
     onTap: (point) => {
       const id = sceneRef.current?.pick(point);
       if (id) open(id);
     },
-    onHover: (point) => {
-      const id = sceneRef.current?.hover(point) ?? null;
-      setHoveredId(id);
-      if (id) tooltipRef.current.style.translate = `${Math.min(point.x + 16, window.innerWidth - 260)}px ${point.y + 18}px`;
-      return Boolean(id);
-    }
+    onDoubleTap: (point) => {
+      if (!latest.current.openId && !sceneRef.current?.pick(point)) sceneRef.current?.goToPoint(point);
+    },
+    onHover: (point) => Boolean(sceneRef.current?.hover(point))
   });
 
-  const goTo = (index) => {
-    const next = Math.max(0, Math.min(media.length - 1, index));
-    setCurrentIndex(next);
-    act((scene) => scene.goTo(next));
-  };
-  const goHome = () => {
-    setCurrentIndex(-1);
-    act((scene) => scene.goHome());
-  };
-  const zoomBy = (factor) => act((scene) => scene.zoomBy(factor));
-  const hoveredIndex = hoveredId ? media.findIndex(({ id }) => id === hoveredId) : -1;
+  // The keyboard walks through the park as in a game
+  useEffect(() => {
+    if (openId) return undefined;
+    const held = new Set();
+    const goTo = (step) => {
+      const last = latest.current.media.length - 1;
+      currentIndex.current = Math.max(0, Math.min(last, currentIndex.current + step));
+      sceneRef.current?.goTo(currentIndex.current);
+    };
+    const actions = {
+      KeyN: () => goTo(1),
+      KeyP: () => goTo(-1),
+      Digit0: () => sceneRef.current?.goHome(),
+      Home: () => sceneRef.current?.goHome(),
+      Enter: () => {
+        const id = sceneRef.current?.pickCentral();
+        if (id) open(id);
+      }
+    };
+    const handleKeyDown = (event) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest?.('a, button, input, textarea')) return;
+      if (WALK_KEYS[event.code]) {
+        event.preventDefault();
+        if (event.repeat) return;
+        held.add(event.code);
+        sceneRef.current?.setKeys(combineKeys(held));
+      } else if (actions[event.code] && !event.repeat) {
+        event.preventDefault();
+        actions[event.code]();
+      }
+    };
+    const release = (codes) => {
+      codes.forEach((code) => held.delete(code));
+      sceneRef.current?.setKeys(combineKeys(held));
+    };
+    const handleKeyUp = (event) => held.has(event.code) && release([event.code]);
+    const handleBlur = () => held.size > 0 && release([...held]);
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('keyup', handleKeyUp);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('keyup', handleKeyUp);
+      window.removeEventListener('blur', handleBlur);
+      handleBlur();
+    };
+  }, [openId, open]);
 
   return (
     <div className="gallery-stage world-gallery" aria-hidden={openId ? true : undefined}>
@@ -150,34 +191,10 @@ export function WorldGallery({ memory, media, total, hasMore, onLoadMore, openId
         className="gallery-stage__surface"
         tabIndex={openId ? -1 : 0}
         role="group"
-        aria-label={`${memory.title}, 3D world gallery. Use the arrow keys to go from photo to photo and Enter to open.`}
-        onKeyDown={createKeyHandler({
-          index: currentIndex,
-          count: media.length,
-          onGoTo: goTo,
-          onOpenCurrent: () => media[currentIndex] && open(media[currentIndex].id),
-          onZoom: zoomBy,
-          onHome: goHome
-        })}
+        aria-label={`${memory.title}, 3D world gallery with ${total} photos and videos. Use the arrow keys to walk, N and P to go from photo to photo, and Enter to open.`}
       >
         <canvas ref={canvasRef} className="world-gallery__canvas" aria-hidden="true" />
       </div>
-      <p ref={tooltipRef} className="world-gallery__tooltip" hidden={hoveredIndex < 0 || Boolean(openId)}>
-        {hoveredIndex >= 0 && describeMedia(media[hoveredIndex], hoveredIndex)}
-      </p>
-      {!openId && (
-        <StageControls
-          media={media}
-          total={total}
-          index={currentIndex}
-          hint={hasMoved ? null : HINT}
-          homeLabel="Show the whole world"
-          onGoTo={goTo}
-          onOpen={open}
-          onZoom={zoomBy}
-          onHome={goHome}
-        />
-      )}
     </div>
   );
 }

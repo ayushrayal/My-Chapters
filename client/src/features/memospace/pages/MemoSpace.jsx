@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Button } from '../../../components/common/Button.jsx';
 import { EmptyState } from '../../../components/common/EmptyState.jsx';
 import { LayoutTemplateIcon, PlusIcon } from '../../../components/common/Icons.jsx';
@@ -8,14 +8,14 @@ import { DeleteDialog } from '../components/DeleteDialog.jsx';
 import { LoadError } from '../components/LoadError.jsx';
 import { PhotosIcon } from '../components/MemoIcons.jsx';
 import { MemoryCard } from '../components/MemoryCard.jsx';
-import { TemplatesModal } from '../components/TemplatesModal.jsx';
+import { TemplateCard } from '../components/TemplateCard.jsx';
 import { useMemories, useMemospaceActions, useTemplates } from '../hooks/useMemospace.js';
 import { getRenderer } from '../templates/registry.js';
 import { countItems } from '../utils/format.js';
 
-function MemoryListSkeleton() {
+function CardsSkeleton({ label }) {
   return (
-    <div className="memory-grid" role="status" aria-label="Loading memories">
+    <div className="memory-grid" role="status" aria-label={label}>
       {[1, 2, 3].map((key) => (
         <div key={key} className="memory-card memory-card--loading" />
       ))}
@@ -23,45 +23,24 @@ function MemoryListSkeleton() {
   );
 }
 
-export function MemoSpace() {
+/** The saved memories. */
+function Memories({ onAdd }) {
   const navigate = useNavigate();
   const { toast } = useToast();
   const { query, memories } = useMemories();
-  const templatesQuery = useTemplates();
   const { deleteMemory } = useMemospaceActions();
-  const [isTemplatesOpen, setIsTemplatesOpen] = useState(false);
   const [memoryToDelete, setMemoryToDelete] = useState(null);
-  const templates = (templatesQuery.data?.templates || []).filter((item) => item.isActive && getRenderer(item.type));
-
-  const addMemory = (templateId) => navigate(templateId ? `/memospace/new?template=${templateId}` : '/memospace/new');
 
   return (
-    <div className="memospace-page">
-      <header className="memospace-header">
-        <div>
-          <h1 className="memospace-header__title">MemoSpace</h1>
-          <p className="memospace-header__subtitle">Your travel memories, hung in galleries you can walk through.</p>
-        </div>
-        <div className="memospace-header__actions">
-          <Button onClick={() => addMemory()}>
-            <PlusIcon size={16} />
-            Add New Memory
-          </Button>
-          <Button variant="secondary" onClick={() => setIsTemplatesOpen(true)} disabled={!templatesQuery.data}>
-            <LayoutTemplateIcon size={16} />
-            Templates
-          </Button>
-        </div>
-      </header>
-
+    <>
       {query.isError && memories.length === 0 && <LoadError error={query.error} onRetry={query.refetch} />}
-      {query.isPending && <MemoryListSkeleton />}
+      {query.isPending && <CardsSkeleton label="Loading memories" />}
       {query.data && memories.length === 0 && (
         <EmptyState
           icon={<PhotosIcon size={24} />}
           title="No memories yet"
           subtitle="Start with one trip. Add its photos and videos, and walk through them again whenever you like."
-          action={<Button onClick={() => addMemory()}>Add your first memory</Button>}
+          action={<Button onClick={() => onAdd()}>Add your first memory</Button>}
         />
       )}
       {memories.length > 0 && (
@@ -82,7 +61,6 @@ export function MemoSpace() {
         </Button>
       )}
 
-      {isTemplatesOpen && <TemplatesModal templates={templates} onUse={addMemory} onClose={() => setIsTemplatesOpen(false)} />}
       {memoryToDelete && (
         <DeleteDialog
           title="Delete this memory?"
@@ -94,6 +72,62 @@ export function MemoSpace() {
           onClose={() => setMemoryToDelete(null)}
         />
       )}
+    </>
+  );
+}
+
+/** Every template there is, in the place of the memories. */
+function Templates({ onUse }) {
+  const { data, isError, error, refetch } = useTemplates();
+  const templates = (data?.templates || []).filter((item) => item.isActive && getRenderer(item.type));
+
+  if (isError) return <LoadError error={error} onRetry={refetch} />;
+  if (!data) return <CardsSkeleton label="Loading templates" />;
+  if (templates.length === 0) return <EmptyState title="No templates available" subtitle="Please check again later." />;
+  return (
+    <div className="memory-grid">
+      {templates.map((template) => (
+        <TemplateCard key={template.id} template={template} onUse={onUse} />
+      ))}
+    </div>
+  );
+}
+
+/** The main screen. The templates are part of the address (`?view=templates`), so the back button leaves them. */
+export function MemoSpace() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const isShowingTemplates = searchParams.get('view') === 'templates';
+  const addMemory = (templateId) => navigate(templateId ? `/memospace/new?template=${templateId}` : '/memospace/new');
+
+  return (
+    <div className="memospace-page">
+      <header className="memospace-header">
+        <div>
+          <h1 className="memospace-header__title">{isShowingTemplates ? 'Gallery templates' : 'MemoSpace'}</h1>
+          <p className="memospace-header__subtitle">
+            {isShowingTemplates ? 'How a memory is shown when you open it.' : 'Your travel memories, hung in galleries you can walk through.'}
+          </p>
+        </div>
+        <div className="memospace-header__actions">
+          <Button onClick={() => addMemory()}>
+            <PlusIcon size={16} />
+            Add New Memory
+          </Button>
+          {isShowingTemplates ? (
+            <Button variant="secondary" onClick={() => navigate('/memospace')}>
+              <PhotosIcon size={16} />
+              Memories
+            </Button>
+          ) : (
+            <Button variant="secondary" onClick={() => navigate('/memospace?view=templates')}>
+              <LayoutTemplateIcon size={16} />
+              Templates
+            </Button>
+          )}
+        </div>
+      </header>
+      {isShowingTemplates ? <Templates onUse={addMemory} /> : <Memories onAdd={addMemory} />}
     </div>
   );
 }

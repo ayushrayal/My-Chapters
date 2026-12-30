@@ -98,7 +98,17 @@ All three show the same records in the same order. IDs never change; names can b
 - **3D World Gallery** (`templates/world-gallery`): `layout.js` makes the walls as long as the items need. Up to 5 items hang on the back wall, up to 26 on three walls, more on four, and from 57 on in rows. `environment.js` builds the park, `camera-rig.js` moves the camera, `world-scene.js` ties it together.
 - Walls with their back to the camera fade away. Items close to the camera get larger files, and one video at a time plays silently.
 - The 3D World draws nothing 45 seconds after the last input, in a hidden tab, or while an item is open. On a slow device it lowers its resolution.
-- `templates/shared` holds what both use: gestures, controls, and the way to an opened item and back.
+- `templates/shared` holds what both use: gestures, keys, and the way to an opened item and back.
+
+An open memory is only for looking. On top of it is a back icon, and for an opened item with a note or audio an icon that hides them. Changes are made on the edit page. A template with a dark background sets `isDark` in the registry, which makes the icons white.
+
+| In the 3D World | Touchpad or mouse | Phone | Keyboard |
+| --- | --- | --- | --- |
+| Forward and back | Scroll or pinch | Pinch | `W` `S`, up and down |
+| Turn | Drag, or two fingers sideways | Drag | Left and right |
+| Sideways, up and down | Drag with the right button or Shift | Two fingers | `A` `D`, `E` `Q` |
+| Go to a place | Double click the floor or a wall | Double tap | `N` `P` for the next and previous item |
+| See the whole park | Double click the sky | Double tap the sky | `0` |
 
 ## Adding a template
 

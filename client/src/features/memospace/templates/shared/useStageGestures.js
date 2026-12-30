@@ -1,17 +1,21 @@
 import { useEffect, useRef } from 'react';
 
 const TAP_TOLERANCE = { mouse: 5, touch: 10 }; // pixels a pointer may move during a tap
+const DOUBLE_TAP = { ms: 350, distance: 30 };
 const FLING_WITHIN_MS = 80;
 const MAX_VELOCITY = 2200; // pixels per second
 
 const limitVelocity = (value) => Math.max(-MAX_VELOCITY, Math.min(MAX_VELOCITY, value));
 
-/** How much one wheel step or trackpad movement enlarges. */
+const wheelPixels = (delta, mode) => delta * (mode === 1 ? 32 : mode === 2 ? 600 : 1);
+
+/**
+ * How much a mouse wheel or two fingers on a touchpad enlarge. A touchpad sends many small steps,
+ * and even smaller ones for a pinch, which arrives with the Ctrl key set.
+ */
 export function wheelFactor(event) {
-  const unit = event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 600 : 1;
-  // Trackpad pinches arrive as wheel events with the Ctrl key set and small steps
-  const delta = event.deltaY * unit * (event.ctrlKey ? 6 : 1);
-  return Math.exp(-Math.max(-240, Math.min(240, delta)) * 0.0016);
+  const delta = wheelPixels(event.deltaY, event.deltaMode) * (event.ctrlKey ? 5 : 1);
+  return Math.exp(-Math.max(-240, Math.min(240, delta)) * 0.0028);
 }
 
 /**
@@ -24,7 +28,9 @@ export function wheelFactor(event) {
  *   onRelease(velocityX, velocityY, isSecondary): void, - in pixels per second
  *   onZoom(factor, point): void,
  *   onPinchMove(dx, dy): void,           - two fingers moved together
+ *   onSwipe(dx): void,                   - two fingers sideways on a touchpad, in pixels
  *   onTap(point): void,
+ *   onDoubleTap(point): void,            - in the same place, after `onTap` for each
  *   onHover(point | null): boolean       - returns whether something can be clicked there
  * }} handlers
  */
@@ -36,6 +42,7 @@ export function useStageGestures(ref, handlers) {
     const element = ref.current;
     const pointers = new Map();
     let press = null; // since the first pointer went down
+    let lastTap = null;
 
     const toPoint = ({ clientX, clientY }) => {
       const bounds = element.getBoundingClientRect();
@@ -48,7 +55,9 @@ export function useStageGestures(ref, handlers) {
 
     const handleWheel = (event) => {
       event.preventDefault();
-      latest.current.onZoom(wheelFactor(event), toPoint(event));
+      const isSideways = !event.ctrlKey && Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (isSideways) latest.current.onSwipe(-wheelPixels(event.deltaX, event.deltaMode));
+      else latest.current.onZoom(wheelFactor(event), toPoint(event));
     };
 
     const handleDown = (event) => {
@@ -116,7 +125,12 @@ export function useStageGestures(ref, handlers) {
       if (isDrag) {
         if (event.timeStamp - time < FLING_WITHIN_MS) latest.current.onRelease(limitVelocity(velocity.x), limitVelocity(velocity.y), isSecondary);
       } else if (!wasPinched && !isSecondary) {
-        latest.current.onTap(toPoint(event));
+        const point = toPoint(event);
+        latest.current.onTap(point);
+        const isDouble =
+          lastTap && event.timeStamp - lastTap.time < DOUBLE_TAP.ms && Math.hypot(point.x - lastTap.x, point.y - lastTap.y) < DOUBLE_TAP.distance;
+        lastTap = isDouble ? null : { ...point, time: event.timeStamp };
+        if (isDouble) latest.current.onDoubleTap(point);
       }
     };
 

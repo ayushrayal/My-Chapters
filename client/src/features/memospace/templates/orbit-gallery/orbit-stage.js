@@ -7,7 +7,7 @@ const INTRO_MS = 900;
 const INTRO_STAGGER_MS = 520; // the outermost picture starts this much later
 const SMOOTHNESS = { drag: 26, zoom: 13, glide: 5 };
 const FLING_SECONDS = 0.24;
-const SCREEN = { top: 84, bottom: 80 }; // covered by the title and the controls
+const SCREEN = { top: 44, bottom: 24 }; // a little air, and the back button
 const PAN_PARALLAX = 0.1; // near pictures move this much further than far ones
 const POINTER_PARALLAX = 14; // pixels
 const HOVER_LIFT = 0.09;
@@ -139,13 +139,13 @@ export class OrbitStage {
   }
 
   /** Zooms, and keeps what is under `point` in its place. */
-  zoomBy(factor, point = { x: this.width / 2, y: this.height / 2 }, isTouch = false) {
+  zoomBy(factor, point = { x: this.width / 2, y: this.height / 2 }) {
     const from = this.#goal;
     const zoom = Math.min(this.#home.maxZoom, Math.max(this.#home.minZoom, from.zoom * factor));
     const ratio = zoom / from.zoom;
     this.#go(
       { zoom, x: point.x - (point.x - from.x) * ratio, y: point.y - (point.y - from.y) * ratio },
-      isTouch ? SMOOTHNESS.drag : SMOOTHNESS.zoom
+      SMOOTHNESS.zoom
     );
   }
 

@@ -1,16 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { countItems, describeMedia } from '../../utils/format.js';
-import { createKeyHandler, StageControls } from '../shared/StageControls.jsx';
+import { createKeyHandler } from '../shared/stage-keys.js';
 import { useLoadAll } from '../shared/useLoadAll.js';
 import { useStageGestures } from '../shared/useStageGestures.js';
 import { OrbitNode } from './OrbitNode.jsx';
 import { OrbitStage } from './orbit-stage.js';
 
 const ORIGINAL_FROM_SCALE = 2; // the full-size file is only loaded when it can be seen
-const HINT = {
-  mouse: 'Drag to look around. Scroll to zoom. Click a photo to open it.',
-  touch: 'Drag, pinch to zoom, tap a photo.'
-};
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -30,7 +26,6 @@ export function OrbitGallery({ memory, media, total, hasMore, onLoadMore, openId
   const [attempts, setAttempts] = useState({ count: 0, failed: [] });
   const [needsOriginal, setNeedsOriginal] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(-1);
-  const [hasMoved, setHasMoved] = useState(false);
 
   const latest = useRef({});
   latest.current = { media, openId, onOpen, onReady, onMediaError };
@@ -97,32 +92,30 @@ export function OrbitGallery({ memory, media, total, hasMore, onLoadMore, openId
     wasOpen.current = Boolean(openId);
   }, [openId]);
 
-  const act = (action) => {
-    setHasMoved(true);
-    if (orbitRef.current) action(orbitRef.current);
+  const goTo = (index) => {
+    const next = Math.max(0, Math.min(media.length - 1, index));
+    setCurrentIndex(next);
+    orbitRef.current?.goTo(next);
+  };
+  const goHome = () => {
+    setCurrentIndex(-1);
+    orbitRef.current?.goHome();
   };
   useStageGestures(stageRef, {
-    onDrag: (dx, dy) => act((orbit) => orbit.panBy(dx, dy)),
-    onRelease: (x, y) => act((orbit) => orbit.fling(x, y)),
-    onZoom: (factor, point) => act((orbit) => orbit.zoomBy(factor, point)),
-    onPinchMove: (dx, dy) => act((orbit) => orbit.panBy(dx, dy)),
+    onDrag: (dx, dy) => orbitRef.current?.panBy(dx, dy),
+    onRelease: (x, y) => orbitRef.current?.fling(x, y),
+    onZoom: (factor, point) => orbitRef.current?.zoomBy(factor, point),
+    onPinchMove: (dx, dy) => orbitRef.current?.panBy(dx, dy),
+    onSwipe: (dx) => orbitRef.current?.panBy(dx, 0),
     onTap: (point) => {
       const id = orbitRef.current?.pick(point);
       if (id) open(id);
     },
+    onDoubleTap: (point) => {
+      if (!latest.current.openId && !orbitRef.current?.pick(point)) goHome();
+    },
     onHover: (point) => Boolean(orbitRef.current?.hover(point))
   });
-
-  const goTo = (index) => {
-    const next = Math.max(0, Math.min(media.length - 1, index));
-    setCurrentIndex(next);
-    act((orbit) => orbit.goTo(next));
-  };
-  const goHome = () => {
-    setCurrentIndex(-1);
-    act((orbit) => orbit.goHome());
-  };
-  const zoomBy = (factor) => act((orbit) => orbit.zoomBy(factor));
 
   const handleElement = useCallback((id, element) => {
     if (element) elements.current.set(id, element);
@@ -149,7 +142,7 @@ export function OrbitGallery({ memory, media, total, hasMore, onLoadMore, openId
           count: media.length,
           onGoTo: goTo,
           onOpenCurrent: () => media[currentIndex] && open(media[currentIndex].id),
-          onZoom: zoomBy,
+          onZoom: (factor) => orbitRef.current?.zoomBy(factor),
           onHome: goHome
         })}
       >
@@ -179,19 +172,6 @@ export function OrbitGallery({ memory, media, total, hasMore, onLoadMore, openId
           </p>
         </div>
       </div>
-      {!openId && (
-        <StageControls
-          media={media}
-          total={total}
-          index={currentIndex}
-          hint={hasMoved ? null : HINT}
-          homeLabel="Show all photos"
-          onGoTo={goTo}
-          onOpen={open}
-          onZoom={zoomBy}
-          onHome={goHome}
-        />
-      )}
     </div>
   );
 }

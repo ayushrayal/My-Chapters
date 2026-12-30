@@ -52,21 +52,15 @@ export const UploadIcon = (props) => (
     <path d="m17 8-5-5-5 5M12 3v12" />
   </Icon>
 );
-export const ZoomInIcon = (props) => (
+export const ShowIcon = (props) => (
   <Icon {...props}>
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.3-4.3M11 8v6M8 11h6" />
+    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+    <circle cx="12" cy="12" r="3" />
   </Icon>
 );
-export const ZoomOutIcon = (props) => (
+export const HideIcon = (props) => (
   <Icon {...props}>
-    <circle cx="11" cy="11" r="8" />
-    <path d="m21 21-4.3-4.3M8 11h6" />
-  </Icon>
-);
-export const WholeViewIcon = (props) => (
-  <Icon {...props}>
-    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
-    <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+    <path d="M10 5.2A9.8 9.8 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.5 6.6A16.5 16.5 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
+    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
   </Icon>
 );

@@ -138,12 +138,25 @@ describe('MemoSpace main screen', () => {
     expect(memospaceApi.deleteMemory).toHaveBeenCalledWith('mem1');
   });
 
+  it('shows the templates as cards in the place of the memories, not in a dialog', async () => {
+    open('/memospace');
+    await screen.findByRole('heading', { name: 'Mussoorie Trip' });
+    await userEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    const card = (await screen.findByRole('heading', { name: 'Curved Gallery' })).closest('article');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByText('Mussoorie Trip')).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Memories' }));
+    expect(await screen.findByRole('heading', { name: 'Mussoorie Trip' })).toBeDefined();
+    await userEvent.click(screen.getByRole('button', { name: 'Templates' }));
+    expect(card).toBeDefined();
+    await userEvent.click(await screen.findByRole('button', { name: 'Use Curved Gallery' }));
+    expect(location.pathname + location.search).toBe('/memospace/new?template=curved-gallery');
+  });
+
   it('renames a template', async () => {
     memospaceApi.renameTemplate.mockResolvedValue({ ...TEMPLATE, name: 'Memory Lane' });
-    open('/memospace');
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Templates' }).disabled).toBe(false));
-    await userEvent.click(screen.getByRole('button', { name: 'Templates' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Rename' }));
+    open('/memospace?view=templates');
+    await userEvent.click(await screen.findByRole('button', { name: 'Rename Curved Gallery' }));
     const input = screen.getByLabelText('Template name');
     await userEvent.clear(input);
     await userEvent.click(screen.getByRole('button', { name: 'Save name' }));
@@ -357,15 +370,13 @@ describe('Curved Gallery', () => {
     expect(scene.focusPicture).not.toHaveBeenCalled();
   });
 
-  it('has no list button, and shows the note of the memory under its title', async () => {
+  it('has nothing on top of the gallery but the way back', async () => {
     memospaceApi.getMemory.mockResolvedValue(makeMemory({ description: 'A beautiful trip' }));
     open('/memospace/mem1');
     await getStage();
-    expect(screen.queryByRole('button', { name: /show as/i })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Edit memory' })).toBeDefined();
-    const note = screen.getByRole('button', { name: 'A beautiful trip' });
-    await userEvent.click(note);
-    expect(note.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('aria-label'))).toEqual(['Back to MemoSpace']);
+    expect(screen.queryByText('December 20, 2026')).toBeNull();
   });
 
   it('opens a clicked photo on its wall, with the note beside it, and goes back', async () => {
@@ -384,7 +395,7 @@ describe('Curved Gallery', () => {
     expect(await within(viewer).findByText('Sunset at the viewpoint')).toBeDefined();
     expect(within(viewer).queryByRole('button', { name: /previous|next/i })).toBeNull();
 
-    await userEvent.click(within(viewer).getByRole('button', { name: 'Gallery' }));
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Back to the gallery' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(location.search).toBe('');
     expect(scene.releaseFocus).toHaveBeenCalledTimes(1);
@@ -394,7 +405,7 @@ describe('Curved Gallery', () => {
     open('/memospace/mem1?item=p2');
     await screen.findByRole('dialog', { name: 'Photo 2' });
     expect(scene.focusPicture).toHaveBeenLastCalledWith('p2', expect.anything(), expect.objectContaining({ instantly: true }));
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.keyDown(window, { key: '+' });
     expect(scene.setZoom.mock.lastCall[0].scale).toBeCloseTo(1.6);
   });
 
@@ -448,8 +459,8 @@ describe('Curved Gallery', () => {
 
 describe('MediaViewer', () => {
   const show = (media, props = {}) => {
-    const handlers = { onClose: vi.fn(), onEdit: vi.fn() };
-    render(<MediaViewer media={media} index={0} total={3} {...handlers} {...props} />);
+    const handlers = { onClose: vi.fn(), onToggleDescription: vi.fn() };
+    render(<MediaViewer media={media} index={0} {...handlers} {...props} />);
     return handlers;
   };
 
@@ -468,16 +479,17 @@ describe('MediaViewer', () => {
     expect(document.querySelector('audio')).toBeNull();
   });
 
-  it('zooms with buttons, wheel and double click, and loads the original only then', async () => {
+  it('zooms with keys and the wheel, and loads the original only then', () => {
     show(PLAIN);
     const stage = document.querySelector('.media-viewer__stage');
     const hasOriginal = () => Boolean(document.querySelector(`img[src="${PLAIN.urls.original}"]`));
     expect(hasOriginal()).toBe(false);
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+    fireEvent.keyDown(window, { key: '+' });
+    fireEvent.keyDown(window, { key: '+' });
     expect(Number(stage.style.scale)).toBeCloseTo(2.56);
     expect(hasOriginal()).toBe(true);
-    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    fireEvent.keyDown(window, { key: '-' });
+    fireEvent.keyDown(window, { key: '-' });
     expect(Number(stage.style.scale)).toBe(1);
     fireEvent.wheel(document.querySelector('.media-viewer__area'), { deltaY: -500 });
     expect(Number(stage.style.scale)).toBeGreaterThan(2);
@@ -519,16 +531,33 @@ describe('MediaViewer', () => {
     expect(HTMLMediaElement.prototype.pause.mock.contexts.at(-1)).toBe(document.querySelector('audio'));
   });
 
-  it('closes with the keyboard, but not while a note is being edited', () => {
+  it('closes with the keyboard', () => {
     const handlers = show(PLAIN);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(handlers.onClose).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the keyboard to the note editor', () => {
-    const handlers = show(PLAIN, { isEditing: true });
-    fireEvent.keyDown(window, { key: 'Escape' });
-    expect(handlers.onClose).not.toHaveBeenCalled();
+  it('can only be looked at: there is a way back and a button that hides the description', async () => {
+    const handlers = show(PHOTO);
+    const names = () => screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'));
+    expect(names()).toEqual(['Back to the gallery', 'Hide description', 'Play audio']);
+    await userEvent.click(screen.getByRole('button', { name: 'Hide description' }));
+    expect(handlers.onToggleDescription).toHaveBeenCalled();
+  });
+
+  it('gives the photo the whole screen while the description is hidden, and lets the audio go on', () => {
+    show(PHOTO);
+    const small = document.querySelector('.media-viewer__stage').style.width;
+    const { container } = render(<MediaViewer media={PHOTO} index={0} isDescriptionHidden onClose={vi.fn()} onToggleDescription={vi.fn()} />);
+    expect(parseFloat(container.querySelector('.media-viewer__stage').style.width)).toBeGreaterThanOrEqual(parseFloat(small));
+    expect(container.querySelector('.media-viewer__stage').style.left).not.toBe(document.querySelector('.media-viewer__stage').style.left);
+    expect(container.querySelector('.media-viewer__panel--hidden audio')).not.toBeNull();
+    expect(within(container).getByRole('button', { name: 'Show description' })).toBeDefined();
+  });
+
+  it('offers nothing to hide where there is no description', () => {
+    show(PLAIN);
+    expect(screen.queryByRole('button', { name: /description/i })).toBeNull();
   });
 });
 

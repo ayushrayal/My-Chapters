@@ -268,40 +268,42 @@
   }
 }
 
-.template-list {
-  display: grid;
-  gap: 24px;
-}
-
-.template-row {
-  &__preview {
-    overflow: hidden;
-    margin-bottom: 14px;
-    border: $border-navy;
-    border-radius: $radius-card;
-
-    svg {
-      display: block;
-      width: 100%;
-      height: auto;
-    }
-  }
-
-  &__name {
-    font-family: $font-family-heading;
-    font-size: $font-size-18;
-    font-weight: $font-weight-extrabold;
-    overflow-wrap: anywhere;
+.memo-template {
+  .memory-card__cover svg {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 
   &__description {
-    margin: 4px 0 14px;
+    padding: 4px 16px 0;
     font-size: $font-size-14;
+    line-height: 1.45;
     color: $color-text-muted;
   }
 
-  &__form-actions {
-    margin-top: 14px;
+  &__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: auto;
+    padding: 16px;
+
+    .btn {
+      min-width: 0;
+      padding: 0 10px;
+    }
+  }
+
+  &__form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 16px;
+
+    .memo-template__actions {
+      padding: 16px 0 0;
+    }
   }
 }
 
@@ -739,109 +741,42 @@
     inset: 0;
   }
 
-  &__bar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
-    pointer-events: none; // the gallery behind the empty parts can still be dragged
-
-    > a,
-    > button {
-      flex-shrink: 0;
-      pointer-events: auto;
-    }
-
-    @include respond-to('tablet') {
-      padding: 16px 20px;
-    }
-  }
-
-  // An opened item has its own bar
-  &--open &__bar {
-    visibility: hidden;
-  }
-
-  &--list &__bar {
-    position: sticky;
-    border-bottom: $border-navy-thick;
-    background-color: $color-white;
-  }
-
-  &__back {
-    @include mobile-only {
-      width: 44px;
-      padding: 0;
-
-      span {
-        display: none;
-      }
-    }
-  }
-
-  &__heading {
-    min-width: 0;
-    margin-right: auto;
-    padding: 2px 10px 4px;
-    border-radius: $radius-6;
-    background-color: $color-white; // stays readable over a picture that passes behind it
-    line-height: 1.25;
-
-    h1 {
-      font-family: $font-family-heading;
-      font-size: $font-size-16;
-      font-weight: $font-weight-extrabold;
-      @include truncate;
-
-      @include respond-to('tablet') {
-        font-size: $font-size-20;
-      }
-    }
-
-    p {
-      font-size: $font-size-13;
-      color: $color-text-muted;
-      @include truncate;
-    }
+  &--dark {
+    --icon: #{$color-white};
+    --icon-edge: #{rgba($color-deep-navy, 0.9)};
   }
 }
 
-// The note about the whole memory, under its title
-.memory-note {
-  display: block;
-  max-width: 420px;
-  margin-top: 2px;
-  font-size: $font-size-13;
-  line-height: 1.4;
-  text-align: left;
-  pointer-events: auto;
+// The only controls on top of the photos: icons without boxes. The edge keeps them visible on any
+// picture behind them.
+.gallery-bar {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  padding: 8px;
+  color: var(--icon, #{$color-deep-navy});
+  pointer-events: none; // the gallery behind the empty part can still be dragged
 
-  span {
-    display: -webkit-box;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    white-space: pre-line;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
+  &__icon {
+    @include flex-center;
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: $radius-10;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    filter: drop-shadow(0 0 1px var(--icon-edge, #{$color-white})) drop-shadow(0 0 3px var(--icon-edge, #{$color-white}));
 
-    @media (min-width: 768px) and (min-height: 500px) {
-      -webkit-line-clamp: 2;
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: -4px;
     }
-  }
-
-  &--open span {
-    display: block;
-    max-height: 50vh;
-    overflow-y: auto;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 
@@ -971,8 +906,7 @@
     -webkit-touch-callout: none;
 
     &:focus-visible {
-      outline: 3px solid $color-primary-blue;
-      outline-offset: -3px;
+      outline: none; // it is the whole screen, and the only thing that takes keys
     }
   }
 
@@ -994,64 +928,6 @@
     inset: 0;
     @include flex-center;
   }
-
-  &__controls {
-    position: absolute;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    translate: -50% 0;
-  }
-
-  &__counter {
-    height: 44px;
-    min-width: 92px;
-    padding: 0 14px;
-    border: $border-navy;
-    border-radius: $radius-10;
-    background-color: $color-accent-lime;
-    box-shadow: $shadow-xs;
-    font-size: $font-size-14;
-    font-weight: $font-weight-extrabold;
-    font-variant-numeric: tabular-nums;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__hint {
-    position: absolute;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    width: max-content;
-    max-width: calc(100% - 28px);
-    padding: 8px 14px;
-    border: $border-navy;
-    border-radius: $radius-6;
-    background-color: $color-white;
-    font-size: $font-size-13;
-    font-weight: $font-weight-semibold;
-    text-align: center;
-    pointer-events: none;
-    translate: -50% 0;
-  }
-
-  &__hint-touch {
-    display: none;
-  }
-
-  @media (pointer: coarse) {
-    &__hint-mouse {
-      display: none;
-    }
-
-    &__hint-touch {
-      display: inline;
-    }
-  }
 }
 
 // --- Shared by the galleries that are dragged and zoomed (Orbit and 3D World) ---
@@ -1071,8 +947,7 @@
     -webkit-touch-callout: none;
 
     &:focus-visible {
-      outline: 3px solid $color-accent-lime;
-      outline-offset: -3px;
+      outline: none; // it is the whole screen, and the only thing that takes keys
     }
 
     &[data-cursor='pointing'] {
@@ -1081,77 +956,6 @@
 
     &[data-cursor='dragging'] {
       cursor: grabbing;
-    }
-  }
-
-  &__controls {
-    position: absolute;
-    z-index: 5;
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    translate: -50% 0;
-  }
-
-  &__counter {
-    height: 44px;
-    min-width: 88px;
-    padding: 0 12px;
-    border: $border-navy;
-    border-radius: $radius-10;
-    background-color: $color-accent-lime;
-    box-shadow: $shadow-xs;
-    font-size: $font-size-14;
-    font-weight: $font-weight-extrabold;
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__zoom {
-    display: flex;
-    gap: 8px;
-
-    // Two fingers do the same, and there is no room
-    @media (max-width: 480px) {
-      display: none;
-    }
-  }
-
-  &__hint {
-    position: absolute;
-    z-index: 5;
-    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
-    left: 50%;
-    width: max-content;
-    max-width: calc(100% - 28px);
-    padding: 8px 14px;
-    border: $border-navy;
-    border-radius: $radius-6;
-    background-color: $color-white;
-    font-size: $font-size-13;
-    font-weight: $font-weight-semibold;
-    text-align: center;
-    pointer-events: none;
-    translate: -50% 0;
-  }
-
-  &__hint-touch {
-    display: none;
-  }
-
-  @media (pointer: coarse) {
-    &__hint-mouse {
-      display: none;
-    }
-
-    &__hint-touch {
-      display: inline;
     }
   }
 }
@@ -1285,38 +1089,13 @@
     width: 100%;
     height: 100%;
   }
-
-  &__tooltip {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 4;
-    max-width: 240px;
-    padding: 6px 10px;
-    border: $border-navy;
-    border-radius: $radius-6;
-    background-color: $color-white;
-    box-shadow: $shadow-xs;
-    font-size: $font-size-13;
-    font-weight: $font-weight-semibold;
-    line-height: 1.35;
-    pointer-events: none;
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-
-    &[hidden] {
-      display: none;
-    }
-  }
 }
 
 // --- The fallback without WebGL ---
 .media-walls {
   max-width: 1040px;
   margin: 0 auto;
-  padding: 20px 14px 60px;
+  padding: 64px 14px 60px; // below the back icon
 
   &__notice {
     margin-bottom: 20px;
@@ -1375,6 +1154,7 @@
 
 // --- One photo or video ---
 .media-viewer {
+  outline: none; // it only takes the focus so that the keyboard works at once
   position: fixed;
   inset: 0;
   z-index: 950;
@@ -1448,49 +1228,6 @@
     border: $border-navy-dashed;
     background-color: $color-canvas;
     text-align: center;
-  }
-
-  &__bar {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
-    pointer-events: none;
-
-    > button,
-    .media-viewer__tools > * {
-      pointer-events: auto;
-    }
-  }
-
-  &__back {
-    padding: 0 14px 0 10px;
-  }
-
-  &__position {
-    padding: 4px 10px;
-    border: $border-navy;
-    border-radius: $radius-6;
-    background-color: $color-white;
-    font-size: $font-size-13;
-    font-weight: $font-weight-bold;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__tools {
-    display: flex;
-    gap: 8px;
-  }
-
-  &__reset {
-    @include mobile-only {
-      display: none; // a double tap does the same, and there is no room
-    }
   }
 
   &__panel {

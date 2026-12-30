@@ -71,9 +71,9 @@ beforeEach(() => {
   HTMLMediaElement.prototype.load = vi.fn();
   URL.createObjectURL = vi.fn(() => 'blob:preview');
   URL.revokeObjectURL = vi.fn();
-  const names = ['setMedia', 'resize', 'panBy', 'dragBy', 'fling', 'zoomBy', 'goTo', 'goHome', 'hover', 'releaseFocus', 'setZoom', 'setAspect', 'setPaused', 'restore', 'dispose'];
+  const names = ['setMedia', 'resize', 'panBy', 'dragBy', 'fling', 'zoomBy', 'goTo', 'goHome', 'hover', 'releaseFocus', 'setZoom', 'setAspect', 'setPaused', 'restore', 'setKeys', 'goToPoint', 'dispose'];
   const build = (options) => {
-    scene = { options, pick: vi.fn(() => null), retry: vi.fn(() => false), focus: vi.fn(() => Promise.resolve()) };
+    scene = { options, pick: vi.fn(() => null), retry: vi.fn(() => false), focus: vi.fn(() => Promise.resolve()), pickCentral: vi.fn(() => 'v1') };
     names.forEach((name) => (scene[name] = vi.fn()));
     return scene;
   };
@@ -128,10 +128,15 @@ describe.each([
     expect(scene.focus.mock.lastCall[0]).toBe('p1');
     expect(await within(viewer).findByText('Sunset at the viewpoint')).toBeDefined();
     expect(within(viewer).getByRole('group', { name: 'Audio: sunset.mp3' })).toBeDefined();
-    await userEvent.click(within(viewer).getByRole('button', { name: 'Zoom in' }));
+    fireEvent.keyDown(window, { key: '+' });
     expect(scene.setZoom.mock.lastCall[0].scale).toBeCloseTo(1.6);
 
-    await userEvent.click(within(viewer).getByRole('button', { name: 'Gallery' }));
+    // Hiding the description is remembered while the memory is open
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Hide description' }));
+    expect(scene.focus.mock.lastCall[1].panel).toBeNull();
+    expect(within(viewer).getByRole('button', { name: 'Show description' })).toBeDefined();
+
+    await userEvent.click(within(viewer).getByRole('button', { name: 'Back to the gallery' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(scene.releaseFocus).toHaveBeenCalledTimes(1);
   });
@@ -161,23 +166,33 @@ describe.each([
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('works with the wheel, the keyboard and the buttons', async () => {
+  it('has nothing on top but the way back, and works with a touchpad', async () => {
     open('/memospace/mem1');
     const stage = await getStage();
-    const wheel = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true });
-    act(() => void stage.dispatchEvent(wheel));
-    expect(wheel.defaultPrevented).toBe(true);
+    expect(screen.queryAllByRole('button').filter((button) => !stage.contains(button))).toHaveLength(0);
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    const scroll = (options) => {
+      const wheel = new WheelEvent('wheel', { bubbles: true, cancelable: true, ...options });
+      act(() => void stage.dispatchEvent(wheel));
+      expect(wheel.defaultPrevented).toBe(true);
+    };
+    scroll({ deltaY: -100 });
     expect(scene.zoomBy.mock.lastCall[0]).toBeGreaterThan(1);
-    fireEvent.keyDown(stage, { key: 'ArrowRight' });
-    expect(scene.goTo).toHaveBeenLastCalledWith(0);
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(scene.goTo).toHaveBeenLastCalledWith(1);
-    expect(screen.getByRole('button', { name: 'Open Photo 2' }).textContent).toBe('2 / 3');
-    await userEvent.click(screen.getByRole('button', { name: /^show/i }));
-    expect(scene.goHome).toHaveBeenCalled();
-    fireEvent.keyDown(stage, { key: 'End' });
-    fireEvent.keyDown(stage, { key: 'Enter' });
-    expect(await screen.findByRole('dialog', { name: 'Video 3' })).toBeDefined();
+    scroll({ deltaY: -10, ctrlKey: true }); // a pinch
+    expect(scene.zoomBy).toHaveBeenCalledTimes(2);
+    scroll({ deltaX: 40, deltaY: 3 }); // sideways
+    expect(scene.zoomBy).toHaveBeenCalledTimes(2);
+    expect((templateId === 'orbit-gallery' ? scene.panBy : scene.dragBy).mock.lastCall).toEqual([-40, 0]);
+  });
+
+  it('goes somewhere else after a double tap beside the photos', async () => {
+    open('/memospace/mem1');
+    const stage = await getStage();
+    for (let i = 0; i < 2; i += 1) {
+      pointer('pointerdown', stage, { clientX: 50, clientY: 60 });
+      pointer('pointerup', stage, { clientX: 50, clientY: 60 });
+    }
+    expect(templateId === 'orbit-gallery' ? scene.goHome : scene.goToPoint).toHaveBeenCalledTimes(1);
   });
 
   it('frees everything when the memory is closed', async () => {
@@ -185,6 +200,36 @@ describe.each([
     await getStage();
     await userEvent.click(screen.getByRole('link', { name: 'Back to MemoSpace' }));
     expect(scene.dispose).toHaveBeenCalled();
+  });
+});
+
+describe('Keyboard', () => {
+  it('goes from photo to photo in the Orbit Gallery', async () => {
+    memospaceApi.getMemory.mockResolvedValue(makeMemory('orbit-gallery'));
+    open('/memospace/mem1');
+    const stage = await screen.findByRole('group', { name: /orbit gallery/i });
+    fireEvent.keyDown(stage, { key: 'ArrowRight' });
+    expect(scene.goTo).toHaveBeenLastCalledWith(0);
+    fireEvent.keyDown(stage, { key: 'End' });
+    fireEvent.keyDown(stage, { key: 'Enter' });
+    expect(await screen.findByRole('dialog', { name: 'Video 3' })).toBeDefined();
+  });
+
+  it('walks through the 3D World for as long as keys are held', async () => {
+    memospaceApi.getMemory.mockResolvedValue(makeMemory('3d-world-gallery'));
+    open('/memospace/mem1');
+    await screen.findByRole('group', { name: /3d world gallery/i });
+    fireEvent.keyDown(window, { code: 'KeyW' });
+    fireEvent.keyDown(window, { code: 'ArrowRight' });
+    expect(scene.setKeys).toHaveBeenLastCalledWith({ forward: 1, turn: 1 });
+    fireEvent.keyUp(window, { code: 'KeyW' });
+    expect(scene.setKeys).toHaveBeenLastCalledWith({ turn: 1 });
+    fireEvent.blur(window);
+    expect(scene.setKeys).toHaveBeenLastCalledWith(null);
+    fireEvent.keyDown(window, { code: 'KeyN' });
+    expect(scene.goTo).toHaveBeenLastCalledWith(0);
+    fireEvent.keyDown(window, { code: 'Enter' });
+    expect(await screen.findByRole('dialog', { name: 'Video 3' })).toBeDefined();
   });
 });
 

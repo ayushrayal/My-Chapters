@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
-import { IconButton } from '../../../components/common/IconButton.jsx';
-import { ChevronLeftIcon, EditIcon } from '../../../components/common/Icons.jsx';
 import { useZoomPan } from '../hooks/useZoomPan.js';
 import { describeMedia } from '../utils/format.js';
 import { getAspect, getFocusLayout } from '../utils/viewer-stage.js';
 import { AudioPlayer } from './AudioPlayer.jsx';
-import { ZoomInIcon, ZoomOutIcon } from './MemoIcons.jsx';
+import { GalleryBar } from './GalleryBar.jsx';
 
 const ZOOM_STEP = 1.6;
 const ORIGINAL_FROM_SCALE = 2; // the full-size file is only loaded when it can be seen
@@ -115,14 +113,14 @@ function Video({ media, label, videoRef, autoPlay, onPlay, onSize }) {
 
 /**
  * One photo or video with its own note and audio. In a gallery template it stays on its `wall`: the
- * template brings it closer, and this adds the panel, the controls and the gestures on top. Without
- * a template (`wall` is null) it shows the picture itself.
+ * template brings it closer, and this adds the panel and the gestures on top. Without a template
+ * (`wall` is null) it shows the picture itself. The panel can be hidden, for nothing but the picture.
  * Render it with `key={media.id}`, so each item starts fresh.
  */
-export function MediaViewer({ wall = null, media, index, total, autoPlay, isEditing, onClose, onEdit }) {
+export function MediaViewer({ wall = null, media, index, autoPlay, isDescriptionHidden, onToggleDescription, onClose }) {
   const viewport = useViewportSize();
   const areaRef = useRef(null);
-  const closeRef = useRef(null);
+  const dialogRef = useRef(null);
   const videoRef = useRef(null);
   const audioRef = useRef(null);
   const [aspect, setAspect] = useState(() => getAspect(media));
@@ -133,8 +131,11 @@ export function MediaViewer({ wall = null, media, index, total, autoPlay, isEdit
   const isShown = !wall || hasArrived;
   const label = describeMedia(media, index);
   const layout = useMemo(() => getFocusLayout({ ...viewport, aspect, note, audio }), [viewport, aspect, note, audio]);
-  const { picture, panel } = layout;
-  const { zoom, zoomBy, reset } = useZoomPan(areaRef, picture, {
+  const wholeLayout = useMemo(() => getFocusLayout({ ...viewport, aspect }), [viewport, aspect]);
+  const { panel } = layout;
+  const shownLayout = isDescriptionHidden ? wholeLayout : layout;
+  const { picture } = shownLayout;
+  const { zoom, zoomBy } = useZoomPan(areaRef, picture, {
     enabled: isPhoto,
     onTap: () => wall?.retry(id),
     onTapOutside: onClose
@@ -154,19 +155,18 @@ export function MediaViewer({ wall = null, media, index, total, autoPlay, isEdit
     const instantly = usedViewport.current !== viewport || (isFirst.current && !autoPlay);
     usedViewport.current = viewport;
     isFirst.current = false;
-    wall.focus(id, layout, { instantly, onAspect: handleSize }).then(() => isCurrent && setHasArrived(true));
+    wall.focus(id, shownLayout, { instantly, onAspect: handleSize }).then(() => isCurrent && setHasArrived(true));
     return () => {
       isCurrent = false;
     };
-  }, [wall, id, layout, viewport, autoPlay, handleSize]);
+  }, [wall, id, shownLayout, viewport, autoPlay, handleSize]);
   useEffect(() => wall?.zoom(zoom), [wall, zoom]);
 
   useEffect(() => {
-    closeRef.current?.focus({ preventScroll: true });
+    dialogRef.current?.focus({ preventScroll: true });
   }, []);
 
   useEffect(() => {
-    if (isEditing) return undefined;
     const handleKeyDown = (event) => {
       if (event.key === 'Escape') onClose();
       if (!isPhoto || event.target.closest?.('input')) return;
@@ -175,16 +175,10 @@ export function MediaViewer({ wall = null, media, index, total, autoPlay, isEdit
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isEditing, isPhoto, onClose, zoomBy]);
-
-  useEffect(() => {
-    if (!isEditing) return;
-    videoRef.current?.pause();
-    audioRef.current?.pause();
-  }, [isEditing]);
+  }, [isPhoto, onClose, zoomBy]);
 
   return (
-    <div className={`media-viewer ${wall ? '' : 'media-viewer--plain'}`} role="dialog" aria-modal="true" aria-label={label}>
+    <div ref={dialogRef} tabIndex={-1} className={`media-viewer ${wall ? '' : 'media-viewer--plain'}`} role="dialog" aria-modal="true" aria-label={label}>
       <div
         ref={areaRef}
         className={`media-viewer__area ${isPhoto ? 'media-viewer__area--photo' : ''}`}
@@ -213,40 +207,16 @@ export function MediaViewer({ wall = null, media, index, total, autoPlay, isEdit
         </div>
       </div>
 
-      <header className="media-viewer__bar">
-        <button ref={closeRef} type="button" className="btn btn--secondary btn--md media-viewer__back" onClick={onClose}>
-          <ChevronLeftIcon size={18} />
-          Gallery
-        </button>
-        <span className="media-viewer__position">
-          {index + 1} / {total}
-        </span>
-        <div className="media-viewer__tools">
-          {isPhoto && (
-            <>
-              <IconButton ariaLabel="Zoom out" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={zoom.scale <= 1}>
-                <ZoomOutIcon />
-              </IconButton>
-              <IconButton ariaLabel="Zoom in" onClick={() => zoomBy(ZOOM_STEP)}>
-                <ZoomInIcon />
-              </IconButton>
-              {zoom.scale > 1 && (
-                <Button variant="secondary" className="media-viewer__reset" onClick={reset}>
-                  Reset
-                </Button>
-              )}
-            </>
-          )}
-          <IconButton ariaLabel={panel ? 'Edit note and audio' : 'Add a note or audio'} onClick={onEdit}>
-            <EditIcon size={18} />
-          </IconButton>
-        </div>
-      </header>
+      <GalleryBar
+        backLabel="Back to the gallery"
+        onBack={onClose}
+        description={panel && { isHidden: isDescriptionHidden, onToggle: onToggleDescription }}
+      />
 
       {panel && isShown && (
         <aside
-          // Out of the way while zoomed in. The audio goes on.
-          className={`media-viewer__panel ${zoom.scale > 1 ? 'media-viewer__panel--hidden' : ''}`}
+          // Only out of sight when it is hidden or in the way while zoomed in: the audio goes on
+          className={`media-viewer__panel ${isDescriptionHidden || zoom.scale > 1 ? 'media-viewer__panel--hidden' : ''}`}
           style={{ left: panel.left, top: panel.top, width: panel.width, maxHeight: panel.maxHeight }}
           aria-label="Note and audio"
         >

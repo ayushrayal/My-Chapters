@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
-import { EmptyState } from '../../../components/common/EmptyState.jsx';
 import { Input } from '../../../components/common/Input.jsx';
-import { Modal } from '../../../components/common/Modal.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { parseApiError } from '../../../utils/error-handler.js';
 import { useMemospaceActions } from '../hooks/useMemospace.js';
@@ -10,7 +8,8 @@ import { getRenderer } from '../templates/registry.js';
 
 const MAX_NAME_LENGTH = 40;
 
-function TemplateRow({ template, onUse }) {
+/** A gallery template, shown like a memory: use it for a new memory, or give it another name. */
+export function TemplateCard({ template, onUse }) {
   const { toast } = useToast();
   const { renameTemplate } = useMemospaceActions();
   const [name, setName] = useState(null); // null while not renaming
@@ -18,6 +17,10 @@ function TemplateRow({ template, onUse }) {
   const [isSaving, setIsSaving] = useState(false);
   const { Preview, description } = getRenderer(template.type);
 
+  const stopRenaming = () => {
+    setName(null);
+    setError(null);
+  };
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (!name.trim()) {
@@ -28,7 +31,7 @@ function TemplateRow({ template, onUse }) {
     try {
       await renameTemplate(template.id, name.trim());
       toast.success('Template renamed');
-      setName(null);
+      stopRenaming();
     } catch (failure) {
       setError(parseApiError(failure).message);
     }
@@ -36,23 +39,25 @@ function TemplateRow({ template, onUse }) {
   };
 
   return (
-    <li className="template-row">
-      <div className="template-row__preview">
+    <article className="memory-card memo-template">
+      <div className="memory-card__cover">
         <Preview />
       </div>
       {name === null ? (
         <>
-          <h3 className="template-row__name">{template.name}</h3>
-          <p className="template-row__description">{description}</p>
-          <div className="memo-actions">
-            <Button onClick={() => onUse(template.id)}>Use this template</Button>
-            <Button variant="secondary" onClick={() => setName(template.name)}>
+          <h2 className="memory-card__title">{template.name}</h2>
+          <p className="memo-template__description">{description}</p>
+          <div className="memo-template__actions">
+            <Button onClick={() => onUse(template.id)} aria-label={`Use ${template.name}`}>
+              Use
+            </Button>
+            <Button variant="secondary" onClick={() => setName(template.name)} aria-label={`Rename ${template.name}`}>
               Rename
             </Button>
           </div>
         </>
       ) : (
-        <form onSubmit={handleSubmit} noValidate>
+        <form className="memo-template__form" onSubmit={handleSubmit} noValidate>
           <Input
             label="Template name"
             name="templateName"
@@ -66,39 +71,16 @@ function TemplateRow({ template, onUse }) {
               setError(null);
             }}
           />
-          <div className="memo-actions template-row__form-actions">
+          <div className="memo-template__actions">
             <Button type="submit" isLoading={isSaving}>
               Save name
             </Button>
-            <Button
-              variant="secondary"
-              disabled={isSaving}
-              onClick={() => {
-                setName(null);
-                setError(null);
-              }}
-            >
+            <Button variant="secondary" disabled={isSaving} onClick={stopRenaming}>
               Cancel
             </Button>
           </div>
         </form>
       )}
-    </li>
-  );
-}
-
-export function TemplatesModal({ templates, onUse, onClose }) {
-  return (
-    <Modal isOpen onClose={onClose} title="Gallery templates" subtitle="How a memory is shown when you open it">
-      {templates.length === 0 ? (
-        <EmptyState title="No templates available" subtitle="Please check again later." />
-      ) : (
-        <ul className="template-list">
-          {templates.map((template) => (
-            <TemplateRow key={template.id} template={template} onUse={onUse} />
-          ))}
-        </ul>
-      )}
-    </Modal>
+    </article>
   );
 }

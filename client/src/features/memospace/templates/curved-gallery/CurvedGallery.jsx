@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronLeftIcon, ChevronRightIcon } from '../../../../components/common/Icons.jsx';
-import { IconButton } from '../../../../components/common/IconButton.jsx';
 import { Loader } from '../../../../components/common/Loader.jsx';
-import { countItems, describeMedia, formatTravelDate } from '../../utils/format.js';
+import { countItems, formatTravelDate } from '../../utils/format.js';
 import { GalleryScene } from './gallery-scene.js';
 
 const CLICK_TOLERANCE = 8; // pixels a finger may move during a tap
@@ -27,7 +25,6 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
   const sceneRef = useRef(null);
   const wasOpen = useRef(false);
   const [currentIndex, setCurrentIndex] = useState(-1);
-  const [hasMoved, setHasMoved] = useState(false);
   const isEmpty = media.length === 0;
 
   // Handlers read the latest props without setting up the scene again
@@ -144,7 +141,6 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
 
     const handleWheel = (event) => {
       event.preventDefault();
-      setHasMoved(true);
       sceneRef.current?.scrollBy(wheelPixels(event), 'walk');
     };
 
@@ -172,7 +168,6 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
         drag.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
         scene.hover(null);
         container.classList.add('curved-gallery--dragging');
-        setHasMoved(true);
       }
       // Swiping up or dragging left walks on, like scrolling down
       const distance = -(drag.axis === 'x' ? dx : dy);
@@ -214,7 +209,6 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
   }, [open]);
 
   const goTo = (index) => {
-    setHasMoved(true);
     sceneRef.current?.goTo(Math.max(0, Math.min(media.length - 1, index)));
   };
 
@@ -245,7 +239,7 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
         className="curved-gallery__stage"
         tabIndex={openId ? -1 : 0}
         role="group"
-        aria-label={`${memory.title}, curved gallery. Use the arrow keys to walk and Enter to open.`}
+        aria-label={`${memory.title}, curved gallery with ${total} photos and videos. Use the arrow keys to walk and Enter to open.`}
         onKeyDown={handleKeyDown}
       >
         <canvas ref={canvasRef} className="curved-gallery__canvas" aria-hidden="true" />
@@ -255,33 +249,6 @@ export function CurvedGallery({ memory, media, total, hasMore, onLoadMore, openI
         <div className="curved-gallery__loading">
           <Loader text="Hanging your photos..." />
         </div>
-      )}
-
-      {!isEmpty && !openId && (
-        <>
-          {!hasMoved && (
-            <p className="curved-gallery__hint">
-              <span className="curved-gallery__hint-mouse">Scroll or drag to walk. Click a photo to look closer.</span>
-              <span className="curved-gallery__hint-touch">Swipe up to walk. Tap a photo to look closer.</span>
-            </p>
-          )}
-          <div className="curved-gallery__controls">
-            <IconButton ariaLabel="Previous" onClick={() => goTo(currentIndex - 1)} disabled={currentIndex <= 0}>
-              <ChevronLeftIcon size={20} />
-            </IconButton>
-            <button
-              type="button"
-              className="curved-gallery__counter"
-              onClick={() => open(nearest.id)}
-              aria-label={`Open ${describeMedia(nearest, nearestIndex)}`}
-            >
-              {nearestIndex + 1} / {total}
-            </button>
-            <IconButton ariaLabel="Next" onClick={() => goTo(currentIndex + 1)} disabled={currentIndex >= media.length - 1}>
-              <ChevronRightIcon size={20} />
-            </IconButton>
-          </div>
-        </>
       )}
     </div>
   );

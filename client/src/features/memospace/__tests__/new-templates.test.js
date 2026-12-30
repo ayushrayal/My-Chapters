@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { Vector3 } from 'three';
 import { getAspect } from '../utils/viewer-stage.js';
 import { arrangeNodes, getExtent, getHomeView as getOrbitHome, getHubBeside, limitView } from '../templates/orbit-gallery/layout.js';
 import { FocusFlight } from '../templates/shared/focus-flight.js';
@@ -115,36 +116,113 @@ describe('Camera of the 3D World', () => {
     return rig;
   };
 
-  it('turns around freely, but never under the floor or out of sight', () => {
+  const place = (rig) => {
+    rig.jump();
+    return rig.getView().position;
+  };
+  const isInside = ({ x, z }) => Math.abs(x) < plan.width / 2 && Math.abs(z) < plan.depth / 2;
+  const lookOf = (rig) => {
+    const { position, target } = rig.getView();
+    return target.clone().sub(position).normalize();
+  };
+
+  it('turns around the park freely, but never under the floor or out of sight', () => {
     const rig = makeRig();
     rig.rotate(5, 0);
     expect(Math.abs(rig.goal.azimuth - rig.home.azimuth)).toBeGreaterThan(Math.PI * 2);
     rig.rotate(0, -50);
-    rig.jump();
-    expect(rig.getPosition().y).toBeGreaterThan(0.5);
-    rig.zoom(0.0001);
+    expect(place(rig).y).toBeGreaterThan(0.5);
+    rig.move(-50);
     expect(rig.goal.distance).toBeCloseTo(rig.maxDistance);
     rig.pan(500, 500);
-    expect(Math.abs(rig.goalTarget.x)).toBeLessThanOrEqual(plan.width / 2);
+    expect(Math.abs(rig.goal.target.x)).toBeLessThanOrEqual(plan.width / 2);
   });
 
-  it('zooms towards what is under the cursor, and back to the middle', () => {
+  it('walks on for as long as one scrolls, right up to every wall, and never through it', () => {
+    const wall = plan.depth / 2;
     const rig = makeRig();
-    rig.zoom(4, { x: 10, y: 3, z: -12 });
-    expect(rig.goalTarget.x).toBeGreaterThan(5);
-    rig.zoom(1 / 8);
-    expect(rig.goalTarget.distanceTo(rig.home.target)).toBeLessThan(0.01);
+    for (let i = 0; i < 20; i += 1) rig.move(0.3, new Vector3(3, 3, -wall));
+    const atBack = place(rig);
+    expect(atBack.z).toBeCloseTo(-wall + 1.3, 1);
+    expect(atBack.y).toBeGreaterThan(0.8);
+
+    // Turns round on the spot, and walks through the whole park to the other side
+    for (let turned = 0; turned < Math.PI; turned += 0.17) rig.rotate(0.1, 0);
+    expect(place(rig).distanceTo(atBack)).toBeLessThan(0.01);
+    expect(lookOf(rig).z).toBeGreaterThan(0.9);
+    for (let i = 0; i < 40; i += 1) rig.move(0.2);
+    expect(place(rig).z).toBeCloseTo(wall - 1.3, 1);
+  });
+
+  it('covers a useful distance with one swipe on a touchpad', () => {
+    const rig = makeRig();
+    for (let i = 0; i < 12; i += 1) rig.move(0.3, new Vector3(0, 3, 0));
+    const before = place(rig);
+    // 300 pixels in small steps
+    for (let i = 0; i < 60; i += 1) rig.move(Math.log(wheelFactor({ deltaY: 5, deltaMode: 0 })));
+    expect(place(rig).distanceTo(before)).toBeGreaterThan(5);
+  });
+
+  it('leads out of the park backwards without a jump, until all of it is in view', () => {
+    const rig = makeRig();
+    for (let i = 0; i < 14; i += 1) rig.move(0.3, new Vector3(0, 3, -10));
+    expect(isInside(place(rig))).toBe(true);
+    let before = place(rig);
+    for (let i = 0; i < 80; i += 1) {
+      rig.move(-0.05);
+      const after = place(rig);
+      expect(after.distanceTo(before)).toBeLessThan(6);
+      before = after;
+    }
+    expect(isInside(before)).toBe(false);
+    expect(rig.goal.target.distanceTo(rig.home.target)).toBeLessThan(1);
+  });
+
+  it('can look up to the island and down to the grass from inside', () => {
+    const rig = makeRig();
+    rig.goToPlace({ x: 5, y: 0, z: 5 });
+    rig.rotate(0, 5);
+    rig.jump();
+    expect(lookOf(rig).y).toBeGreaterThan(0.6);
+    rig.rotate(0, -9);
+    rig.jump();
+    expect(lookOf(rig).y).toBeLessThan(-0.6);
+  });
+
+  it('walks to a tapped place, also in a corner', () => {
+    const rig = makeRig();
+    rig.goToPlace({ x: 4, y: 0, z: -3 });
+    expect(place(rig).x).toBeCloseTo(4);
+    expect(place(rig).z).toBeCloseTo(-3);
+    rig.goToPlace({ x: plan.width, y: 2, z: -plan.depth });
+    expect(isInside(place(rig))).toBe(true);
+  });
+
+  it('walks, steps aside, turns and rises with keys', () => {
+    const rig = makeRig();
+    rig.goToPlace({ x: 0, y: 0, z: 6 });
+    const start = place(rig);
+    for (let i = 0; i < 60; i += 1) rig.drive({ forward: 1 }, 1 / 60);
+    expect(place(rig).distanceTo(start)).toBeCloseTo(8, 0);
+    const y = place(rig).y;
+    for (let i = 0; i < 60; i += 1) rig.drive({ up: 1 }, 1 / 60);
+    expect(place(rig).y).toBeGreaterThan(y + 3);
   });
 
   it('faces a picture it goes to, and comes home the short way', () => {
     const rig = makeRig();
-    rig.approach(plan.items.find(({ wall }) => wall === 'right'));
-    rig.jump();
-    expect(rig.getPosition().x).toBeLessThan(plan.width / 2);
+    const item = plan.items.find(({ wall }) => wall === 'right');
+    rig.approach(item);
+    const before = place(rig);
+    expect(isInside(before)).toBe(true);
+    expect(lookOf(rig).x).toBeGreaterThan(0.9);
+    rig.rotate(0.01, 0); // someone who then looks around stays where they are
+    expect(place(rig).distanceTo(before)).toBeLessThan(0.01);
     rig.rotate(9, 0);
     rig.jump();
     rig.goHome();
     expect(Math.abs(rig.goal.azimuth - rig.now.azimuth)).toBeLessThanOrEqual(Math.PI + 1e-6);
+    expect(place(rig).distanceTo(makeRig().getView().position)).toBeLessThan(0.01);
   });
 
   it('follows smoothly and comes to rest', () => {
@@ -198,5 +276,5 @@ describe('Opening and closing', () => {
 it('zooms in when scrolling up, at the same rate for every wheel', () => {
   expect(wheelFactor({ deltaY: -100, deltaMode: 0 })).toBeGreaterThan(1);
   expect(wheelFactor({ deltaY: 100, deltaMode: 0 })).toBeLessThan(1);
-  expect(wheelFactor({ deltaY: -9000, deltaMode: 0 })).toBeLessThan(1.6);
+  expect(wheelFactor({ deltaY: -9000, deltaMode: 0 })).toBeLessThan(2);
 });

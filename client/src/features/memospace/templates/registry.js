@@ -7,6 +7,8 @@ import { WorldGalleryPreview } from './world-gallery/WorldGalleryPreview.jsx';
  * Renderers for the gallery templates the server offers, by template type. To add a template,
  * register it in `server/src/constants/memospace.js` and here.
  *
+ * `isDark` makes the icons on top of the gallery white.
+ *
  * `Gallery` receives:
  * - memory, media (loaded so far, in order), total, hasMore, onLoadMore()
  * - openId: the opened item, or null
@@ -30,11 +32,13 @@ export const TEMPLATE_RENDERERS = {
   'orbit-gallery': {
     Gallery: lazy(() => import('./orbit-gallery/OrbitGallery.jsx').then((module) => ({ default: module.OrbitGallery }))),
     Preview: OrbitGalleryPreview,
-    description: 'Your photos and videos float around one point, and a line connects each of them to it.'
+    isDark: true,
+    description: 'All your photos and videos around one point, each joined to it by a line.'
   },
   '3d-world-gallery': {
     Gallery: lazy(() => import('./world-gallery/WorldGallery.jsx').then((module) => ({ default: module.WorldGallery }))),
     Preview: WorldGalleryPreview,
+    isDark: true,
     description: 'Explore a floating park in space, with your photos and videos glowing on its walls.'
   }
 };
