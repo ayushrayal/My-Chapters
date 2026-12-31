@@ -1,0 +1,253 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// ==============================================================================
+// DATE AND TIME FIELDS
+// Selected day = Primary Blue, today = Lime
+// ==============================================================================
+
+.date-field {
+  position: relative;
+
+  &__control {
+    display: flex;
+    overflow: hidden;
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-white;
+    box-shadow: $shadow-xs;
+
+    &:focus-within {
+      @include focus-ring;
+    }
+
+    &--error {
+      border-color: $color-error-red;
+    }
+  }
+
+  &__trigger {
+    display: flex;
+    flex: 1;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    height: 44px;
+    padding: 0 12px;
+    text-align: left;
+
+    &:focus-visible {
+      outline: none; // the whole field has the ring
+    }
+
+    &:disabled {
+      background-color: $color-subtle-border;
+      cursor: not-allowed;
+    }
+  }
+
+  &__value {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semibold;
+    @include truncate;
+
+    &--empty {
+      font-weight: $font-weight-medium;
+      color: $color-text-muted;
+    }
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    width: 44px;
+    border-left: $border-navy;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: $color-accent-lime;
+    }
+  }
+
+  &__panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    width: 100%;
+    min-width: 288px;
+    max-width: 340px;
+    scroll-margin: 16px 0 96px; // clear of the navigation at the bottom of a phone
+  }
+
+  &--inline &__panel {
+    position: static;
+    min-width: 0;
+    margin-top: 8px;
+  }
+}
+
+%date-button {
+  @include flex-center;
+  min-width: 0;
+  min-height: 40px;
+  border: 2px solid transparent;
+  border-radius: $radius-6;
+  font-weight: $font-weight-bold;
+
+  @include mobile-only {
+    min-height: 44px;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: $color-deep-navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.date-calendar {
+  padding: 10px;
+  @include neo-card($shadow: $shadow-sm);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__arrow {
+    @extend %date-button;
+    flex-shrink: 0;
+    width: 40px;
+    border-color: $color-deep-navy;
+
+    @include mobile-only {
+      width: 44px;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: $color-accent-lime;
+    }
+  }
+
+  &__titles {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    font-family: $font-family-heading;
+  }
+
+  &__title,
+  &__range {
+    @extend %date-button;
+    gap: 4px;
+    padding: 0 6px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__range:hover:not(:disabled) {
+    border-color: transparent;
+  }
+
+  &__week,
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  &__week {
+    margin: 8px 0 2px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    color: $color-text-muted;
+    text-align: center;
+  }
+
+  &__day {
+    @extend %date-button;
+    font-size: $font-size-14;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  &__option {
+    @extend %date-button;
+    min-height: 48px;
+    border-color: $color-subtle-border;
+    font-size: $font-size-14;
+  }
+
+  &__day--today,
+  &__option--today {
+    background-color: $color-accent-lime;
+  }
+
+  &__day--selected,
+  &__option--selected {
+    border-color: $color-deep-navy;
+    background-color: $color-primary-blue;
+    color: $color-white;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: $border-subtle;
+  }
+}
+
+.time-field {
+  &__controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__periods {
+    display: flex;
+    overflow: hidden;
+    border: $border-navy;
+    border-radius: $radius-input;
+  }
+
+  &__period {
+    min-width: 44px;
+    height: 44px;
+    font-size: $font-size-13;
+    font-weight: $font-weight-extrabold;
+
+    & + & {
+      border-left: $border-navy;
+    }
+
+    &:focus-visible {
+      outline: 3px solid $color-deep-navy;
+      outline-offset: -5px;
+    }
+
+    &--active {
+      background-color: $color-accent-lime;
+    }
+  }
+}

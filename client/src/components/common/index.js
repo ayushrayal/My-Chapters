@@ -21,6 +21,7 @@ export { EmptyState } from './EmptyState.jsx';
 export { SkeletonLoader } from './SkeletonLoader.jsx';
 export { Toast } from './Toast.jsx';
 export { ConfirmDialog } from './ConfirmDialog.jsx';
+export { Calendar, DateField, TimeField } from './DatePicker.jsx';
 export { Loader } from './Loader.jsx';
 export { Stack, Row } from './Stack.jsx';
 export { ProtectedRoute } from './ProtectedRoute.jsx';

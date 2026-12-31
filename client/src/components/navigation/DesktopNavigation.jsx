@@ -82,6 +82,14 @@ export function DesktopNavigation({
             MemoSpace
           </NavLink>
           <NavLink
+            to="/goals"
+            className={({ isActive }) =>
+              `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`
+            }
+          >
+            Goals
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) =>
               `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`

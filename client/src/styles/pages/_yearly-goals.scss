@@ -1,0 +1,917 @@
+@use 'sass:list';
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// ==============================================================================
+// YEARLY GOALS & TASKS
+// Goal = the only card. Tasks, Subtasks and Mini-tasks are rows inside it that get
+// smaller and lighter, so a long plan stays readable.
+// ==============================================================================
+
+.goals-page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.goals-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+
+  &__title {
+    font-family: $font-family-heading;
+    font-size: 26px;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.2;
+
+    @include respond-to('tablet') {
+      font-size: 32px;
+    }
+  }
+
+  &__subtitle {
+    margin-top: 8px;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+}
+
+.goals-year {
+  display: flex;
+  align-items: center;
+  border: $border-navy;
+  border-radius: $radius-6;
+  background-color: $color-white;
+  box-shadow: $shadow-xs;
+
+  &__value {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    border-right: $border-navy;
+    border-left: $border-navy;
+    background-color: $color-accent-lime;
+    font-family: $font-family-heading;
+    font-size: $font-size-18;
+    font-weight: $font-weight-extrabold;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// --- Small shared pieces ---
+.goal-icon-btn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: $radius-6;
+
+  @include mobile-only {
+    width: 44px;
+    height: 44px;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: $color-subtle-border;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+}
+
+.goal-link {
+  min-height: 32px;
+  padding: 0 2px;
+  border-radius: $radius-4;
+  font-size: $font-size-13;
+  font-weight: $font-weight-bold;
+  color: $color-primary-blue;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+
+  @include mobile-only {
+    min-height: 44px;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.goal-bar {
+  height: 12px;
+  overflow: hidden;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-canvas;
+
+  &__fill {
+    display: block;
+    height: 100%;
+    background-color: $color-primary-blue;
+    transition: width 250ms ease-out;
+  }
+
+  &--small {
+    display: inline-block;
+    width: 64px;
+    height: 8px;
+    border-radius: 3px;
+  }
+}
+
+.goal-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-white;
+  font-size: $font-size-11;
+  font-weight: $font-weight-extrabold;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: $color-deep-navy;
+
+  &--pending {
+    background-color: $color-secondary-blue;
+  }
+
+  &--incomplete {
+    background-color: $color-error-red;
+    color: $color-white;
+  }
+
+  &--completed {
+    background-color: $color-fresh-green;
+    color: $color-white;
+  }
+}
+
+.goal-date {
+  font-weight: $font-weight-semibold;
+
+  &--soon {
+    color: $color-deep-navy;
+    font-weight: $font-weight-bold;
+  }
+
+  &--late {
+    color: $color-error-red;
+  }
+
+  &--done {
+    color: $color-fresh-green;
+  }
+}
+
+// --- Year at a glance ---
+.goals-overview {
+  display: grid;
+  @include neo-card($shadow: $shadow-sm);
+
+  @include respond-to('laptop') {
+    grid-template-columns: minmax(260px, 2fr) 5fr;
+  }
+
+  &__progress {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 14px 16px;
+
+    .goal-bar {
+      grid-column: 1 / -1;
+      height: 16px;
+    }
+  }
+
+  &__label {
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+  }
+
+  &__percent {
+    font-family: $font-family-heading;
+    font-size: $font-size-28;
+    font-weight: $font-weight-extrabold;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__figures {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    border-top: $border-navy;
+
+    // Goals on the first line, tasks on the second
+    > div {
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-end;
+      grid-column: span 2;
+      padding: 10px 12px;
+      border-left: $border-subtle;
+
+      &:nth-child(1),
+      &:nth-child(4) {
+        border-left: none;
+      }
+
+      &:nth-child(n + 4) {
+        grid-column: span 3;
+        border-top: $border-subtle;
+      }
+    }
+
+    @include respond-to('tablet') {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+
+      > div,
+      > div:nth-child(n + 4) {
+        grid-column: auto;
+        border-top: none;
+        border-left: $border-subtle;
+      }
+
+      > div:first-child {
+        border-left: none;
+      }
+    }
+
+    @include respond-to('laptop') {
+      align-items: center;
+      border-top: none;
+      border-left: $border-navy;
+    }
+
+    dt {
+      font-size: $font-size-12;
+      line-height: 1.3;
+      color: $color-text-muted;
+    }
+
+    dd {
+      font-family: $font-family-heading;
+      font-size: $font-size-20;
+      font-weight: $font-weight-extrabold;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+}
+
+.goals-notice {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  border: $border-navy;
+  border-radius: $radius-card;
+  background-color: $color-accent-lime;
+  font-size: $font-size-14;
+
+  svg {
+    margin-top: 1px;
+  }
+}
+
+// --- Filters ---
+.goals-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: auto minmax(0, 200px) minmax(0, 260px);
+  }
+
+  .segmented-filter {
+    display: flex;
+    grid-column: 1 / -1;
+    height: 48px;
+
+    @include respond-to('tablet') {
+      grid-column: auto;
+    }
+
+    &__btn {
+      flex: 1;
+      height: 100%;
+      padding: 0 10px;
+      white-space: nowrap;
+
+      @media (max-width: 359px) {
+        padding: 0 4px;
+        font-size: $font-size-11;
+        letter-spacing: 0;
+      }
+    }
+  }
+
+  // "Completed this month" needs a whole line on a phone
+  @include mobile-only {
+    &--dated .filter-select {
+      grid-column: 1 / -1;
+    }
+
+    .filter-select__trigger {
+      padding: 0 10px;
+    }
+  }
+
+  &__range {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 10px;
+
+    @include respond-to('tablet') {
+      grid-template-columns: auto minmax(0, 240px) minmax(0, 240px);
+    }
+
+    .form-group {
+      margin: 0;
+    }
+  }
+}
+
+.goals-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px 16px;
+  min-height: 44px;
+
+  &:empty {
+    display: none;
+  }
+
+  &__count {
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+    white-space: nowrap;
+  }
+
+  .goal-link {
+    white-space: nowrap;
+  }
+
+  &__add {
+    gap: 6px;
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+.goals-page .empty-state__action .btn {
+  gap: 6px;
+}
+
+// --- Main Goal ---
+.goals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.goal-card {
+  min-width: 0;
+  @include neo-card($shadow: $shadow-md);
+
+  @include mobile-only {
+    box-shadow: $shadow-sm;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 8px 10px 6px;
+  }
+
+  &__toggle {
+    flex-shrink: 0;
+    width: 40px;
+    height: 44px;
+    border-radius: $radius-6;
+
+    &:hover {
+      background-color: $color-canvas;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__main {
+    flex: 1;
+    min-width: 0;
+    padding-top: 9px;
+    cursor: pointer;
+  }
+
+  &__title {
+    font-family: $font-family-heading;
+    font-size: $font-size-18;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    @include respond-to('tablet') {
+      font-size: $font-size-20;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 6px;
+    font-size: $font-size-13;
+    color: $color-text-muted;
+  }
+
+  &__percent {
+    padding: 8px 2px 0 8px;
+    font-family: $font-family-heading;
+    font-size: $font-size-20;
+    font-weight: $font-weight-extrabold;
+    font-variant-numeric: tabular-nums;
+
+    @include respond-to('tablet') {
+      font-size: 24px;
+      padding-top: 5px;
+    }
+  }
+
+  > .goal-bar {
+    margin: 0 14px 14px;
+  }
+
+  &--done > .goal-bar .goal-bar__fill {
+    background-color: $color-fresh-green;
+  }
+
+  &__inside {
+    padding: 4px 10px 10px;
+    border-top: $border-navy;
+
+    > .goal-note {
+      padding: 10px 6px 4px;
+    }
+
+    @include respond-to('tablet') {
+      padding: 6px 14px 12px;
+    }
+  }
+
+  &__empty {
+    padding: 12px 6px;
+    font-size: $font-size-14;
+    color: $color-text-muted;
+  }
+}
+
+// --- Tasks, Subtasks and Mini-tasks ---
+.goal-item {
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    border-radius: $radius-6;
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: $color-canvas;
+      }
+    }
+  }
+
+  &__lead {
+    flex-shrink: 0;
+    width: 40px;
+    height: 44px;
+    border-radius: $radius-6;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__box,
+  &__arrow {
+    @include flex-center;
+    width: 24px;
+    height: 24px;
+    border: $border-navy;
+    border-radius: $radius-4;
+    background-color: $color-white;
+  }
+
+  &__arrow {
+    background-color: $color-subtle-border;
+  }
+
+  &__lead:hover:not(:disabled) &__box {
+    background-color: $color-accent-lime;
+  }
+
+  &__lead:disabled &__box {
+    border-color: rgba(37, 41, 67, 0.4);
+  }
+
+  &--done > &__row &__box,
+  &--done > &__row &__arrow,
+  &--done > &__row &__lead:hover:not(:disabled) &__box {
+    border-color: $color-deep-navy;
+    background-color: $color-fresh-green;
+    color: $color-white;
+  }
+
+  &--done > &__row &__box {
+    animation: goalCheck 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__body {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 4px 10px 2px;
+  }
+
+  &__title {
+    font-size: $font-size-15;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  &--done > &__row &__title {
+    color: $color-text-muted;
+    text-decoration: line-through;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin-top: 2px;
+    font-size: $font-size-12;
+    color: $color-text-muted;
+  }
+
+  &__progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+
+    strong {
+      color: $color-deep-navy;
+    }
+  }
+
+  &--done > &__row .goal-bar__fill {
+    background-color: $color-fresh-green;
+  }
+
+  &__actions {
+    display: flex;
+    flex-shrink: 0;
+    padding-top: 2px;
+
+    @include mobile-only {
+      padding-top: 0;
+    }
+  }
+
+  // On phones adding is in the menu, which leaves the width to the title
+  &__plus {
+    @include mobile-only {
+      display: none;
+    }
+  }
+
+  // A line from the parent's box down to what belongs to it
+  &__inside {
+    margin-left: 19px;
+    padding-left: 8px;
+    border-left: $border-subtle;
+
+    @include respond-to('tablet') {
+      padding-left: 16px;
+    }
+  }
+
+  &--task {
+    border-top: $border-subtle;
+
+    &:first-child {
+      border-top: none;
+    }
+
+    > .goal-item__row .goal-item__title {
+      font-size: $font-size-16;
+      font-weight: $font-weight-bold;
+    }
+  }
+
+  &--subtask > &__row &__title {
+    font-weight: $font-weight-semibold;
+  }
+
+  &--subtask > &__row &__box,
+  &--subtask > &__row &__arrow {
+    width: 22px;
+    height: 22px;
+  }
+
+  &--mini-task > &__row &__title {
+    font-size: $font-size-14;
+  }
+
+  &--mini-task > &__row &__box {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+@keyframes goalCheck {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+.goal-note {
+  margin-top: 4px;
+  font-size: $font-size-13;
+  color: $color-text-muted;
+
+  &__text {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+
+    &--cut {
+      display: -webkit-box;
+      overflow: hidden;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+  }
+}
+
+.goal-add {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: $radius-6;
+  font-size: $font-size-13;
+  font-weight: $font-weight-bold;
+  color: $color-primary-blue;
+
+  @include mobile-only {
+    min-height: 44px;
+  }
+
+  &:hover {
+    background-color: $color-canvas;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.goal-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px;
+
+  .input-wrapper {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+
+  .form-input {
+    height: 42px;
+  }
+
+  &__buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-error {
+    flex-basis: 100%;
+  }
+}
+
+.goal-menu {
+  position: relative;
+  flex-shrink: 0;
+
+  &__list {
+    position: absolute;
+    top: calc(100% + 2px);
+    right: 0;
+    z-index: 20;
+    min-width: 176px;
+    overflow: hidden;
+    scroll-margin: 16px 0 96px; // clear of the navigation at the bottom of a phone
+    @include neo-card($shadow: $shadow-sm, $radius: $radius-6);
+  }
+
+  &__item {
+    display: flex;
+    justify-content: flex-start;
+    gap: 10px;
+    width: 100%;
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: $color-accent-lime;
+    }
+
+    &--danger {
+      color: $color-error-red;
+    }
+  }
+}
+
+.goal-reflection {
+  margin: 10px 4px 2px;
+  padding-top: 10px;
+  border-top: $border-subtle;
+
+  &__title {
+    font-family: $font-family-heading;
+    font-size: $font-size-14;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__text {
+    margin-top: 4px;
+    font-size: $font-size-14;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+// --- Dialogs ---
+.goal-when {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+
+  &__option {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 12px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    text-align: left;
+
+    span {
+      font-size: $font-size-13;
+      color: $color-text-muted;
+    }
+
+    &:hover {
+      background-color: $color-canvas;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active,
+    &--active:hover {
+      background-color: $color-accent-lime;
+      box-shadow: $shadow-xs;
+    }
+  }
+
+  &__note {
+    font-size: $font-size-14;
+  }
+}
+
+.goal-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-bottom: 12px;
+  font-size: $font-size-13;
+  color: $color-text-muted;
+}
+
+.goal-party {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  padding: 24px 20px 20px;
+  border: $border-navy;
+  border-radius: $radius-card;
+  background-color: $color-accent-lime;
+  text-align: center;
+
+  &__check {
+    position: relative;
+    @include flex-center;
+    width: 60px;
+    height: 60px;
+    border: $border-navy-thick;
+    border-radius: $radius-10;
+    background-color: $color-fresh-green;
+    box-shadow: $shadow-sm;
+    color: $color-white;
+    animation: goalCheck 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  &__percent {
+    position: relative;
+    margin-top: 12px;
+    font-family: $font-family-heading;
+    font-size: $font-size-40;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.1;
+  }
+
+  &__title {
+    position: relative;
+    margin-top: 4px;
+    font-size: $font-size-18;
+    font-weight: $font-weight-bold;
+    overflow-wrap: anywhere;
+  }
+
+  &__facts {
+    position: relative;
+    font-size: $font-size-14;
+  }
+
+  // Twelve flat squares that settle once around the edges
+  &__pieces span {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: $border-navy;
+    background-color: $color-white;
+    animation: goalPiece 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+
+    &:nth-child(3n) {
+      background-color: $color-primary-blue;
+    }
+
+    &:nth-child(3n + 1) {
+      background-color: $color-secondary-blue;
+    }
+
+    $spots: (6% 14%, 17% 36%, 5% 48%, 24% 8%, 28% 30%, 7% 82%, 94% 14%, 83% 34%, 95% 50%, 76% 8%, 72% 28%, 93% 84%);
+    @each $spot in $spots {
+      $index: list.index($spots, $spot);
+      &:nth-child(#{$index}) {
+        top: list.nth($spot, 2);
+        left: calc(#{list.nth($spot, 1)} - 7px);
+        rotate: #{$index * 37}deg;
+        animation-delay: #{$index * 20}ms;
+      }
+    }
+  }
+}
+
+@keyframes goalPiece {
+  from {
+    transform: translateY(-60px);
+  }
+}

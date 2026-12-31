@@ -560,6 +560,10 @@
   border-radius: $radius-card;
   border: $border-navy;
 
+  @media (max-width: #{$bp-desktop - 1px}) {
+    gap: 2px;
+  }
+
   @media (max-width: #{$bp-laptop - 1px}) {
     gap: 0;
   }
@@ -578,10 +582,19 @@
     white-space: nowrap;
     transition: background-color $transition-fast, color $transition-fast;
 
+    @media (max-width: #{$bp-desktop - 1px}) {
+      padding: 6px;
+      letter-spacing: 0.02em;
+    }
+
     @media (max-width: #{$bp-laptop - 1px}) {
       padding: 6px 4px;
       font-size: $font-size-11;
       letter-spacing: 0;
+    }
+
+    @media (max-width: 819px) {
+      padding: 6px 2px;
     }
 
     &:hover:not(&--active) {
@@ -605,7 +618,7 @@
 
 // ==============================================================================
 // MOBILE BOTTOM TAB BAR — NEO-BRUTALIST
-// Fixed 3px Navy top border, White surface, seven icons, Lime active block
+// Fixed 3px Navy top border, White surface, eight icons, Lime active block
 // ==============================================================================
 
 .mobile-bottom-nav {
@@ -662,7 +675,8 @@
 
   &__icon-wrapper {
     @include flex-center;
-    width: 44px;
+    width: 100%;
+    max-width: 44px;
     height: 38px;
     border-radius: $radius-6;
     border: 2px solid transparent;

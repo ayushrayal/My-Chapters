@@ -26,6 +26,7 @@
 @use './components/card';
 @use './components/layout';
 @use './components/filter-control';
+@use './components/date-picker';
 
 // 4. Pages
 @use './pages/auth';
@@ -37,3 +38,4 @@
 @use './pages/spendwise';
 @use './pages/memospace';
 @use './pages/memory-book';
+@use './pages/yearly-goals';

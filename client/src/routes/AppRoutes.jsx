@@ -18,6 +18,7 @@ const MemoSpace = lazy(() => import('../features/memospace/pages/MemoSpace.jsx')
 const MemoryCreate = lazy(() => import('../features/memospace/pages/MemoryCreate.jsx').then((m) => ({ default: m.MemoryCreate })));
 const MemoryEdit = lazy(() => import('../features/memospace/pages/MemoryEdit.jsx').then((m) => ({ default: m.MemoryEdit })));
 const MemoryGallery = lazy(() => import('../features/memospace/pages/MemoryGallery.jsx').then((m) => ({ default: m.MemoryGallery })));
+const YearlyGoals = lazy(() => import('../features/yearlygoals/pages/YearlyGoals.jsx').then((m) => ({ default: m.YearlyGoals })));
 const Profile = lazy(() => import('../features/profile/pages/Profile.jsx').then((m) => ({ default: m.Profile })));
 
 function PageFallback() {
@@ -74,6 +75,7 @@ export function AppRoutes() {
           <Route path="/memospace" element={<MemoSpace />} />
           <Route path="/memospace/new" element={<MemoryCreate />} />
           <Route path="/memospace/:memoryId/edit" element={<MemoryEdit />} />
+          <Route path="/goals/:year?" element={<YearlyGoals />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 

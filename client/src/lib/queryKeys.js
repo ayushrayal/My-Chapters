@@ -59,5 +59,11 @@ export const queryKeys = {
     memories: (spaceId) => ['memospace', spaceId || 'anonymous', 'memories'],
     memory: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'memory', id],
     media: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'media', id]
+  },
+
+  yearlygoals: {
+    all: (spaceId) => ['yearlygoals', spaceId || 'anonymous'],
+    years: (spaceId, today) => ['yearlygoals', spaceId || 'anonymous', 'years', today],
+    workspace: (spaceId, year, today) => ['yearlygoals', spaceId || 'anonymous', 'workspace', year, today]
   }
 };
