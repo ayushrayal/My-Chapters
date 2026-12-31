@@ -1,5 +1,16 @@
 import mongoose from 'mongoose';
-import { GALLERY_TEMPLATE_IDS, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../constants/memospace.js';
+import { DEFAULT_MUSIC_VOLUME, GALLERY_TEMPLATE_IDS, MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from '../constants/memospace.js';
+
+// Background music: a song and the part of it that repeats, in seconds
+const musicSchema = new mongoose.Schema(
+  {
+    songId: { type: mongoose.Schema.Types.ObjectId, ref: 'MemorySong', required: true },
+    startTime: { type: Number, required: true, min: 0 },
+    endTime: { type: Number, required: true, min: 0 },
+    volume: { type: Number, min: 0, max: 1, default: DEFAULT_MUSIC_VOLUME }
+  },
+  { _id: false }
+);
 
 const memorySchema = new mongoose.Schema(
   {
@@ -27,6 +38,7 @@ const memorySchema = new mongoose.Schema(
       required: [true, 'Gallery template is required'],
       enum: { values: GALLERY_TEMPLATE_IDS, message: 'Unknown gallery template' }
     },
+    music: { type: musicSchema, default: null },
     // The folder of this memory in ImageKit, named after its title. Unique in the whole account.
     folderName: { type: String, match: /^[A-Za-z0-9_-]+$/, default: undefined },
     // Files are still being moved to `folderName` after a new title

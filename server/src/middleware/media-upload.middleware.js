@@ -24,14 +24,14 @@ const UNSUPPORTED = {
 
 const tooLarge = (kind) => `${LABELS[kind]} can be up to ${UPLOAD_LIMITS[kind] / MB} MB`;
 
-function createUpload(maxFileSize, maxFiles, allowedTypes) {
+function createUpload(maxFileSize, maxFiles, allowedTypes, fieldSize = 200) {
   return multer({
     // Files go to disk, never to memory
     storage: multer.diskStorage({
       destination: os.tmpdir(),
       filename: (_req, _file, callback) => callback(null, `memospace-${randomUUID()}`)
     }),
-    limits: { fileSize: maxFileSize, files: maxFiles, fields: maxFiles * 2, fieldSize: 200, fieldNameSize: 50 },
+    limits: { fileSize: maxFileSize, files: maxFiles, fields: maxFiles * 2, fieldSize, fieldNameSize: 50 },
     defParamCharset: 'utf8',
     // Browsers send application/octet-stream for types they do not know (HEIC on Windows).
     // The content is checked after the upload in every case.
@@ -43,7 +43,9 @@ function createUpload(maxFileSize, maxFiles, allowedTypes) {
 }
 
 const mediaUpload = createUpload(Math.max(UPLOAD_LIMITS.image, UPLOAD_LIMITS.video), MAX_FILES_PER_REQUEST, /^(image|video)\//);
-const audioUpload = createUpload(UPLOAD_LIMITS.audio, 1, /^audio\/|^video\/mp4$/);
+const AUDIO_TYPES = /^audio\/|^video\/mp4$/;
+const audioUpload = createUpload(UPLOAD_LIMITS.audio, 1, AUDIO_TYPES);
+const songUpload = createUpload(UPLOAD_LIMITS.audio, 1, AUDIO_TYPES, 1000); // the waveform is a longer field
 
 function toAppError(error, kind) {
   if (!(error instanceof multer.MulterError)) return error;
@@ -84,6 +86,7 @@ export function storeReceivedFiles(handler) {
 
 export const receiveMedia = receive(mediaUpload.array('files', MAX_FILES_PER_REQUEST), 'video');
 export const receiveAudio = receive(audioUpload.single('audio'), 'audio');
+export const receiveSong = receive(songUpload.single('audio'), 'audio');
 
 /**
  * Checks the real type and size of a received file.

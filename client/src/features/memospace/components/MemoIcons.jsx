@@ -46,6 +46,13 @@ export const AudioIcon = (props) => (
     <circle cx="18" cy="16" r="3" />
   </Icon>
 );
+export const AudioOffIcon = (props) => (
+  <Icon {...props}>
+    <path d="M9 13v5M9 5.7V5l12-2v11M3 3l18 18" />
+    <circle cx="6" cy="18" r="3" />
+    <path d="M18.4 13a3 3 0 0 1 2.5 3.8" />
+  </Icon>
+);
 export const UploadIcon = (props) => (
   <Icon {...props}>
     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />

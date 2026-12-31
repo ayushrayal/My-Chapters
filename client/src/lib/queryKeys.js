@@ -55,6 +55,7 @@ export const queryKeys = {
   memospace: {
     all: (spaceId) => ['memospace', spaceId || 'anonymous'],
     templates: (spaceId) => ['memospace', spaceId || 'anonymous', 'templates'],
+    songs: (spaceId) => ['memospace', spaceId || 'anonymous', 'songs'],
     memories: (spaceId) => ['memospace', spaceId || 'anonymous', 'memories'],
     memory: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'memory', id],
     media: (spaceId, id) => ['memospace', spaceId || 'anonymous', 'media', id]

@@ -10,6 +10,8 @@ import { createLimiter } from '../utils/concurrency.js';
 import { streamingFetch } from '../utils/streaming-fetch.js';
 
 export const ROOT_FOLDER = '/my-chapters/memospace';
+// Beside the folder of the memories, not in it: a memory could have the title "Songs"
+const SONGS_FOLDER = '/my-chapters/memospace-songs';
 const UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
 const UPLOAD_ATTEMPTS = 2;
 const MOVE_CHECKS = 4;
@@ -102,6 +104,10 @@ export const ImageKitService = {
   /** Memories from before folders had names use their IDs until they are moved. */
   memoryFolder({ folderName, spaceId, _id }) {
     return folderName ? `${ROOT_FOLDER}/${folderName}` : `${ROOT_FOLDER}/${spaceId}/${_id}`;
+  },
+
+  songsFolder(spaceId) {
+    return `${SONGS_FOLDER}/${spaceId}`;
   },
 
   /** Uploads a file from disk as a private file. `fileName` must be unique and plain ASCII. */

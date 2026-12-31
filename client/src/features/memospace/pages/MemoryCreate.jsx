@@ -9,14 +9,16 @@ import { parseApiError } from '../../../utils/error-handler.js';
 import { LoadError } from '../components/LoadError.jsx';
 import { MediaDropZone } from '../components/MediaDropZone.jsx';
 import { MemoryFields } from '../components/MemoryFields.jsx';
+import { MusicField } from '../components/MusicField.jsx';
 import { TemplatePicker } from '../components/TemplatePicker.jsx';
 import { RejectedFiles, UploadList } from '../components/UploadList.jsx';
 import { useMemospaceActions, useTemplates } from '../hooks/useMemospace.js';
 import { useUploadQueue } from '../hooks/useUploadQueue.js';
 import { memospaceApi } from '../services/memospace.api.js';
 import { getRenderer } from '../templates/registry.js';
+import { toMusicBody } from '../utils/music.js';
 
-/** Creates a memory: template, title, date, note and files on one page, then straight into the gallery. */
+/** Creates a memory: template, title, date, note, music and files on one page, then straight into the gallery. */
 export function MemoryCreate() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -25,7 +27,7 @@ export function MemoryCreate() {
   const { queue, items, isBusy, isFast, setIsFast } = useUploadQueue();
   const [memoryId, setMemoryId] = useState(null); // set once the memory exists and files are sent
   const { createMemory, refreshMemory } = useMemospaceActions(memoryId);
-  const [values, setValues] = useState({ title: '', travelDate: '', description: '' });
+  const [values, setValues] = useState({ title: '', travelDate: '', description: '', music: null });
   const [chosenTemplateId, setTemplateId] = useState(searchParams.get('template'));
   const [coverFileId, setCoverFileId] = useState(null);
   const [errors, setErrors] = useState({});
@@ -62,6 +64,11 @@ export function MemoryCreate() {
     setErrors((previous) => ({ ...previous, media: undefined }));
   };
 
+  const handleChange = (change) => {
+    setValues((previous) => ({ ...previous, ...change }));
+    setErrors((previous) => ({ ...previous, [Object.keys(change)[0]]: undefined }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     const found = {
@@ -77,7 +84,8 @@ export function MemoryCreate() {
         title: values.title.trim(),
         travelDate: values.travelDate || null,
         description: values.description.trim(),
-        templateId
+        templateId,
+        ...(values.music && { music: toMusicBody(values.music) })
       });
       setMemoryId(memory.id);
       queue.start(memory.id, 0);
@@ -114,11 +122,9 @@ export function MemoryCreate() {
             values={values}
             errors={errors}
             disabled={Boolean(memoryId)}
-            onChange={(change) => {
-              setValues((previous) => ({ ...previous, ...change }));
-              setErrors((previous) => ({ ...previous, [Object.keys(change)[0]]: undefined }));
-            }}
+            onChange={handleChange}
           />
+          <MusicField value={values.music} limits={limits} disabled={Boolean(memoryId)} onChange={(music) => handleChange({ music })} />
 
           <section className="memory-form__media" aria-label="Photos and videos">
             <p className="form-label">Photos and videos</p>

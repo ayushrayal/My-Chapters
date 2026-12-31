@@ -9,8 +9,9 @@ const SEEK_STEP = 0.1;
  * Never starts by itself. Render it with `key={src}`, so another file starts fresh.
  *
  * @param {React.RefObject<HTMLAudioElement>} [audioRef] - For a parent that has to pause it
+ * @param {() => void} [onStop] - Paused, finished or failed
  */
-export function AudioPlayer({ src, title, audioRef, onPlay }) {
+export function AudioPlayer({ src, title, audioRef, onPlay, onStop }) {
   const ownRef = useRef(null);
   const ref = audioRef || ownRef;
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'waiting' | 'failed'
@@ -79,16 +80,19 @@ export function AudioPlayer({ src, title, audioRef, onPlay }) {
         }}
         onPause={() => {
           setIsPlaying(false);
+          onStop?.();
           setStatus((current) => (current === 'waiting' ? 'ready' : current));
         }}
         onEnded={({ currentTarget }) => {
           setIsPlaying(false);
           currentTarget.currentTime = 0;
           setTime(0);
+          onStop?.();
         }}
         onError={() => {
           setIsPlaying(false);
           setStatus('failed');
+          onStop?.();
         }}
       />
 

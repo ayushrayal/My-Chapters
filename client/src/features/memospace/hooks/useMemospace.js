@@ -28,6 +28,19 @@ export function useTemplates() {
   );
 }
 
+/** The songs the user has uploaded, newest first, and a way to add one. */
+export function useSongs() {
+  const spaceId = useSpaceId();
+  const queryKey = queryKeys.memospace.songs(spaceId);
+  const query = useQuery({ queryKey, queryFn: memospaceApi.getSongs, enabled: Boolean(spaceId) }, queryClient);
+  const uploadSong = async (file, details, options) => {
+    const song = await memospaceApi.uploadSong(file, details, options);
+    queryClient.setQueryData(queryKey, (songs) => [song, ...(songs || [])]);
+    return song;
+  };
+  return { query, songs: query.data || [], uploadSong };
+}
+
 export function useMemories() {
   const spaceId = useSpaceId();
   const query = useInfiniteQuery(

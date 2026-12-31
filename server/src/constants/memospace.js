@@ -20,6 +20,12 @@ export const MAX_NOTE_LENGTH = 2000;
 export const MAX_DESCRIPTION_LENGTH = 500;
 export const MAX_TEMPLATE_NAME_LENGTH = 40;
 
+// Background music: the part of a song that repeats while a memory is open
+export const MIN_MUSIC_SECONDS = 1;
+export const MAX_MUSIC_SECONDS = 60;
+export const DEFAULT_MUSIC_VOLUME = 0.6;
+export const MAX_WAVEFORM_POINTS = 240;
+
 // One request may carry several files, but the client sends one per request so that each has its
 // own progress and retry. Larger collections are sent as more requests; there is no total limit.
 export const MAX_FILES_PER_REQUEST = 10;

@@ -21,6 +21,15 @@ export const memospaceApi = {
   },
   renameTemplate: (id, name) => api.patch(`${BASE}/templates/${id}`, { name }).then(getData),
 
+  getSongs: () => api.get(`${BASE}/songs`).then(getData),
+  async uploadSong(file, { duration, waveform }, options) {
+    const form = new FormData();
+    form.append('duration', duration);
+    form.append('waveform', waveform.join(','));
+    form.append('audio', file);
+    return getData(await api.post(`${BASE}/songs`, form, uploadConfig(options)));
+  },
+
   /** One page: `{ items, page, totalItems, totalPages }`. */
   async getMemories(page) {
     const { data } = await api.get(`${BASE}/memories`, { params: { page } });

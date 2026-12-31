@@ -6,6 +6,7 @@ import { AppError } from '../utils/app-error.js';
 import { ImageKitService } from './imagekit.service.js';
 import { MediaCleanupService } from './media-cleanup.service.js';
 import { MemoryFolderService } from './memory-folder.service.js';
+import { MemorySongService } from './memory-song.service.js';
 import { MemoryTemplateService } from './memory-template.service.js';
 import { presentMedia } from './memory-media.service.js';
 
@@ -51,8 +52,12 @@ function present(memory, templateNames, cover) {
 
 export class MemoryService {
   static async #presentOne(memory) {
-    const [names, covers] = await Promise.all([MemoryTemplateService.names(memory), findCovers([memory])]);
-    return present(memory, names, covers.get(memory._id.toString()));
+    const [names, covers, music] = await Promise.all([
+      MemoryTemplateService.names(memory),
+      findCovers([memory]),
+      MemorySongService.presentMusic(memory)
+    ]);
+    return { ...present(memory, names, covers.get(memory._id.toString())), music };
   }
 
   /** Loads a memory only if it belongs to this user and Space. */
@@ -85,12 +90,13 @@ export class MemoryService {
   }
 
   /** Creates the memory. It is listed once its first photo or video has been uploaded. */
-  static async create({ spaceId, userId, title, travelDate, description, templateId }) {
+  static async create({ spaceId, userId, title, travelDate, description, templateId, music }) {
     ImageKitService.assertConfigured();
     MemoryTemplateService.assertUsable(templateId);
+    if (music) await MemorySongService.assertUsable({ spaceId, userId, music });
     await this.#removeUnfinished({ spaceId, userId });
     const memory = await MemoryFolderService.withFreeName(title, (folderName) =>
-      Memory.create({ spaceId, userId, title, travelDate, description, templateId, folderName })
+      Memory.create({ spaceId, userId, title, travelDate, description, templateId, music, folderName })
     );
     return this.#presentOne(memory.toObject());
   }
@@ -104,6 +110,7 @@ export class MemoryService {
     await this.findOwned({ spaceId, userId, memoryId });
     // Only another way to show the same records: no file is touched
     if (changes.templateId) MemoryTemplateService.assertUsable(changes.templateId);
+    if (changes.music) await MemorySongService.assertUsable({ spaceId, userId, music: changes.music });
     if (changes.coverMediaId) {
       const cover = await MemoryMedia.findOne({ _id: changes.coverMediaId, memoryId, spaceId, userId }).lean();
       if (!cover) throw AppError.notFound('Cover photo not found in this memory');
@@ -123,7 +130,8 @@ export class MemoryService {
 
   /**
    * Deletes the memory with all its records. In the same transaction every photo, video and audio
-   * file is queued for deletion from ImageKit by its file ID, and then the empty folder.
+   * file is queued for deletion from ImageKit by its file ID, and then the empty folder. Its
+   * background music stays in the user's songs.
    */
   static async remove({ spaceId, userId, memoryId }) {
     await mongoose.connection.transaction(async (session) => {

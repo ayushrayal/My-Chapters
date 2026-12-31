@@ -6,7 +6,9 @@ import { GalleryBar } from '../components/GalleryBar.jsx';
 import { LoadError } from '../components/LoadError.jsx';
 import { MediaViewer } from '../components/MediaViewer.jsx';
 import { MediaWalls } from '../components/MediaWalls.jsx';
+import { MusicEntrance } from '../components/MusicEntrance.jsx';
 import { useMemory, useMemoryMedia } from '../hooks/useMemospace.js';
+import { useMusicPlayer } from '../hooks/useMusicPlayer.js';
 import { getRenderer } from '../templates/registry.js';
 
 const REFRESH_LINKS_EVERY_MS = 15 * 1000;
@@ -33,6 +35,9 @@ class TemplateBoundary extends Component {
  * Opens a memory full screen in its template, to look at and nothing else: changes are made on the
  * edit page. The item in the viewer is part of the address
  * (`?item=`), so the back button and the back gesture of a phone close it.
+ *
+ * The background music belongs to this page and not to a template or the viewer, so it goes on
+ * through everything that happens in the memory and ends when the page is left.
  */
 export function MemoryGallery() {
   const { memoryId } = useParams();
@@ -62,6 +67,18 @@ export function MemoryGallery() {
     refetchMedia();
   }, [refetchMedia]);
 
+  const { refetch: refetchMemory } = memoryQuery;
+  const musicRefreshedAt = useRef(0);
+  const refreshMusicLink = useCallback(() => {
+    if (Date.now() - musicRefreshedAt.current < REFRESH_LINKS_EVERY_MS) return;
+    musicRefreshedAt.current = Date.now();
+    refetchMemory();
+  }, [refetchMemory]);
+  const music = useMusicPlayer(memory?.music, memoryId, refreshMusicLink);
+  const { player } = music;
+  const enter = useCallback(() => player?.start(), [player]);
+  const holdMusic = useCallback((isHeld) => player?.setHeld(isHeld), [player]);
+
   // Nothing behind the gallery should scroll or bounce
   useEffect(() => {
     document.documentElement.classList.add('is-gallery-open');
@@ -86,10 +103,11 @@ export function MemoryGallery() {
 
   const openItem = useCallback(
     (id) => {
+      enter();
       clickedId.current = id;
       navigate({ search: `?item=${id}` }, { state: { canGoBack: true } });
     },
-    [navigate]
+    [navigate, enter]
   );
   const closeItem = useCallback(() => {
     if (location.state?.canGoBack) navigate(-1);
@@ -115,6 +133,7 @@ export function MemoryGallery() {
   const renderer = getRenderer(memory.templateId);
   const isGallery = Boolean(renderer) && !isTemplateUnavailable;
   const isEmpty = media.length === 0;
+  const needsEntrance = Boolean(player) && !music.hasStarted && !isEmpty && !openMedia && !(isGallery && renderer.hasEntrance);
   const notice = isTemplateUnavailable
     ? 'The 3D gallery could not start on this device, so your memory is shown as a list.'
     : !renderer && 'The template of this memory is not available, so it is shown as a list.';
@@ -122,7 +141,7 @@ export function MemoryGallery() {
   return (
     <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${isGallery && renderer.isDark && !isEmpty ? 'memory-gallery--dark' : ''}`}>
       <h1 className="sr-only">{memory.title}</h1>
-      {!openMedia && <GalleryBar backLabel="Back to MemoSpace" backTo="/memospace" />}
+      {!openMedia && <GalleryBar backLabel="Back to MemoSpace" backTo="/memospace" music={music.hasStarted ? music : undefined} />}
 
       {isEmpty && (
         <div className="memory-gallery__empty">
@@ -154,6 +173,7 @@ export function MemoryGallery() {
               onLoadMore={loadMore}
               openId={openMedia ? openId : null}
               onOpen={openItem}
+              onEnter={enter}
               onReady={setWall}
               onMediaError={refreshLinks}
               onUnavailable={() => setIsTemplateUnavailable(true)}
@@ -165,6 +185,8 @@ export function MemoryGallery() {
         <MediaWalls media={media} hasMore={hasNextPage} onLoadMore={loadMore} onOpen={openItem} notice={notice} />
       )}
 
+      {needsEntrance && <MusicEntrance title={memory.title} onEnter={enter} />}
+
       {openMedia && (wall || !isGallery) && (
         <MediaViewer
           key={openMedia.id}
@@ -175,6 +197,8 @@ export function MemoryGallery() {
           isDescriptionHidden={isDescriptionHidden}
           onToggleDescription={() => setIsDescriptionHidden(!isDescriptionHidden)}
           onClose={closeItem}
+          music={music}
+          onSoundChange={holdMusic}
         />
       )}
     </main>

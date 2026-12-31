@@ -1,6 +1,6 @@
 # MemoSpace
 
-Personal travel memories. A memory has a title, an optional travel date, an optional note, and photos and videos that hang in a gallery template. Every photo and video has its own optional note and audio.
+Personal travel memories. A memory has a title, an optional travel date, an optional note, and photos and videos that hang in a gallery template. Every photo and video has its own optional note and audio. A memory can have background music.
 
 ## Setup
 
@@ -19,8 +19,9 @@ Keep *automatic format optimisation* on in the ImageKit dashboard (it is by defa
 
 | Collection | Holds |
 | --- | --- |
-| `Memory` | Title, date, `description` (the note about the whole trip), `templateId`, `coverMediaId` (null: first photo), `mediaCount`, `nextSortOrder`, `folderName` |
+| `Memory` | Title, date, `description` (the note about the whole trip), `templateId`, `coverMediaId` (null: first photo), `mediaCount`, `nextSortOrder`, `folderName`, `music` (`songId`, `startTime`, `endTime`, `volume`, or null) |
 | `MemoryMedia` | One photo or video: ImageKit ID, path and URL, size, dimensions, duration, `sortOrder`, `note`, `audio` |
+| `MemorySong` | An uploaded song: ImageKit ID, path and URL, size, duration, waveform (up to 240 numbers, only for drawing) |
 | `MemoryTemplate` | A Space's own name for a template |
 | `MediaCleanup` | ImageKit files and folders still to be deleted |
 
@@ -36,14 +37,18 @@ All under `/api/memospace`, with the usual session cookie and response format.
 | --- | --- |
 | `GET /templates` | Templates, upload limits, whether storage is ready |
 | `PATCH /templates/:templateId` | Rename `{ name }` |
-| `GET /memories?page&limit` | List with covers |
-| `POST /memories` | Create `{ title, templateId, travelDate?, description? }` |
-| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, description?, templateId?, coverMediaId? }`; delete with all files |
+| `GET /songs` | The user's songs, newest first |
+| `POST /songs` | Multipart `audio`, `duration` in seconds, optional `waveform` as `12,80,45` |
+| `GET /memories?page&limit` | List with covers, without music |
+| `POST /memories` | Create `{ title, templateId, travelDate?, description?, music? }` |
+| `GET, PATCH, DELETE /memories/:id` | Read; change `{ title?, travelDate?, description?, templateId?, coverMediaId?, music? }`; delete with all files |
 | `GET /memories/:id/media?page&limit` | Media in order |
 | `POST /memories/:id/media` | Multipart: `files` (up to 10), and per file an optional `requestId` and `sortOrder` |
 | `PUT /memories/:id/media/order` | `{ mediaIds }`, the complete new order |
 | `PATCH, DELETE /memories/:id/media/:mediaId` | Change `{ note }`; delete |
 | `PUT, DELETE /memories/:id/media/:mediaId/audio` | Multipart `audio`: add or replace; remove |
+
+`music` is `{ songId, startTime, endTime, volume? }`: 1 to 60 seconds of one of the user's own songs, or null for none.
 
 An upload answers 201 when every file was saved and 207 with one result per file when some were.
 
@@ -69,6 +74,17 @@ Deletions are recorded in the same transaction as the database change and remove
 - Deleting a photo or video deletes its file and its audio. Deleting a memory deletes every file in it, then the empty folder. Files are always deleted by their stored ImageKit file ID.
 - A file that another record still uses is kept. One that is already gone counts as deleted.
 - Choosing another cover never deletes anything: a cover is one of the photos, not a copy.
+
+## Background music
+
+- Songs belong to the user, not to a memory, and are stored in `my-chapters/memospace-songs/{spaceId}`. Deleting a memory keeps its song, because others may use it.
+- The browser reads length and waveform before the upload (`utils/music.js`). A song longer than 15 minutes gets a plain waveform.
+- `MemoryGallery` owns one `MusicPlayer` (`utils/music-player.js`, through `hooks/useMusicPlayer.js`). Templates and the viewer do not play music, so nothing they do can restart or double it.
+- The volume follows from the position in the song: 3 seconds in, 3 seconds out, on every round. A part shorter than 6 seconds shares its time between the two.
+- It starts when the visitor enters: with "Start Exploring", or by opening the Memory Book. Only memories with music have that button. If a browser still refuses, the next click or key starts it.
+- The audio of a photo, and a video that plays, pause the music. It goes on at the same position.
+- A link that has expired is replaced without losing the position. A fresh link alone never interrupts the music.
+- The song goes through a Web Audio gain node, because iPhones ignore `audio.volume`. That needs CORS headers, which ImageKit sends.
 
 ## Limits
 
@@ -129,8 +145,10 @@ An open memory is only for looking. On top of it is a back icon, and for an open
 1. Add an entry to `GALLERY_TEMPLATES` in `server/src/constants/memospace.js`. Its `id` must never change.
 2. Add a renderer to `client/src/features/memospace/templates/registry.js`. The comment there lists what it receives.
 
+Background music works without anything in the template. Only one that has to be opened first, like the book, sets `hasEntrance` and calls `onEnter()`.
+
 The create form, opened items, notes and audio work for every template. The list is only shown when a template cannot start.
 
 ## Tests
 
-`npm test` in `server` and in `client`. The server tests run the real ImageKit SDK against a local stand-in (`tests/fake-imagekit.js`), so no account or key is needed.
+`npm test` in `server` and in `client`. `fake-audio.js` in the client tests plays sound in the time of fake timers. The server tests run the real ImageKit SDK against a local stand-in (`tests/fake-imagekit.js`), so no account or key is needed.

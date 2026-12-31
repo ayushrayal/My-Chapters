@@ -1,6 +1,7 @@
 import { CLEANUP_KIND } from '../constants/memospace.js';
 import { MediaCleanup } from '../models/media-cleanup.model.js';
 import { MemoryMedia } from '../models/memory-media.model.js';
+import { MemorySong } from '../models/memory-song.model.js';
 import { ImageKitService } from './imagekit.service.js';
 
 const MAX_PER_RUN = 1000;
@@ -14,7 +15,10 @@ async function isFolderInUse(folderPath) {
 
 /** Whether a saved record still points to a file. */
 async function isFileInUse(fileId) {
-  return Boolean(await MemoryMedia.exists({ $or: [{ imageKitFileId: fileId }, { 'audio.imageKitFileId': fileId }] }));
+  return Boolean(
+    (await MemoryMedia.exists({ $or: [{ imageKitFileId: fileId }, { 'audio.imageKitFileId': fileId }] })) ||
+      (await MemorySong.exists({ imageKitFileId: fileId }))
+  );
 }
 
 async function attempt(task) {

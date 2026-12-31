@@ -33,7 +33,7 @@ function describeStop({ turned, side }, faceCount) {
  * The Memory Book template: a travel scrapbook that opens, and whose pages can be turned.
  * See `templates/registry.js` for what every template receives.
  */
-export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, onOpen, onReady, onMediaError, onUnavailable }) {
+export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, onOpen, onEnter, onReady, onMediaError, onUnavailable }) {
   const surfaceRef = useRef(null);
   const partRefs = useRef({});
   const faceElements = useRef(new Map());
@@ -55,7 +55,7 @@ export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, 
   const lifted = media.find(({ id }) => id === liftedId);
 
   const latest = useRef({});
-  latest.current = { faces, leafCount, isSingle, openId, onReady, onUnavailable };
+  latest.current = { faces, leafCount, isSingle, openId, onEnter, onReady, onUnavailable };
 
   const setPart = useCallback((element) => {
     if (element) partRefs.current[element.dataset.part] = element;
@@ -139,7 +139,10 @@ export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, 
     wasOpen.current = Boolean(openId);
   }, [openId]);
 
-  const turn = useCallback((step) => stageRef.current?.turn(step), []);
+  const turn = useCallback((step) => {
+    if (step > 0 || stageRef.current?.view > 0) latest.current.onEnter?.(); // the book is open or opens now
+    stageRef.current?.turn(step);
+  }, []);
   useEffect(() => {
     if (openId) return undefined;
     const keys = {
@@ -149,7 +152,10 @@ export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, 
       PageUp: () => turn(-1),
       ' ': () => turn(1),
       Home: () => stageRef.current?.show(0),
-      End: () => stageRef.current?.show(lastView(latest.current.leafCount, latest.current.isSingle))
+      End: () => {
+        stageRef.current?.show(lastView(latest.current.leafCount, latest.current.isSingle));
+        latest.current.onEnter?.();
+      }
     };
     const handleKeyDown = (event) => {
       if (event.ctrlKey || event.metaKey || event.altKey || !keys[event.key]) return;
@@ -169,7 +175,9 @@ export function MemoryBook({ memory, media, total, hasMore, onLoadMore, openId, 
   };
   useBookGestures(surfaceRef, {
     onPull: (dx) => stageRef.current?.pull(dx),
-    onDrop: (velocity, isCancelled) => stageRef.current?.drop(velocity, isCancelled),
+    onDrop: (velocity, isCancelled) => {
+      if (stageRef.current?.drop(velocity, isCancelled)) onEnter?.();
+    },
     onTap: (point) => turn(stepAt(point)),
     onSwipe: turn,
     onHover: (point) => {

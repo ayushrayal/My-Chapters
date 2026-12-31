@@ -1,5 +1,6 @@
 import { Input } from '../../../components/common/Input.jsx';
 import { Textarea } from '../../../components/common/Textarea.jsx';
+import { TravelDateField } from './TravelDateField.jsx';
 
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_DESCRIPTION_LENGTH = 500;
@@ -19,14 +20,11 @@ export function MemoryFields({ values, errors, onChange, disabled }) {
         onChange={handleChange}
         disabled={disabled}
       />
-      <Input
+      <TravelDateField
         label="Travel date (optional)"
-        name="travelDate"
-        type="date"
-        min="1900-01-01"
         value={values.travelDate}
         error={errors.travelDate}
-        onChange={handleChange}
+        onChange={(travelDate) => onChange({ travelDate })}
         disabled={disabled}
       />
       <Textarea

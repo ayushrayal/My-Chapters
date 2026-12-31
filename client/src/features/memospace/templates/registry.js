@@ -10,10 +10,15 @@ import { WorldGalleryPreview } from './world-gallery/WorldGalleryPreview.jsx';
  *
  * `isDark` makes the icons on top of the gallery white.
  *
+ * Background music starts when the visitor enters the memory. The page asks for that with a "Start
+ * Exploring" button. A template that already has to be opened sets `hasEntrance`, and calls
+ * `onEnter()` when the visitor does that. Nothing else about music concerns a template.
+ *
  * `Gallery` receives:
  * - memory, media (loaded so far, in order), total, hasMore, onLoadMore()
  * - openId: the opened item, or null
  * - onOpen(id): opens an item
+ * - onEnter(): only with `hasEntrance`, see above. Can be called more than once
  * - onReady(wall): hands over what the viewer needs to show an opened item in its place on the wall,
  *   and null when that is gone:
  *   - focus(id, layout, { instantly, onAspect }): brings the item to `layout.picture` on the screen
@@ -46,6 +51,7 @@ export const TEMPLATE_RENDERERS = {
     Gallery: lazy(() => import('./memory-book/MemoryBook.jsx').then((module) => ({ default: module.MemoryBook }))),
     Preview: MemoryBookPreview,
     isDark: true,
+    hasEntrance: true,
     description: 'Open a travel scrapbook and turn its pages, with your photos and videos glued in between drawings.'
   }
 };

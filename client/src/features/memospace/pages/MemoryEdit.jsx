@@ -10,6 +10,7 @@ import { LoadError } from '../components/LoadError.jsx';
 import { MediaDetailsModal } from '../components/MediaDetailsModal.jsx';
 import { MediaDropZone } from '../components/MediaDropZone.jsx';
 import { MemoryFields } from '../components/MemoryFields.jsx';
+import { MusicField } from '../components/MusicField.jsx';
 import { SortableMedia } from '../components/SortableMedia.jsx';
 import { TemplatePicker } from '../components/TemplatePicker.jsx';
 import { RejectedFiles, UploadList } from '../components/UploadList.jsx';
@@ -17,23 +18,32 @@ import { useMemory, useMemoryMedia, useMemospaceActions, useTemplates } from '..
 import { useUploadQueue } from '../hooks/useUploadQueue.js';
 import { getRenderer } from '../templates/registry.js';
 import { countItems, describeMedia } from '../utils/format.js';
+import { isSameMusic, toMusicBody } from '../utils/music.js';
 
-function DetailsForm({ memory, templates, onSave }) {
+function DetailsForm({ memory, templates, limits, onSave }) {
   const { toast } = useToast();
   const [values, setValues] = useState({
     title: memory.title,
     travelDate: memory.travelDate || '',
-    description: memory.description || ''
+    description: memory.description || '',
+    music: memory.music || null
   });
   const [templateId, setTemplateId] = useState(memory.templateId);
   const [errors, setErrors] = useState({});
   const [isSaving, setIsSaving] = useState(false);
   const hasNewTemplate = templateId !== memory.templateId;
+  const hasNewMusic = !isSameMusic(values.music, memory.music || null);
   const isChanged =
     hasNewTemplate ||
+    hasNewMusic ||
     values.title.trim() !== memory.title ||
     values.travelDate !== (memory.travelDate || '') ||
     values.description.trim() !== (memory.description || '');
+
+  const handleChange = (change) => {
+    setValues((previous) => ({ ...previous, ...change }));
+    setErrors({});
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -47,7 +57,8 @@ function DetailsForm({ memory, templates, onSave }) {
         title: values.title.trim(),
         travelDate: values.travelDate || null,
         description: values.description.trim(),
-        ...(hasNewTemplate && { templateId })
+        ...(hasNewTemplate && { templateId }),
+        ...(hasNewMusic && { music: toMusicBody(values.music) })
       });
       toast.success('Memory saved');
     } catch (error) {
@@ -63,11 +74,9 @@ function DetailsForm({ memory, templates, onSave }) {
       <MemoryFields
         values={values}
         errors={errors}
-        onChange={(change) => {
-          setValues((previous) => ({ ...previous, ...change }));
-          setErrors({});
-        }}
+        onChange={handleChange}
       />
+      <MusicField value={values.music} limits={limits} error={errors['music.endTime']} onChange={(music) => handleChange({ music })} />
       {templates.length > 1 && <TemplatePicker templates={templates} value={templateId} onChange={setTemplateId} />}
       <div>
         <Button type="submit" isLoading={isSaving} disabled={!isChanged}>
@@ -78,7 +87,7 @@ function DetailsForm({ memory, templates, onSave }) {
   );
 }
 
-/** Edits a memory. Title, date, note and template are saved with a button, everything about media right away. */
+/** Edits a memory. Title, date, note, music and template are saved with a button, everything about media right away. */
 export function MemoryEdit() {
   const { memoryId } = useParams();
   const navigate = useNavigate();
@@ -132,7 +141,7 @@ export function MemoryEdit() {
       </Link>
       <h1 className="memospace-header__title">Edit memory</h1>
 
-      <DetailsForm key={memory.id} memory={memory} templates={templates} onSave={actions.updateMemory} />
+      <DetailsForm key={memory.id} memory={memory} templates={templates} limits={limits} onSave={actions.updateMemory} />
 
       <section className="memory-form__media" aria-label="Photos and videos">
         <h2 className="memospace-page__section">Photos and videos</h2>

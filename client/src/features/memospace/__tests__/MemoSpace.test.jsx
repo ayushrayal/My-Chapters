@@ -243,7 +243,7 @@ describe('Editing a memory', () => {
     open('/memospace/mem1/edit');
     const title = await screen.findByLabelText(/memory title/i);
     fireEvent.change(title, { target: { value: 'Landour' } });
-    fireEvent.change(screen.getByLabelText(/travel date/i), { target: { value: '' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Clear date' }));
     await userEvent.click(screen.getByRole('button', { name: 'Save details' }));
     await waitFor(() => expect(memospaceApi.updateMemory).toHaveBeenCalledWith('mem1', { title: 'Landour', travelDate: null, description: '' }));
   });

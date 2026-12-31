@@ -74,7 +74,7 @@ function Photo({ media, label, needsOriginal, onSize }) {
 }
 
 /** The original file, or a converted copy if this browser cannot play it. */
-function Video({ media, label, videoRef, autoPlay, onPlay, onSize }) {
+function Video({ media, label, videoRef, autoPlay, onPlay, onStop, onSize }) {
   const sources = [media.urls.original, media.urls.fallback].filter(Boolean);
   const [sourceIndex, setSourceIndex] = useState(0);
 
@@ -105,8 +105,13 @@ function Video({ media, label, videoRef, autoPlay, onPlay, onSize }) {
       preload="metadata"
       aria-label={label}
       onPlay={onPlay}
+      onPause={onStop}
+      onEnded={onStop}
       onLoadedMetadata={({ currentTarget: { videoWidth, videoHeight } }) => videoWidth && onSize(videoWidth / videoHeight)}
-      onError={() => setSourceIndex((index) => index + 1)}
+      onError={() => {
+        setSourceIndex((index) => index + 1);
+        onStop();
+      }}
     />
   );
 }
@@ -116,13 +121,22 @@ function Video({ media, label, videoRef, autoPlay, onPlay, onSize }) {
  * template brings it closer, and this adds the panel and the gestures on top. Without a template
  * (`wall` is null) it shows the picture itself. The panel can be hidden, for nothing but the picture.
  * Render it with `key={media.id}`, so each item starts fresh.
+ *
+ * `music` is the background music of the memory. `onSoundChange(isPlaying)` tells when the item's own
+ * audio or video is heard, which has priority over it.
  */
-export function MediaViewer({ wall = null, media, index, autoPlay, isDescriptionHidden, onToggleDescription, onClose }) {
+export function MediaViewer({ wall = null, media, index, autoPlay, isDescriptionHidden, onToggleDescription, onClose, music, onSoundChange }) {
   const viewport = useViewportSize();
   const areaRef = useRef(null);
   const dialogRef = useRef(null);
   const videoRef = useRef(null);
   const audioRef = useRef(null);
+  const sounding = useRef(new Set()); // 'audio', 'video'
+  const reportSound = (name, isPlaying) => {
+    if (isPlaying) sounding.current.add(name);
+    else sounding.current.delete(name);
+    onSoundChange?.(sounding.current.size > 0);
+  };
   const [aspect, setAspect] = useState(() => getAspect(media));
   const [hasArrived, setHasArrived] = useState(false);
 
@@ -165,6 +179,8 @@ export function MediaViewer({ wall = null, media, index, autoPlay, isDescription
   useEffect(() => {
     dialogRef.current?.focus({ preventScroll: true });
   }, []);
+  // Closing the item in the middle of its audio also ends it
+  useEffect(() => () => onSoundChange?.(false), [onSoundChange]);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -200,7 +216,11 @@ export function MediaViewer({ wall = null, media, index, autoPlay, isDescription
               label={label}
               videoRef={videoRef}
               autoPlay={autoPlay}
-              onPlay={() => audioRef.current?.pause()}
+              onPlay={() => {
+                audioRef.current?.pause();
+                reportSound('video', true);
+              }}
+              onStop={() => reportSound('video', false)}
               onSize={handleSize}
             />
           )}
@@ -210,6 +230,7 @@ export function MediaViewer({ wall = null, media, index, autoPlay, isDescription
       <GalleryBar
         backLabel="Back to the gallery"
         onBack={onClose}
+        music={music}
         description={panel && { isHidden: isDescriptionHidden, onToggle: onToggleDescription }}
       />
 
@@ -227,7 +248,11 @@ export function MediaViewer({ wall = null, media, index, autoPlay, isDescription
               src={audio.url}
               title={audio.originalFileName}
               audioRef={audioRef}
-              onPlay={() => videoRef.current?.pause()}
+              onPlay={() => {
+                videoRef.current?.pause();
+                reportSound('audio', true);
+              }}
+              onStop={() => reportSound('audio', false)}
             />
           )}
         </aside>

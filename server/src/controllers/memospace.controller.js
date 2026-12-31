@@ -2,6 +2,7 @@ import { inspectFile, UPLOAD_LIMITS } from '../middleware/media-upload.middlewar
 import { MAX_FILES_PER_REQUEST } from '../constants/memospace.js';
 import { ImageKitService } from '../services/imagekit.service.js';
 import { MemoryMediaService } from '../services/memory-media.service.js';
+import { MemorySongService } from '../services/memory-song.service.js';
 import { MemoryService } from '../services/memory.service.js';
 import { MemoryTemplateService } from '../services/memory-template.service.js';
 import { ApiResponse } from '../utils/api-response.js';
@@ -26,6 +27,24 @@ export class MemospaceController {
   static async renameTemplate(req, res) {
     const template = await MemoryTemplateService.rename({ ...target(req), name: req.body.name });
     return ApiResponse.success(res, 'Template renamed successfully', template);
+  }
+
+  /** GET /api/memospace/songs */
+  static async listSongs(req, res) {
+    return ApiResponse.success(res, 'Songs retrieved successfully', await MemorySongService.list(owner(req)));
+  }
+
+  /** Runs before the upload is read, so nothing is received that could not be stored. */
+  static requireStorage(_req, _res, next) {
+    ImageKitService.assertConfigured();
+    next();
+  }
+
+  /** POST /api/memospace/songs */
+  static async addSong(req, res) {
+    if (!req.file) throw AppError.badRequest('Choose an audio file');
+    const file = await inspectFile(req.file, 'audio');
+    return ApiResponse.created(res, 'Song uploaded successfully', await MemorySongService.add({ ...owner(req), ...req.body, file }));
   }
 
   /** GET /api/memospace/memories */

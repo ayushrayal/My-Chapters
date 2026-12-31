@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { MemospaceController } from '../controllers/memospace.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
-import { receiveAudio, receiveMedia, storeReceivedFiles } from '../middleware/media-upload.middleware.js';
+import { receiveAudio, receiveMedia, receiveSong, storeReceivedFiles } from '../middleware/media-upload.middleware.js';
 import { validateBody, validateParams, validateQuery } from '../middleware/validate.middleware.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import * as schemas from '../validators/memospace.validator.js';
@@ -22,6 +22,16 @@ router.patch(
   validateParams(schemas.templateParamsSchema),
   validateBody(schemas.renameTemplateSchema),
   asyncHandler(MemospaceController.renameTemplate)
+);
+
+// Songs for background music
+router.get('/songs', asyncHandler(MemospaceController.listSongs));
+router.post(
+  '/songs',
+  MemospaceController.requireStorage,
+  receiveSong,
+  validateBody(schemas.uploadSongSchema),
+  asyncHandler(storeReceivedFiles(MemospaceController.addSong))
 );
 
 // Memories

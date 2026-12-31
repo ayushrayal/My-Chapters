@@ -36,7 +36,8 @@ export function presentMedia(media) {
   };
 }
 
-function storedFile(uploaded, file) {
+/** The fields every stored file has, from ImageKit's answer and the received file. */
+export function storedFile(uploaded, file) {
   return {
     imageKitFileId: uploaded.fileId,
     imageKitFilePath: uploaded.filePath,

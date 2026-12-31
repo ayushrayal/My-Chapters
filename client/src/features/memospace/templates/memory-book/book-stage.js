@@ -172,18 +172,19 @@ export class BookStage {
     this.invalidate();
   }
 
-  /** Lets go of the page. It falls to the closer side, or goes where it was thrown. */
+  /** Lets go of the page. It falls to the closer side, or goes where it was thrown. Returns whether it turns. */
   drop(velocity = 0, isCancelled = false) {
     this.#pullFrom = null;
     this.#blockedAt = null;
     const moved = this.#position - this.#base;
-    if (this.#run || moved === 0) return;
+    if (this.#run || moved === 0) return false;
     const step = Math.sign(moved);
     const thrown = -velocity * step;
     const isTurned = !isCancelled && (thrown > DROP.velocity || (Math.abs(moved) > DROP.share && thrown > -DROP.velocity));
     this.#goal = this.#base + (isTurned ? step : 0);
     const share = Math.abs(this.#goal - this.#position);
     this.#start(this.#goal, this.reduceMotion ? 0 : Math.max(220, this.#durationTo(this.#base + step) * share), easeOut);
+    return isTurned;
   }
 
   /** Lifts the page a little under the mouse, to show that it can be turned. */

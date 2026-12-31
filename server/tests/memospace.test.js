@@ -17,6 +17,7 @@ const { detectFileType } = await import('../src/utils/file-type.js');
 const { Memory } = await import('../src/models/memory.model.js');
 const { MemoryMedia } = await import('../src/models/memory-media.model.js');
 const { MemoryTemplate } = await import('../src/models/memory-template.model.js');
+const { MemorySong } = await import('../src/models/memory-song.model.js');
 const { MediaCleanup } = await import('../src/models/media-cleanup.model.js');
 const { MemoryFolderService } = await import('../src/services/memory-folder.service.js');
 const { MediaCleanupService } = await import('../src/services/media-cleanup.service.js');
@@ -94,7 +95,7 @@ const temporaryFiles = async () => (await fs.readdir(os.tmpdir())).filter((name)
 describe('MemoSpace', () => {
   before(async () => {
     await setupTestDatabase();
-    await Promise.all([Memory, MemoryMedia, MemoryTemplate, MediaCleanup].map((model) => model.init()));
+    await Promise.all([Memory, MemoryMedia, MemorySong, MemoryTemplate, MediaCleanup].map((model) => model.init()));
   });
   after(async () => {
     await teardownTestDatabase();
@@ -695,6 +696,108 @@ describe('MemoSpace', () => {
     });
   });
 
+  describe('Background music', () => {
+    const uploadSong = (fields = {}, account = user, file = FILES.mp3, name = 'river-song.mp3') => {
+      const req = call('post', '/songs', account);
+      for (const [key, value] of Object.entries({ duration: 200.5, waveform: '0,50,100', ...fields })) req.field(key, String(value));
+      return req.attach('audio', file, name);
+    };
+    const addSong = async (...args) => {
+      const res = await uploadSong(...args);
+      assert.equal(res.status, 201, res.body.message);
+      return res.body.data;
+    };
+    const part = (song, changes = {}) => ({ songId: song.id, startTime: 30, endTime: 75.5, volume: 0.4, ...changes });
+
+    test('stores a song as a private file of the Space, apart from the memories', async () => {
+      const song = await addSong();
+      assert.deepEqual([song.name, song.duration, song.waveform], ['river-song.mp3', 200.5, [0, 50, 100]]);
+      assert.match(song.url, /^https:\/\/ik\.imagekit\.io\/test_account\/my-chapters\/memospace-songs\/.*ik-s=/);
+      const [stored] = [...fakeImageKit.files.values()];
+      assert.equal(stored.isPrivate, true);
+      assert.ok(stored.filePath.startsWith(`/my-chapters/memospace-songs/${user.spaceId}/`));
+      const text = JSON.stringify(song);
+      assert.ok(!text.includes('imageKit') && !text.includes('file_'));
+      const record = await MemorySong.findOne().lean();
+      assert.deepEqual([record.spaceId.toString(), record.fileSize, record.mimeType], [user.spaceId, FILES.mp3.length, 'audio/mpeg']);
+    });
+
+    test('lists the newest song first, and never those of another user', async () => {
+      await addSong({}, user, FILES.mp3, 'first.mp3');
+      await addSong({}, user, FILES.m4a, 'second.m4a');
+      await addSong({}, other, FILES.mp3, 'foreign.mp3');
+      assert.deepEqual((await call('get', '/songs')).body.data.map((song) => song.name), ['second.m4a', 'first.mp3']);
+    });
+
+    test('refuses what is not audio, has no length or no file, and leaves nothing behind', async () => {
+      assert.equal((await uploadSong({}, user, FILES.text, 'song.mp3')).status, 415);
+      assert.equal((await uploadSong({}, user, FILES.jpg, 'song.mp3')).status, 415);
+      assert.equal((await uploadSong({ duration: 0.2 })).body.errors[0].field, 'duration');
+      assert.equal((await uploadSong({ duration: 'long' })).status, 400);
+      assert.equal((await uploadSong({ waveform: '0,500' })).status, 400);
+      assert.equal((await call('post', '/songs').field('duration', '10')).status, 400);
+      assert.deepEqual([fakeImageKit.uploadCount, await MemorySong.countDocuments()], [0, 0]);
+      await waitFor(async () => (await temporaryFiles()).length === 0, 'temporary files were left');
+    });
+
+    test('is optional, and is saved with its part and volume in every template', async () => {
+      const song = await addSong();
+      assert.equal((await createMemory()).music, null);
+      for (const templateId of ['curved-gallery', 'orbit-gallery', '3d-world-gallery', 'memory-book']) {
+        const memory = await createMemory({ templateId, music: part(song) });
+        const { music } = (await call('get', `/memories/${memory.id}`)).body.data;
+        assert.deepEqual([music.song.id, music.startTime, music.endTime, music.volume], [song.id, 30, 75.5, 0.4]);
+        assert.equal(music.song.url, song.url);
+      }
+      const stored = (await Memory.findOne({ music: { $ne: null } }).lean()).music;
+      assert.deepEqual(Object.keys(stored).sort(), ['endTime', 'songId', 'startTime', 'volume']);
+    });
+
+    test('is added to, changed in and removed from an existing memory, without touching the rest', async () => {
+      const [first, second] = [await addSong(), await addSong({}, user, FILES.aac, 'b.aac')];
+      const { memory } = await createMemoryWith([jpg()], { travelDate: '2026-12-20' });
+      const patch = async (body) => (await call('patch', `/memories/${memory.id}`).send(body)).body.data;
+      assert.equal((await patch({ music: part(first) })).music.song.id, first.id);
+      assert.equal((await patch({ music: part(second, { startTime: 0, endTime: 60 }) })).music.endTime, 60);
+      const renamed = await patch({ title: 'Landour' });
+      assert.deepEqual([renamed.title, renamed.music.song.id, renamed.travelDate], ['Landour', second.id, '2026-12-20']);
+      assert.equal((await patch({ music: null })).music, null);
+      assert.equal(await MemorySong.countDocuments(), 2);
+    });
+
+    test('is a part of 1 to 60 seconds that lies in the song', async () => {
+      const song = await addSong();
+      const send = (startTime, endTime, changes) => call('post', '/memories').send({ title: 'Trip', templateId: 'memory-book', music: part(song, { startTime, endTime, ...changes }) });
+      for (const [startTime, endTime] of [[0, 60], [10.1, 70.1], [140.5, 200.5], [5, 6]]) {
+        assert.equal((await send(startTime, endTime)).status, 201, `${startTime} to ${endTime}`);
+      }
+      for (const [startTime, endTime] of [[0, 60.5], [0, 200], [50, 50], [50, 40], [-1, 20], [180, 230]]) {
+        assert.equal((await send(startTime, endTime)).status, 400, `${startTime} to ${endTime}`);
+      }
+      assert.equal((await send(0, 30, { volume: 1.5 })).status, 400);
+      assert.equal((await send(0, 30, { songId: 'nope' })).status, 400);
+      assert.equal((await send(0, 30, { volume: undefined })).body.data.music.volume, 0.6);
+    });
+
+    test('cannot use the song of another user', async () => {
+      const foreign = await addSong({}, other);
+      const { memory } = await createMemoryWith([jpg()]);
+      assert.equal((await call('post', '/memories').send({ title: 'Trip', templateId: 'memory-book', music: part(foreign) })).status, 404);
+      assert.equal((await call('patch', `/memories/${memory.id}`).send({ music: part(foreign) })).status, 404);
+      assert.equal((await call('get', `/memories/${memory.id}`)).body.data.music, null);
+    });
+
+    test('keeps the song for other memories when a memory is deleted', async () => {
+      const song = await addSong();
+      const { memory } = await createMemoryWith([jpg()], { title: 'Songs', music: part(song) });
+      const kept = await createMemoryWith([jpg()], { music: part(song) });
+      assert.equal((await call('delete', `/memories/${memory.id}`)).status, 200);
+      await cleanupDone();
+      assert.ok(fakeImageKit.paths().some((filePath) => filePath.includes('memospace-songs')));
+      assert.equal((await call('get', `/memories/${kept.memory.id}`)).body.data.music.song.id, song.id);
+    });
+  });
+
   describe('Security', () => {
     test('requires a session on every route', async () => {
       const id = MISSING_ID;
@@ -703,7 +806,8 @@ describe('MemoSpace', () => {
         ['get', `/memories/${id}`], ['patch', `/memories/${id}`], ['delete', `/memories/${id}`],
         ['get', `/memories/${id}/media`], ['post', `/memories/${id}/media`], ['put', `/memories/${id}/media/order`],
         ['patch', `/memories/${id}/media/${id}`], ['delete', `/memories/${id}/media/${id}`],
-        ['put', `/memories/${id}/media/${id}/audio`], ['delete', `/memories/${id}/media/${id}/audio`]
+        ['put', `/memories/${id}/media/${id}/audio`], ['delete', `/memories/${id}/media/${id}/audio`],
+        ['get', '/songs'], ['post', '/songs']
       ];
       for (const [method, url] of routes) {
         assert.equal((await request(app)[method](`${API}${url}`)).status, 401, `${method} ${url}`);

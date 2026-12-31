@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { MAX_NOTE_LENGTH, MEDIA_TYPE_VALUES } from '../constants/memospace.js';
 
 // A file stored in ImageKit. The path is what signed delivery URLs are built from.
-const storedFile = {
+export const storedFile = {
   imageKitFileId: { type: String, required: true },
   imageKitFilePath: { type: String, required: true },
   imageKitUrl: { type: String, required: true },

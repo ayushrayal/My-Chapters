@@ -365,6 +365,483 @@
   }
 }
 
+// --- Travel date ---
+.travel-date {
+  position: relative;
+
+  &__control {
+    display: flex;
+    overflow: hidden;
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-white;
+    box-shadow: $shadow-xs;
+
+    &:focus-within {
+      @include focus-ring;
+    }
+
+    &--error {
+      border-color: $color-error-red;
+    }
+  }
+
+  &__trigger {
+    display: flex;
+    flex: 1;
+    align-items: stretch;
+    justify-content: flex-start;
+    min-width: 0;
+    height: 48px;
+    text-align: left;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: none; // the whole field has the ring
+    }
+
+    &:disabled {
+      background-color: $color-subtle-border;
+      cursor: not-allowed;
+    }
+  }
+
+  &__value {
+    align-self: center;
+    padding: 0 14px;
+    font-size: $font-size-16;
+    @include truncate;
+
+    &--empty {
+      font-size: $font-size-14;
+      color: $color-text-muted;
+    }
+  }
+
+  &__clear {
+    @include flex-center;
+    flex-shrink: 0;
+    width: 48px;
+    border-left: $border-navy;
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      outline: none;
+      background-color: $color-accent-lime;
+    }
+  }
+
+  &__popover {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 20;
+    width: 100%;
+    min-width: 280px;
+    max-width: 360px;
+    scroll-margin: 16px 0 96px; // clear of the navigation at the bottom of a phone
+  }
+}
+
+%calendar-button {
+  @include flex-center;
+  min-width: 0;
+  min-height: 44px;
+  border: 2px solid transparent;
+  border-radius: $radius-6;
+  font-weight: $font-weight-bold;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: $color-deep-navy;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.travel-calendar {
+  padding: 12px;
+  @include neo-card($shadow: $shadow-md);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__arrow {
+    @extend %calendar-button;
+    flex-shrink: 0;
+    width: 44px;
+    border-color: $color-deep-navy;
+
+    &:hover:not(:disabled) {
+      background-color: $color-accent-lime;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+
+  &__titles {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    font-family: $font-family-heading;
+  }
+
+  &__title,
+  &__range {
+    @extend %calendar-button;
+    gap: 4px;
+    padding: 0 8px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-extrabold;
+  }
+
+  &__range:hover:not(:disabled) {
+    border-color: transparent;
+    cursor: default;
+  }
+
+  &__week,
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  &__week {
+    margin: 10px 0 4px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-bold;
+    color: $color-text-muted;
+    text-align: center;
+  }
+
+  &__day {
+    @extend %calendar-button;
+    font-size: $font-size-14;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  &__option {
+    @extend %calendar-button;
+    min-height: 52px;
+    border-color: $color-subtle-border;
+    font-size: $font-size-14;
+  }
+
+  &__day--today,
+  &__option--today {
+    background-color: $color-accent-lime;
+  }
+
+  &__day--selected,
+  &__option--selected {
+    border-color: $color-deep-navy;
+    background-color: $color-primary-blue;
+    color: $color-white;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: $border-subtle;
+  }
+}
+
+// --- Background music in the form ---
+.music-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+
+  &__song {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 440px;
+    padding: 10px;
+    @include neo-card($shadow: $shadow-xs);
+  }
+
+  &__icon {
+    @include flex-center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-accent-lime;
+  }
+
+  &__text {
+    min-width: 0;
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    @include truncate;
+  }
+
+  &__part {
+    font-size: $font-size-13;
+    color: $color-text-muted;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.music-picker {
+  &__content,
+  &__part {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  &__part {
+    padding-top: 16px;
+    border-top: $border-subtle;
+  }
+
+  &__upload {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+  }
+
+  &__sound {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+
+    .btn {
+      min-width: 116px;
+    }
+  }
+
+  &__volume {
+    display: flex;
+    flex: 1 1 160px;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      height: 28px;
+      accent-color: $color-primary-blue;
+      cursor: pointer;
+    }
+  }
+}
+
+.song-list {
+  min-width: 0;
+  border: none;
+
+  .form-label {
+    margin-bottom: 8px;
+  }
+
+  &__items {
+    max-height: 196px;
+    overflow-y: auto;
+    border: $border-navy;
+    border-radius: $radius-6;
+  }
+
+  &__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-size: $font-size-14;
+    cursor: pointer;
+
+    & + & {
+      border-top: $border-subtle;
+    }
+
+    &:hover {
+      background-color: $color-canvas;
+    }
+
+    &:focus-within {
+      outline: 3px solid $color-primary-blue;
+      outline-offset: -3px;
+    }
+
+    &--selected,
+    &--selected:hover {
+      background-color: $color-accent-lime;
+    }
+
+    input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+
+  &__name {
+    font-weight: $font-weight-bold;
+    @include truncate;
+  }
+
+  &__time {
+    flex-shrink: 0;
+    font-size: $font-size-13;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.song-trimmer {
+  $handle: 16px;
+
+  // The handles are outside the chosen part, so they need room at both ends of the song
+  &__frame {
+    padding: 0 $handle;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-canvas;
+  }
+
+  &__track {
+    position: relative;
+    height: 84px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  &__bars {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    height: 100%;
+
+    span {
+      flex: 1;
+      min-width: 0;
+      background-color: rgba($color-deep-navy, 0.28);
+
+      &.is-in-part {
+        background-color: $color-primary-blue;
+      }
+    }
+  }
+
+  &__part {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-top: 4px solid $color-deep-navy;
+    border-bottom: 4px solid $color-deep-navy;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__playhead {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background-color: $color-error-red;
+    pointer-events: none;
+  }
+
+  &__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: $handle;
+    background-color: $color-deep-navy;
+    cursor: ew-resize;
+
+    // The grip
+    &::before {
+      content: '';
+      position: absolute;
+      top: calc(50% - 12px);
+      left: calc(50% - 2px);
+      width: 4px;
+      height: 24px;
+      background-color: $color-accent-lime;
+    }
+
+    // A larger target for fingers, away from the other handle
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+    }
+
+    &--start {
+      translate: -100% 0;
+      border-radius: $radius-4 0 0 $radius-4;
+
+      &::after {
+        left: -20px;
+      }
+    }
+
+    &--end {
+      border-radius: 0 $radius-4 $radius-4 0;
+
+      &::after {
+        right: -20px;
+      }
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      @include focus-ring;
+    }
+  }
+
+  &__times {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    margin-top: 8px;
+    font-size: $font-size-13;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
 .upload-quality {
   display: flex;
   align-items: center;
@@ -761,6 +1238,10 @@
   color: var(--icon, #{$color-deep-navy});
   pointer-events: none; // the gallery behind the empty part can still be dragged
 
+  &__group {
+    display: flex;
+  }
+
   &__icon {
     @include flex-center;
     width: 48px;
@@ -777,6 +1258,91 @@
       outline: 3px solid currentColor;
       outline-offset: -4px;
     }
+  }
+}
+
+.music-control {
+  display: flex;
+  align-items: center;
+
+  // Slim, and drawn like the icons, so that it reads as a part of them
+  &__volume {
+    width: 72px;
+    height: 48px;
+    margin: 0;
+    appearance: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+    touch-action: none;
+    filter: drop-shadow(0 0 1px var(--icon-edge, #{$color-white})) drop-shadow(0 0 3px var(--icon-edge, #{$color-white}));
+
+    @mixin track {
+      height: 3px;
+      border-radius: $radius-4;
+      background-color: currentColor;
+    }
+
+    @mixin thumb {
+      width: 14px;
+      height: 14px;
+      border: none;
+      border-radius: $radius-4;
+      background-color: currentColor;
+    }
+
+    &::-webkit-slider-runnable-track {
+      @include track;
+    }
+
+    &::-moz-range-track {
+      @include track;
+    }
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      margin-top: -5.5px;
+      @include thumb;
+    }
+
+    &::-moz-range-thumb {
+      @include thumb;
+    }
+
+    &:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: -4px;
+    }
+  }
+}
+
+// Below the back icon, and above everything of the template
+.music-entrance {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  @include flex-center;
+  padding: 20px;
+  background-color: rgba($color-deep-navy, 0.5);
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 18px;
+    width: min(100%, 380px);
+    padding: 28px 24px;
+    text-align: center;
+    @include neo-card($shadow: $shadow-lg, $border: $border-navy-thick);
+  }
+
+  &__title {
+    font-family: $font-family-heading;
+    font-size: $font-size-20;
+    font-weight: $font-weight-extrabold;
+    line-height: $line-height-snug;
+    overflow-wrap: anywhere;
   }
 }
 
