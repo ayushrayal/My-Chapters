@@ -14,7 +14,7 @@ function open(path) {
 const isActive = (link) => link.className.includes('mobile-bottom-nav__item--active');
 
 describe('BottomNavigation Component', () => {
-  it('has the eight sections in order, without Profile', () => {
+  it('has the nine sections in order, without Profile', () => {
     const links = open('/dashboard');
     expect(screen.getByRole('navigation', { name: /mobile navigation/i })).toBeDefined();
     expect(links.map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([
@@ -25,7 +25,8 @@ describe('BottomNavigation Component', () => {
       ['Someday', '/someday'],
       ['Good Bits', '/goodbits'],
       ['MemoSpace', '/memospace'],
-      ['Goals', '/goals']
+      ['Goals', '/goals'],
+      ['HabitFlow', '/habitflow']
     ]);
   });
 
@@ -39,7 +40,8 @@ describe('BottomNavigation Component', () => {
   it.each([
     ['/dashboard', 'Home'],
     ['/spendwise/expenses', 'SpendWise'],
-    ['/someday', 'Someday']
+    ['/someday', 'Someday'],
+    ['/habitflow/habits/h1/2026', 'HabitFlow']
   ])('marks only the open section as active on %s', (path, name) => {
     expect(open(path).filter(isActive).map((link) => link.getAttribute('aria-label'))).toEqual([name]);
   });

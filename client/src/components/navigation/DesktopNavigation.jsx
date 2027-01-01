@@ -90,6 +90,14 @@ export function DesktopNavigation({
             Goals
           </NavLink>
           <NavLink
+            to="/habitflow"
+            className={({ isActive }) =>
+              `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`
+            }
+          >
+            HabitFlow
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) =>
               `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`

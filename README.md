@@ -2,7 +2,7 @@
 
 **Your life. Your choices. Your space.**
 
-My Chapters is a personal life documentation web app. It brings daily planning, workouts, money, wishlists, good moments, travel memories and yearly goals together in one private Space.
+My Chapters is a personal life documentation web app. It brings daily planning, workouts, money, wishlists, good moments, travel memories, yearly goals and habits together in one private Space.
 
 It is a full-stack JavaScript project: a React single-page app and an Express REST API backed by MongoDB. In production, one Node.js server serves both.
 
@@ -33,6 +33,7 @@ It is a full-stack JavaScript project: a React single-page app and an Express RE
 | **Good Bits** | `/goodbits` | A calendar of good moments, with memories from the same day of earlier months and years. |
 | **MemoSpace** | `/memospace` | Travel memories with photos, videos, notes, audio and background music, shown in one of four galleries: Curved Gallery, Orbit Gallery, 3D World Gallery or Memory Book. |
 | **Yearly Goals** | `/goals` | Goals for one calendar year, broken down as Goal → Task → Subtask → Mini-task. Progress is calculated from the items inside. |
+| **HabitFlow** | `/habitflow` | Daily check-ins for habits to build or quit, on every day or chosen weekdays. Each habit has a yearly heatmap, streaks and a monthly breakdown. |
 | **Profile** | `/profile` | Account and Space details. |
 
 ## Tech stack
@@ -210,6 +211,7 @@ All routes start with `/api`. Everything except the health check, signup, signin
 | `/api/goodbits` | Entries by month or date, and past memories |
 | `/api/memospace` | Templates, songs, memories and media |
 | `/api/yearly-goals` | Years, goals, items and completion |
+| `/api/habitflow` | Habits, daily check-ins and yearly figures |
 
 Responses share one format:
 
@@ -277,6 +279,7 @@ Before going live:
 | [Someday testing](docs/SOMEDAY_TESTING.md) | Someday tests and manual checks |
 | [MemoSpace](docs/MEMOSPACE.md) | Setup, uploads, limits and gallery templates |
 | [Yearly Goals](docs/YEARLY_GOALS.md) | Data, rules and endpoints |
+| [HabitFlow](docs/HABITFLOW.md) | Data, rules and endpoints |
 
 ## License
 

@@ -65,5 +65,10 @@ export const queryKeys = {
     all: (spaceId) => ['yearlygoals', spaceId || 'anonymous'],
     years: (spaceId, today) => ['yearlygoals', spaceId || 'anonymous', 'years', today],
     workspace: (spaceId, year, today) => ['yearlygoals', spaceId || 'anonymous', 'workspace', year, today]
+  },
+
+  habitflow: {
+    all: (spaceId) => ['habitflow', spaceId || 'anonymous'],
+    year: (spaceId, year, today) => ['habitflow', spaceId || 'anonymous', 'year', year, today]
   }
 };

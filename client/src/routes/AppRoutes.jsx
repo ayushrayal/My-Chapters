@@ -19,6 +19,8 @@ const MemoryCreate = lazy(() => import('../features/memospace/pages/MemoryCreate
 const MemoryEdit = lazy(() => import('../features/memospace/pages/MemoryEdit.jsx').then((m) => ({ default: m.MemoryEdit })));
 const MemoryGallery = lazy(() => import('../features/memospace/pages/MemoryGallery.jsx').then((m) => ({ default: m.MemoryGallery })));
 const YearlyGoals = lazy(() => import('../features/yearlygoals/pages/YearlyGoals.jsx').then((m) => ({ default: m.YearlyGoals })));
+const HabitFlow = lazy(() => import('../features/habitflow/pages/HabitFlow.jsx').then((m) => ({ default: m.HabitFlow })));
+const HabitDetail = lazy(() => import('../features/habitflow/pages/HabitDetail.jsx').then((m) => ({ default: m.HabitDetail })));
 const Profile = lazy(() => import('../features/profile/pages/Profile.jsx').then((m) => ({ default: m.Profile })));
 
 function PageFallback() {
@@ -76,6 +78,8 @@ export function AppRoutes() {
           <Route path="/memospace/new" element={<MemoryCreate />} />
           <Route path="/memospace/:memoryId/edit" element={<MemoryEdit />} />
           <Route path="/goals/:year?" element={<YearlyGoals />} />
+          <Route path="/habitflow/:year?" element={<HabitFlow />} />
+          <Route path="/habitflow/habits/:habitId/:year?" element={<HabitDetail />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 
