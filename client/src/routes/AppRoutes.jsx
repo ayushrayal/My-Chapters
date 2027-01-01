@@ -21,6 +21,7 @@ const MemoryGallery = lazy(() => import('../features/memospace/pages/MemoryGalle
 const YearlyGoals = lazy(() => import('../features/yearlygoals/pages/YearlyGoals.jsx').then((m) => ({ default: m.YearlyGoals })));
 const HabitFlow = lazy(() => import('../features/habitflow/pages/HabitFlow.jsx').then((m) => ({ default: m.HabitFlow })));
 const HabitDetail = lazy(() => import('../features/habitflow/pages/HabitDetail.jsx').then((m) => ({ default: m.HabitDetail })));
+const ThreeSecondVideo = lazy(() => import('../features/threesecondvideo/pages/ThreeSecondVideo.jsx').then((m) => ({ default: m.ThreeSecondVideo })));
 const Profile = lazy(() => import('../features/profile/pages/Profile.jsx').then((m) => ({ default: m.Profile })));
 
 function PageFallback() {
@@ -80,6 +81,7 @@ export function AppRoutes() {
           <Route path="/goals/:year?" element={<YearlyGoals />} />
           <Route path="/habitflow/:year?" element={<HabitFlow />} />
           <Route path="/habitflow/habits/:habitId/:year?" element={<HabitDetail />} />
+          <Route path="/three-second-video/:year?" element={<ThreeSecondVideo />} />
           <Route path="/profile" element={<Profile />} />
         </Route>
 

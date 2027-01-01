@@ -38,7 +38,13 @@ const envSchema = z.object({
   // Upload limits. The defaults match ImageKit's free plan; raise them only on a larger plan.
   MEMOSPACE_MAX_IMAGE_MB: z.coerce.number().positive().default(25),
   MEMOSPACE_MAX_VIDEO_MB: z.coerce.number().positive().default(100),
-  MEMOSPACE_MAX_AUDIO_MB: z.coerce.number().positive().default(25)
+  MEMOSPACE_MAX_AUDIO_MB: z.coerce.number().positive().default(25),
+  // Three Second Video. The full video is only kept until its three seconds are cut out.
+  THREE_SECOND_VIDEO_MAX_UPLOAD_MB: z.coerce.number().positive().default(200),
+  // Pieces of the yearly film. ImageKit's free plan takes files of other types up to 25 MB.
+  THREE_SECOND_VIDEO_FILM_PART_MB: z.coerce.number().positive().default(20),
+  // Only if FFmpeg is not found by itself
+  FFMPEG_PATH: z.string().trim().optional().default('')
 });
 
 let parsedEnv;
@@ -63,7 +69,10 @@ try {
     IMAGEKIT_URL_ENDPOINT: process.env.IMAGEKIT_URL_ENDPOINT,
     MEMOSPACE_MAX_IMAGE_MB: process.env.MEMOSPACE_MAX_IMAGE_MB || undefined,
     MEMOSPACE_MAX_VIDEO_MB: process.env.MEMOSPACE_MAX_VIDEO_MB || undefined,
-    MEMOSPACE_MAX_AUDIO_MB: process.env.MEMOSPACE_MAX_AUDIO_MB || undefined
+    MEMOSPACE_MAX_AUDIO_MB: process.env.MEMOSPACE_MAX_AUDIO_MB || undefined,
+    THREE_SECOND_VIDEO_MAX_UPLOAD_MB: process.env.THREE_SECOND_VIDEO_MAX_UPLOAD_MB || undefined,
+    THREE_SECOND_VIDEO_FILM_PART_MB: process.env.THREE_SECOND_VIDEO_FILM_PART_MB || undefined,
+    FFMPEG_PATH: process.env.FFMPEG_PATH
   });
 } catch (error) {
   if (error instanceof z.ZodError) {

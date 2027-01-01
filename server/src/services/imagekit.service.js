@@ -12,6 +12,8 @@ import { streamingFetch } from '../utils/streaming-fetch.js';
 export const ROOT_FOLDER = '/my-chapters/memospace';
 // Beside the folder of the memories, not in it: a memory could have the title "Songs"
 const SONGS_FOLDER = '/my-chapters/memospace-songs';
+// Daily clips and yearly films of Three Second Video
+export const THREE_SECOND_VIDEO_FOLDER = '/my-chapters/three-second-video';
 const UPLOAD_TIMEOUT_MS = 15 * 60 * 1000;
 const UPLOAD_ATTEMPTS = 2;
 const MOVE_CHECKS = 4;
@@ -38,26 +40,28 @@ function toAppError(error) {
 /**
  * A multipart body that reads the file in small chunks while it is sent. The SDK's own
  * files.upload() holds at least the whole file in memory, which a few parallel videos would
- * turn into an out-of-memory crash on a small Render instance.
+ * turn into an out-of-memory crash on a small Render instance. `range` sends only a part of the
+ * file, from its first to its last byte.
  */
-function multipartUpload({ filePath, fileName, mimeType, fields }) {
+function multipartUpload({ filePath, fileName, mimeType, fields, range }) {
   const boundary = `----mychapters${randomUUID()}`;
   const head = Object.entries({ fileName, ...fields })
     .map(([name, value]) => `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`)
     .concat(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${fileName}"\r\nContent-Type: ${mimeType}\r\n\r\n`)
     .join('');
   const tail = `\r\n--${boundary}--\r\n`;
+  const size = range ? range.end - range.start + 1 : fs.statSync(filePath).size;
 
   async function* body() {
     yield Buffer.from(head);
-    yield* fs.createReadStream(filePath);
+    yield* fs.createReadStream(filePath, range);
     yield Buffer.from(tail);
   }
   return {
     body: body(),
     headers: {
       'Content-Type': `multipart/form-data; boundary=${boundary}`,
-      'Content-Length': String(Buffer.byteLength(head) + fs.statSync(filePath).size + Buffer.byteLength(tail))
+      'Content-Length': String(Buffer.byteLength(head) + size + Buffer.byteLength(tail))
     }
   };
 }
@@ -87,7 +91,7 @@ function signedUrl(file, transformation, suffix = '') {
   return client.helper.buildSrc({
     urlEndpoint: endpointOf(file),
     src: `${file.imageKitFilePath}${suffix}`,
-    transformation: [transformation],
+    transformation: transformation ? [transformation] : [],
     signed: true,
     expiresIn: secondsUntilExpiry()
   });
@@ -111,7 +115,7 @@ export const ImageKitService = {
   },
 
   /** Uploads a file from disk as a private file. `fileName` must be unique and plain ASCII. */
-  async uploadFile({ filePath, folder, fileName, mimeType }) {
+  async uploadFile({ filePath, folder, fileName, mimeType, range }) {
     this.assertConfigured();
     // Names are unique already. Overwriting makes a second attempt harmless.
     const fields = { folder, useUniqueFileName: false, overwriteFile: true, isPrivateFile: true };
@@ -119,7 +123,7 @@ export const ImageKitService = {
       for (let attempt = 1; ; attempt += 1) {
         try {
           return await uploadClient.post('/api/v1/files/upload', {
-            ...multipartUpload({ filePath, fileName, mimeType, fields }),
+            ...multipartUpload({ filePath, fileName, mimeType, fields, range }),
             defaultBaseURL: 'https://upload.imagekit.io',
             timeout: UPLOAD_TIMEOUT_MS,
             maxRetries: 0 // the SDK cannot repeat a streamed body
@@ -216,5 +220,31 @@ export const ImageKitService = {
 
   audioUrl(file) {
     return signedUrl(file, { original: true });
+  },
+
+  /** A daily clip: the saved file itself, which needs no video units, and one small picture. */
+  clipUrls(file) {
+    return { video: signedUrl(file, { original: true }), thumb: signedUrl(file, { width: 320, crop: 'at_max' }, '/ik-thumbnail.jpg') };
+  },
+
+  /**
+   * Opens a stored file for reading on the server, or its bytes from `start` to `end`.
+   * @returns {Promise<{ body: ReadableStream, isPartial: boolean }>}
+   */
+  async openFile(file, { start, end, isVideo = false, signal } = {}) {
+    this.assertConfigured();
+    const headers = start === undefined ? {} : { Range: `bytes=${start}-${end}` };
+    let response;
+    try {
+      response = await fetch(signedUrl(file, isVideo ? { original: true } : undefined), { headers, signal });
+    } catch (error) {
+      if (signal?.aborted) throw error;
+      throw toAppError(error);
+    }
+    if (!response.ok) {
+      await response.body?.cancel();
+      throw toAppError({ status: response.status, message: `${file.imageKitFilePath} could not be read` });
+    }
+    return { body: response.body, isPartial: response.status === 206 };
   }
 };

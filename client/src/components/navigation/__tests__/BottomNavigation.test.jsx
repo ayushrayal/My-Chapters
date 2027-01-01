@@ -14,7 +14,7 @@ function open(path) {
 const isActive = (link) => link.className.includes('mobile-bottom-nav__item--active');
 
 describe('BottomNavigation Component', () => {
-  it('has the nine sections in order, without Profile', () => {
+  it('has the ten sections in order, without Profile', () => {
     const links = open('/dashboard');
     expect(screen.getByRole('navigation', { name: /mobile navigation/i })).toBeDefined();
     expect(links.map((link) => [link.getAttribute('aria-label'), link.getAttribute('href')])).toEqual([
@@ -26,7 +26,8 @@ describe('BottomNavigation Component', () => {
       ['Good Bits', '/goodbits'],
       ['MemoSpace', '/memospace'],
       ['Goals', '/goals'],
-      ['HabitFlow', '/habitflow']
+      ['HabitFlow', '/habitflow'],
+      ['Three Second Video', '/three-second-video']
     ]);
   });
 

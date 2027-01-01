@@ -70,5 +70,10 @@ export const queryKeys = {
   habitflow: {
     all: (spaceId) => ['habitflow', spaceId || 'anonymous'],
     year: (spaceId, year, today) => ['habitflow', spaceId || 'anonymous', 'year', year, today]
+  },
+
+  threesecondvideo: {
+    all: (spaceId) => ['threesecondvideo', spaceId || 'anonymous'],
+    year: (spaceId, year, today) => ['threesecondvideo', spaceId || 'anonymous', 'year', year, today]
   }
 };

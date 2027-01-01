@@ -98,6 +98,15 @@ export function DesktopNavigation({
             HabitFlow
           </NavLink>
           <NavLink
+            to="/three-second-video"
+            aria-label="Three Second Video"
+            className={({ isActive }) =>
+              `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`
+            }
+          >
+            3 Sec
+          </NavLink>
+          <NavLink
             to="/profile"
             className={({ isActive }) =>
               `desktop-nav-links__link ${isActive ? 'desktop-nav-links__link--active' : ''}`

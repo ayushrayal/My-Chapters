@@ -1,0 +1,795 @@
+@use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
+
+// ==============================================================================
+// THREE SECOND VIDEO
+// A wall calendar that fills with pictures. A day is a picture (saved), a dashed
+// square with a plus (to fill) or a plain number (not yet). Nothing else has a state.
+// ==============================================================================
+
+.tsv-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.tsv-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 20px;
+
+  h1 {
+    font-size: 26px;
+    line-height: 1.2;
+
+    @include respond-to('tablet') {
+      font-size: 32px;
+    }
+  }
+
+  p {
+    margin-top: 8px;
+    font-size: $font-size-14;
+    color: $color-ink-muted;
+  }
+}
+
+.tsv-bar {
+  height: 14px;
+  overflow: hidden;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-surface;
+
+  > span {
+    display: block;
+    height: 100%;
+    background-color: $color-accent-lime;
+    transition: width 250ms ease-out;
+  }
+}
+
+.tsv-error {
+  padding: 10px 14px;
+  border: 2px solid $color-error-red;
+  border-radius: $radius-6;
+  background-color: $color-surface;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semibold;
+  overflow-wrap: anywhere;
+}
+
+// --- Today ---
+.tsv-today {
+  display: grid;
+  gap: 16px 24px;
+  padding: 16px;
+  @include neo-card($border: $border-navy-thick, $shadow: $shadow-lg);
+
+  @include mobile-only {
+    box-shadow: $shadow-md;
+  }
+
+  @include respond-to('tablet') {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 20px 24px;
+  }
+
+  h2 {
+    font-size: $font-size-20;
+    line-height: 1.25;
+
+    @include respond-to('tablet') {
+      font-size: 24px;
+    }
+  }
+
+  .btn {
+    gap: 8px;
+  }
+
+  &__date {
+    margin-bottom: 4px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semibold;
+    color: $color-ink-muted;
+  }
+
+  &__year {
+    display: grid;
+    gap: 8px;
+    font-size: $font-size-14;
+
+    @include respond-to('tablet') {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// --- The film of a year that is over ---
+.tsv-film {
+  display: grid;
+  gap: 16px 24px;
+  padding: 16px;
+  border: $border-navy-thick;
+  border-radius: $radius-card;
+  box-shadow: $shadow-lg;
+  @include hero-fill;
+
+  @include mobile-only {
+    box-shadow: $shadow-md;
+  }
+
+  @include respond-to('laptop') {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 20px 24px;
+
+    > .tsv-bar,
+    > .tsv-film__dates {
+      grid-column: 1 / -1;
+    }
+  }
+
+  h2 {
+    color: inherit;
+    font-size: $font-size-20;
+    line-height: 1.25;
+
+    @include respond-to('tablet') {
+      font-size: 24px;
+    }
+  }
+
+  p {
+    margin-top: 4px;
+    font-size: $font-size-14;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    .btn {
+      gap: 8px;
+      min-height: 44px;
+
+      @include mobile-only {
+        flex: 1 1 200px;
+      }
+    }
+  }
+
+  &--missing {
+    display: block;
+    background-color: $color-surface;
+    color: $color-ink;
+  }
+
+  &__dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+
+    button {
+      min-height: 36px;
+      padding: 0 10px;
+      border: $border-navy-dashed;
+      border-radius: $radius-chip;
+      background-color: $color-canvas;
+      font-size: $font-size-13;
+      font-weight: $font-weight-bold;
+
+      @include mobile-only {
+        min-height: 44px;
+      }
+
+      &:hover {
+        background-color: $color-accent-lime;
+        @include on-accent;
+      }
+
+      &:focus-visible {
+        @include focus-ring;
+      }
+    }
+
+    .tsv-film__more {
+      border-style: solid;
+      background-color: $color-surface;
+    }
+  }
+}
+
+// --- Calendar ---
+.tsv-months {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tsv-month {
+  min-width: 0;
+  @include neo-card($shadow: $shadow-sm);
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: $border-navy;
+    border-radius: 8px 8px 0 0;
+    background-color: $color-canvas;
+
+    h2 {
+      font-size: $font-size-16;
+    }
+
+    span {
+      font-size: $font-size-13;
+      font-weight: $font-weight-bold;
+      font-variant-numeric: tabular-nums;
+      color: $color-ink-muted;
+    }
+  }
+
+  &__days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 5px;
+    padding: 10px 12px 14px;
+  }
+
+  &__weekday {
+    font-size: $font-size-11;
+    font-weight: $font-weight-bold;
+    text-align: center;
+    color: $color-ink-subtle;
+  }
+}
+
+.tsv-tile {
+  position: relative;
+  display: block;
+  min-width: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: $radius-6;
+  background-color: transparent;
+  color: $color-ink-disabled;
+  font-size: $font-size-12;
+  font-weight: $font-weight-bold;
+  font-variant-numeric: tabular-nums;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: $shadow-xs;
+  }
+
+  &:focus-visible {
+    z-index: 1;
+    @include focus-ring;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &__number {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) !important; // also without motion
+    line-height: 1;
+  }
+
+  &--empty {
+    border: $border-navy-dashed;
+    background-color: $color-canvas;
+    color: $color-ink;
+
+    .tsv-tile__number {
+      top: 3px;
+      left: 4px;
+      transform: none !important;
+      font-size: $font-size-11;
+    }
+
+    &:hover:not(:disabled) {
+      background-color: $color-accent-lime;
+      @include on-accent;
+    }
+  }
+
+  &__icon {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+  }
+
+  // The number sits on a label, because a picture can have any colour
+  &--saved,
+  &--locked {
+    border-color: $color-outline;
+    background-color: $color-secondary-blue;
+
+    .tsv-tile__number {
+      top: 0;
+      left: 0;
+      padding: 2px 4px;
+      border-radius: 0 0 $radius-4 0;
+      background-color: $color-surface;
+      color: $color-ink;
+      font-size: $font-size-11;
+      transform: none !important;
+    }
+  }
+
+  &__mark {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    @include flex-center;
+    width: 16px;
+    height: 16px;
+    border-radius: $radius-4 0 0 0;
+    background-color: $color-inverse;
+    color: $color-on-fill;
+  }
+
+  &--saved &__mark {
+    background-color: $color-accent-lime;
+    color: $color-on-accent;
+  }
+
+  &--today {
+    outline: 3px solid $color-primary-blue;
+    outline-offset: 1px;
+  }
+}
+
+// --- One day ---
+.tsv-day .modal-body {
+  @include mobile-only {
+    padding: 16px;
+  }
+}
+
+.tsv-step {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+
+  &--wait {
+    justify-items: center;
+    padding: 32px 0;
+    font-size: $font-size-14;
+  }
+}
+
+.tsv-screen {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: $border-navy;
+  border-radius: $radius-6;
+  background-color: #000; // what a film shows beside a clip of another shape
+  aspect-ratio: 16 / 9;
+
+  &--portrait {
+    width: auto;
+    max-width: 100%;
+    height: min(52vh, 480px);
+    margin: 0 auto;
+    aspect-ratio: 9 / 16;
+  }
+
+  video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+
+    &.is-mirrored {
+      transform: scaleX(-1) !important; // also without motion
+    }
+  }
+
+  &__note {
+    position: absolute;
+    inset: 0;
+    @include flex-center;
+    color: $palette-white;
+    font-size: $font-size-14;
+  }
+
+  &__play,
+  &__switch {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    @include flex-center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid $palette-navy;
+    border-radius: $radius-button;
+    background-color: $color-accent-lime;
+    color: $palette-navy;
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__switch {
+    top: 10px;
+    bottom: auto;
+    background-color: $palette-white;
+  }
+
+  // Fills in the three seconds of a recording. It is the time that is left, so it also runs for
+  // people who prefer less motion.
+  &__progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 10px;
+    background-color: $color-accent-lime;
+    transform-origin: left;
+    animation: tsv-recording 3s linear both !important;
+    animation-duration: 3s !important;
+  }
+}
+
+@keyframes tsv-recording {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.tsv-hint {
+  font-size: $font-size-14;
+  color: $color-ink-muted;
+}
+
+.tsv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .btn {
+    min-height: 44px;
+  }
+}
+
+.tsv-sources {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+
+.tsv-source {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 132px;
+  padding: 16px 10px;
+  color: $color-ink;
+  text-align: center;
+  @include neo-card($shadow: $shadow-sm);
+  @include neo-interactive;
+
+  strong {
+    margin-top: 6px;
+    font-size: $font-size-15;
+  }
+
+  span {
+    font-size: $font-size-13;
+    font-weight: $font-weight-medium;
+    color: $color-ink-muted;
+  }
+
+  &:hover {
+    background-color: $color-accent-lime;
+    @include on-accent;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+}
+
+.tsv-shape {
+  display: grid;
+  gap: 10px;
+
+  p {
+    display: grid;
+    gap: 2px;
+    font-size: $font-size-14;
+  }
+
+  span {
+    font-size: $font-size-13;
+  }
+
+  p span {
+    color: $color-ink-muted;
+  }
+}
+
+.tsv-record {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border: $border-navy;
+  border-radius: $radius-button;
+  background-color: $color-error-red;
+  box-shadow: $shadow-sm;
+  color: $color-on-fill;
+  font-size: $font-size-15;
+  font-weight: $font-weight-extrabold;
+
+  > span {
+    width: 14px;
+    height: 14px;
+    border-radius: $radius-full;
+    background-color: currentColor;
+  }
+
+  &--on > span {
+    border-radius: 2px;
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+}
+
+.tsv-saving {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semibold;
+
+  .tsv-bar {
+    width: 100%;
+  }
+}
+
+.tsv-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+
+  dt {
+    font-size: $font-size-12;
+    font-weight: $font-weight-semibold;
+    color: $color-ink-muted;
+  }
+
+  dd {
+    font-size: $font-size-14;
+    font-weight: $font-weight-bold;
+  }
+}
+
+.tsv-replace {
+  display: grid;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: $border-subtle;
+  font-size: $font-size-14;
+
+  .btn {
+    justify-self: start;
+    gap: 8px;
+    min-height: 44px;
+  }
+}
+
+.tsv-locked {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: $border-subtle;
+  font-size: $font-size-14;
+  font-weight: $font-weight-semibold;
+}
+
+// --- Choosing three seconds ---
+.tsv-trim {
+  $handle: 20px;
+
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+
+  &__find {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4px 12px;
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+
+    input {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+  }
+
+  &__length {
+    font-variant-numeric: tabular-nums;
+    color: $color-ink-muted;
+  }
+
+  // The handles are outside the chosen part, so they need room at both ends
+  &__frame {
+    padding: 0 $handle;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-canvas;
+  }
+
+  &__track {
+    position: relative;
+    height: 64px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  &__strip {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+    background-color: $color-fill;
+
+    canvas {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__shade {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background-color: $color-overlay;
+    pointer-events: none;
+  }
+
+  &__part {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border: solid $color-accent-lime;
+    border-width: 4px 0;
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+
+  &__playhead {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background-color: $palette-white;
+    pointer-events: none;
+  }
+
+  &__handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: $handle;
+    background-color: $color-accent-lime;
+    cursor: ew-resize;
+
+    // The grip, and a wider area for fingers
+    &::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 4px;
+      height: 22px;
+      margin: -11px 0 0 -2px;
+      border-radius: 2px;
+      background-color: $palette-navy;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 3px solid $color-primary-blue;
+    }
+
+    &--start {
+      margin-left: -$handle;
+      border-radius: $radius-4 0 0 $radius-4;
+
+      &::after {
+        right: 0;
+      }
+    }
+
+    &--end {
+      border-radius: 0 $radius-4 $radius-4 0;
+
+      &::after {
+        left: 0;
+      }
+    }
+  }
+
+  &__times {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    font-size: $font-size-14;
+    font-variant-numeric: tabular-nums;
+  }
+}

@@ -23,6 +23,7 @@ import spendwiseRoutes from './routes/spendwise.routes.js';
 import memospaceRoutes from './routes/memospace.routes.js';
 import yearlyGoalsRoutes from './routes/yearly-goals.routes.js';
 import habitflowRoutes from './routes/habitflow.routes.js';
+import threeSecondVideoRoutes from './routes/three-second-video.routes.js';
 import { validateOrigin } from './middleware/auth.middleware.js';
 import { notFoundHandler } from './middleware/not-found.middleware.js';
 import { errorHandler } from './middleware/error.middleware.js';
@@ -143,6 +144,9 @@ app.use('/api/yearly-goals', yearlyGoalsRoutes);
 
 // HabitFlow Feature Routes
 app.use('/api/habitflow', habitflowRoutes);
+
+// Three Second Video Feature Routes
+app.use('/api/three-second-video', threeSecondVideoRoutes);
 
 // 14. API 404 Catch-All: ensures unmatched /api routes always return a JSON 404 and never index.html
 app.use('/api', notFoundHandler);

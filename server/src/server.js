@@ -30,6 +30,10 @@ async function startServer() {
     const { MemoryFolderService } = await import('./services/memory-folder.service.js');
     void MemoryFolderService.resume().then(() => MediaCleanupService.run());
 
+    // Continue yearly films of Three Second Video that were interrupted by a restart
+    const { ThreeSecondFilmService } = await import('./services/three-second-film.service.js');
+    ThreeSecondFilmService.resume();
+
     // 3. Start HTTP server listening on 0.0.0.0 for container/Render compatibility
     server = app.listen(env.PORT, '0.0.0.0', () => {
       console.log(`[Server] My Chapters backend running on http://0.0.0.0:${env.PORT} [${env.NODE_ENV}]`);

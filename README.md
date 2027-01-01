@@ -34,6 +34,7 @@ It is a full-stack JavaScript project: a React single-page app and an Express RE
 | **MemoSpace** | `/memospace` | Travel memories with photos, videos, notes, audio and background music, shown in one of four galleries: Curved Gallery, Orbit Gallery, 3D World Gallery or Memory Book. |
 | **Yearly Goals** | `/goals` | Goals for one calendar year, broken down as Goal → Task → Subtask → Mini-task. Progress is calculated from the items inside. |
 | **HabitFlow** | `/habitflow` | Daily check-ins for habits to build or quit, on every day or chosen weekdays. Each habit has a yearly heatmap, streaks and a monthly breakdown. |
+| **Three Second Video** | `/three-second-video` | A video diary: one clip of at most 3 seconds for every day, recorded or cut from a longer video. After the year has ended, all clips become one film to watch and download. |
 | **Profile** | `/profile` | Account and Space details. |
 
 ## Tech stack
@@ -44,7 +45,8 @@ It is a full-stack JavaScript project: a React single-page app and an Express RE
 | Backend | Node.js, Express 5, Mongoose 9, Zod 4 |
 | Database | MongoDB (replica set) |
 | Authentication | JSON Web Tokens in an HttpOnly cookie, with sessions stored in MongoDB |
-| Media storage | ImageKit (optional, MemoSpace only) |
+| Media storage | ImageKit (optional, for MemoSpace and Three Second Video) |
+| Video processing | FFmpeg |
 | Testing | Vitest and React Testing Library; Node.js test runner, Supertest and an in-memory MongoDB |
 
 ## Getting started
@@ -53,8 +55,9 @@ It is a full-stack JavaScript project: a React single-page app and an Express RE
 
 - **Node.js** 22.22.2 or later in version 22, or 24.15 or later in version 24
 - **npm**
-- **MongoDB** running as a replica set, either locally or on MongoDB Atlas. MemoSpace uses transactions, which a standalone server does not support.
-- An **ImageKit** account, only if you want MemoSpace uploads
+- **MongoDB** running as a replica set, either locally or on MongoDB Atlas. Several sections use transactions, which a standalone server does not support.
+- An **ImageKit** account, only if you want MemoSpace or Three Second Video uploads
+- **FFmpeg** for Three Second Video. `npm install` in `server` brings it for development, and Render has it installed.
 
 ### 1. Clone and install
 
@@ -134,11 +137,14 @@ Never commit `.env` files. The server checks its variables at startup and stops 
 | `AUTH_CACHE_MAX_ENTRIES` | No | `1000` | Maximum size of that cache |
 | `ENABLE_QUERY_PROFILING` | No | `true` | Turns database query profiling on or off |
 | `SLOW_QUERY_THRESHOLD_MS` | No | `100` | Time after which a query counts as slow |
-| `IMAGEKIT_PRIVATE_KEY` | For MemoSpace uploads | – | ImageKit private key. Keep it on the server. |
+| `IMAGEKIT_PRIVATE_KEY` | For MemoSpace and Three Second Video uploads | – | ImageKit private key. Keep it on the server. |
 | `IMAGEKIT_URL_ENDPOINT` | No | – | Only if ImageKit delivers your files from its own domain |
 | `MEMOSPACE_MAX_IMAGE_MB` | No | `25` | Largest photo |
 | `MEMOSPACE_MAX_VIDEO_MB` | No | `100` | Largest video |
 | `MEMOSPACE_MAX_AUDIO_MB` | No | `25` | Largest audio file |
+| `THREE_SECOND_VIDEO_MAX_UPLOAD_MB` | No | `200` | Largest video that can be sent. Only its three seconds are stored. |
+| `THREE_SECOND_VIDEO_FILM_PART_MB` | No | `20` | Size of the pieces a yearly film is stored in |
+| `FFMPEG_PATH` | No | – | Path to FFmpeg, if it is not found by itself |
 
 ### Client (`client/.env`, optional)
 
@@ -160,6 +166,7 @@ Run these from the project root.
 | `npm start` | Starts the server, which also serves the built client |
 | `npm run server:test` | Runs the server tests (`npm test` does the same) |
 | `npm --prefix client test` | Runs the client tests |
+| `npm --prefix server run check:three-second-video` | Checks FFmpeg and your ImageKit account with one small file, which is deleted again |
 | `npm --prefix server run migrate:someday` | Adds the default "Other" category to Spaces without one. The server also does this at startup. |
 
 ## Project structure
@@ -212,6 +219,7 @@ All routes start with `/api`. Everything except the health check, signup, signin
 | `/api/memospace` | Templates, songs, memories and media |
 | `/api/yearly-goals` | Years, goals, items and completion |
 | `/api/habitflow` | Habits, daily check-ins and yearly figures |
+| `/api/three-second-video` | Daily clips and yearly films |
 
 Responses share one format:
 
@@ -230,7 +238,7 @@ Responses share one format:
 - Passwords are hashed with bcrypt.
 - Requests that change data are rejected if they come from an unapproved origin.
 - Signup and signin are each limited to 10 requests per 15 minutes per IP address.
-- MemoSpace files are stored as private and opened through signed links that expire.
+- MemoSpace and Three Second Video files are stored as private and opened through signed links that expire.
 
 See [docs/SECURITY.md](docs/SECURITY.md) for details.
 
@@ -242,7 +250,8 @@ npm --prefix client test
 ```
 
 - The server tests need the required variables in `server/.env`, but not your database. They use a temporary in-memory MongoDB, which is downloaded on the first run.
-- MemoSpace tests use a local stand-in for ImageKit, so no account is needed.
+- MemoSpace and Three Second Video tests use a local stand-in for ImageKit, so no account is needed.
+- Three Second Video tests make real videos with FFmpeg, and are skipped without it.
 
 `node scripts/verify-production.js` checks a built app that is running on port 5000. It registers a test account in the connected database, so do not run it against production data.
 
@@ -264,7 +273,7 @@ Before going live:
 3. Use a new, random `JWT_SECRET`.
 4. Choose a private `ACCESS_CODE`. Do not keep the one from `.env.example`.
 5. Set `CLIENT_URL` to the exact HTTPS address of the app.
-6. Add the ImageKit key if you use MemoSpace.
+6. Add the ImageKit key if you use MemoSpace or Three Second Video.
 
 ## Documentation
 
@@ -280,6 +289,7 @@ Before going live:
 | [MemoSpace](docs/MEMOSPACE.md) | Setup, uploads, limits and gallery templates |
 | [Yearly Goals](docs/YEARLY_GOALS.md) | Data, rules and endpoints |
 | [HabitFlow](docs/HABITFLOW.md) | Data, rules and endpoints |
+| [Three Second Video](docs/THREE_SECOND_VIDEO.md) | Rules, video processing, yearly film, limits and endpoints |
 
 ## License
 
