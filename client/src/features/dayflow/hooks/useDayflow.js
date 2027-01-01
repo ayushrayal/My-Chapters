@@ -8,6 +8,7 @@ import { useToast } from '../../../context/ToastContext.jsx';
 import {
   getLocalDateString,
   addDaysToDateString,
+  formatDisplayDate,
   parseLocalDate
 } from '../../../utils/date-utils.js';
 
@@ -361,6 +362,26 @@ export function useDayflow(initialDate = null) {
     }
   };
 
+  // The dialog shows its own errors, so a failure only rejects with { message, fieldErrors, status }
+  const reuseSchedule = async ({ sourceDate, targetDates, overwrite = false }) => {
+    let result;
+    try {
+      result = await dayflowApi.reuseSchedule({ sourceDate, targetDates, overwrite });
+    } catch (err) {
+      throw parseApiError(err);
+    }
+    // Any of the loaded days, months and figures can be among the new dates
+    ['schedule', 'overview', 'analytics'].forEach((name) => queryClient.invalidateQueries({ queryKey: ['dayflow', spaceId, name] }));
+    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.all(spaceId) });
+
+    const { dates } = result;
+    toast?.success?.(`Schedule assigned to ${dates.length === 1 ? formatDisplayDate(dates[0]) : `${dates.length} days`}.`);
+    if (dates.includes(selectedDate)) loadSchedule(selectedDate);
+    loadCalendarOverview(selectedDate);
+    if (activeTab === 'analytics' || analytics) loadAnalytics(selectedDate);
+    return result;
+  };
+
   const moveScheduleToDate = async ({ sourceDate, targetDate, overwrite = false }) => {
     assertScheduleReady();
     setError(null);
@@ -593,6 +614,8 @@ export function useDayflow(initialDate = null) {
     saveDaySchedule,
     applyTemplate: applyTemplateToDate,
     applyTemplateToDate,
+    reuseSchedule,
+    getTemplateLastUse: dayflowApi.getLastUse,
     moveSchedule: moveScheduleToDate,
     moveScheduleToDate,
     setRestDay: toggleRestDay,

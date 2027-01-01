@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_AMOUNT, SPENDWISE_CATEGORY_TYPE_VALUES } from '../constants/spendwise.js';
+import { CHALLENGE_BOXES, MAX_AMOUNT, SPENDWISE_CATEGORY_TYPE_VALUES } from '../constants/spendwise.js';
 
 const objectId = (label) => z.string({ error: `${label} is required` }).regex(/^[0-9a-fA-F]{24}$/, `Invalid ${label.toLowerCase()} format`);
 
@@ -106,6 +106,18 @@ export const loanPaymentSchema = z.object({
   date: date('Payment date'),
   time: z.string({ error: 'Payment time is required' }).regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Payment time must be formatted as HH:mm'),
   requestId
+});
+
+// 365-Day Savings Challenge
+const challengeYear = z.coerce.number({ error: 'Year must be a number' }).int('Year must be a whole number').min(2000, 'Invalid year').max(2100, 'Invalid year');
+export const challengeQuerySchema = z.object({ clientDate: z.string().optional(), year: challengeYear.optional() });
+export const completeBoxSchema = z.object({
+  year: challengeYear,
+  number: z
+    .number({ error: 'Box number is required' })
+    .int('Box number must be a whole number')
+    .min(1, `Box number must be between 1 and ${CHALLENGE_BOXES}`)
+    .max(CHALLENGE_BOXES, `Box number must be between 1 and ${CHALLENGE_BOXES}`)
 });
 
 export const idParamSchema = z.object({ id: objectId('ID') });

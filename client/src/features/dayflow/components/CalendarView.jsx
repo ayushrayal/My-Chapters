@@ -16,11 +16,15 @@ import {
  * - Selected day with ink ring (#252943).
  * - Status dots: scheduled = blue (#3A4EFB), finished = lime (#E3FF3B with ink border), rest day = soft surface with moon icon.
  * - Tidy row of 3 chips directly under the calendar.
+ * - With `selectedDates` it chooses any number of days: `onSelectDate` gets the day that was pressed.
+ *   The month of `selectedDate` is shown first. `isDateDisabled(date, status)` rules days out.
  */
 export function CalendarView({
   selectedDate,
   onSelectDate,
-  fetchOverview
+  fetchOverview,
+  selectedDates = null,
+  isDateDisabled
 }) {
   const [currentYearMonth, setCurrentYearMonth] = useState(() => {
     const d = selectedDate ? parseLocalDate(selectedDate) : new Date();
@@ -134,7 +138,8 @@ export function CalendarView({
             return <div key={`empty-${idx}`} className="dayflow-calendar-grid__blank" />;
           }
 
-          const isSelected = item.dateStr === selectedDate;
+          const isSelected = !selectedDates && item.dateStr === selectedDate;
+          const isChosen = Boolean(selectedDates?.includes(item.dateStr));
           const isTodayDate = item.dateStr === todayStr;
           const status = item.info.status;
           const isRest = status === 'REST_DAY';
@@ -142,6 +147,7 @@ export function CalendarView({
           let cellClass = 'calendar-cell-square';
           if (isTodayDate) cellClass += ' calendar-cell-square--today';
           if (isSelected) cellClass += ' calendar-cell-square--selected';
+          if (isChosen) cellClass += ' calendar-cell-square--chosen';
 
           return (
             <button
@@ -151,6 +157,8 @@ export function CalendarView({
               onClick={() => onSelectDate(item.dateStr)}
               title={`${item.dateStr} (${status})`}
               aria-label={`${item.dateStr}, ${status}`}
+              aria-pressed={selectedDates ? isChosen : undefined}
+              disabled={isDateDisabled?.(item.dateStr, status)}
             >
               <span className="calendar-cell-square__num">{item.dayNum}</span>
 

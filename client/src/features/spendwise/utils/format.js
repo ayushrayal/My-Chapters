@@ -14,6 +14,11 @@ export function formatMoney(value) {
   }).format(amount);
 }
 
+/** One decimal. 0% and 100% are shown only when they are exact. */
+export function formatPercent(value) {
+  return value === 0 || value === 100 ? `${value}%` : `${Math.min(99.9, Math.max(0.1, value)).toFixed(1)}%`;
+}
+
 /** Short form for chart labels: ₹2.5K, ₹1.2L, ₹3Cr. */
 export function formatMoneyShort(value) {
   const amount = Number(value) || 0;

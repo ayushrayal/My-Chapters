@@ -26,9 +26,9 @@ It is a full-stack JavaScript project: a React single-page app and an Express RE
 | Section | Route | What it does |
 | --- | --- | --- |
 | **Dashboard** | `/dashboard` | Summary of Dayflow, GymFlow and Someday. Dayflow and GymFlow figures follow a selectable period. |
-| **Dayflow** | `/dayflow` | Plan a day in time blocks with tasks. Reusable templates, rest days, a calendar and analytics. Skipping a task needs a reason, and a finished day is locked. |
+| **Dayflow** | `/dayflow` | Plan a day in time blocks with tasks. Reusable templates, rest days, a calendar and analytics. The blocks and tasks of a day can be reused on any number of other days, each with its own progress. Skipping a task needs a reason, and a finished day is locked. |
 | **GymFlow** | `/gymflow` | Workout templates, a weekly schedule and set-by-set logging, including treadmill time. Each workout gets a score out of 100 and is compared with earlier sessions. |
-| **SpendWise** | `/spendwise` | Salary, expenses, savings, additional income and loans. Balances and category budgets follow the salary cycle, which starts on the day a salary is received. |
+| **SpendWise** | `/spendwise` | Salary, expenses, savings, additional income and loans. Balances and category budgets follow the salary cycle, which starts on the day a salary is received. The 365-Day Savings Challenge, a yearly grid of boxes worth ₹1 to ₹365, is kept apart from the balance. |
 | **Someday** | `/someday` | A wishlist with categories, links and notes. Items are either planned or purchased. |
 | **Good Bits** | `/goodbits` | A calendar of good moments, with memories from the same day of earlier months and years. |
 | **MemoSpace** | `/memospace` | Travel memories with photos, videos, notes, audio and background music, shown in one of four galleries: Curved Gallery, Orbit Gallery, 3D World Gallery or Memory Book. |
@@ -206,7 +206,7 @@ All routes start with `/api`. Everything except the health check, signup, signin
 | `/api/dashboard` | Dashboard overview |
 | `/api/dayflow` | Templates, schedules, calendar and analytics |
 | `/api/gymflow` | Templates, weekly schedule, workouts and analytics |
-| `/api/spendwise` | Dashboard, salary, categories, expenses, income, savings and loans |
+| `/api/spendwise` | Dashboard, salary, categories, expenses, income, savings, loans and the 365-Day Savings Challenge |
 | `/api/someday` | Categories and items |
 | `/api/goodbits` | Entries by month or date, and past memories |
 | `/api/memospace` | Templates, songs, memories and media |

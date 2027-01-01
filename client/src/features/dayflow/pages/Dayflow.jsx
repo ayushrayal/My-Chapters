@@ -13,6 +13,7 @@ import { TaskModal } from '../components/TaskModal.jsx';
 import { SkipTaskModal } from '../components/SkipTaskModal.jsx';
 import { FinishDayModal } from '../components/FinishDayModal.jsx';
 import { MoveScheduleModal } from '../components/MoveScheduleModal.jsx';
+import { ReuseScheduleModal } from '../components/ReuseScheduleModal.jsx';
 import { RestDayModal } from '../components/RestDayModal.jsx';
 import {
   CalendarIcon,
@@ -54,6 +55,8 @@ export function Dayflow() {
     setRestDay,
     finishDay,
     moveSchedule,
+    reuseSchedule,
+    getTemplateLastUse,
     fetchCalendarOverview,
     fetchAnalytics,
     setActiveTab: setHookActiveTab
@@ -89,6 +92,7 @@ export function Dayflow() {
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
   const [isMoveModalOpen, setIsMoveModalOpen] = useState(false);
   const [isRestDayModalOpen, setIsRestDayModalOpen] = useState(false);
+  const [reusedDay, setReusedDay] = useState(null); // { date, taskCount }
 
   // Mobile overflow menu & bottom sheets
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -173,6 +177,11 @@ export function Dayflow() {
   const isToday = selectedDate === currentDate;
   const isFinished = Boolean(schedule?.isFinished);
   const isRestDay = Boolean(schedule?.isRestDay);
+  const canReuse = !isRestDay && schedule?.blocks?.length > 0; // also a finished day: it is only copied
+  const handleOpenReuse = () => {
+    setIsMobileMenuOpen(false);
+    setReusedDay({ date: selectedDate, taskCount: schedule.tasks?.length || 0 });
+  };
 
   const formattedDisplayDate = new Date(`${selectedDate}T00:00:00`).toLocaleDateString('en-US', {
     weekday: 'short',
@@ -318,6 +327,11 @@ export function Dayflow() {
                 <div className="dayflow-day-header__actions">
                   {/* Desktop actions */}
                   <div className="dayflow-day-header__actions-desktop">
+                    {canReuse && (
+                      <button type="button" className="btn btn--secondary btn--sm" onClick={handleOpenReuse} title="Assign these blocks and tasks to other days">
+                        Reuse Schedule
+                      </button>
+                    )}
                     {!isFinished && !isRestDay && schedule?.blocks?.length > 0 && (
                       <>
                         <button
@@ -352,6 +366,11 @@ export function Dayflow() {
 
                   {/* Mobile Actions: Prominent Primary Action + "..." overflow menu */}
                   <div className="dayflow-day-header__actions-mobile">
+                    {canReuse && isFinished && (
+                      <button type="button" className="btn btn--secondary dayflow-day-header__mobile-primary-btn" onClick={handleOpenReuse}>
+                        Reuse Schedule
+                      </button>
+                    )}
                     {!isFinished && !isRestDay && schedule?.blocks?.length > 0 && (
                       <button
                         type="button"
@@ -399,6 +418,11 @@ export function Dayflow() {
 
                         {isMobileMenuOpen && (
                           <div className="dayflow-day-header__overflow-dropdown">
+                            {canReuse && (
+                              <button type="button" className="dayflow-day-header__overflow-item" onClick={handleOpenReuse}>
+                                <span>Reuse Schedule</span>
+                              </button>
+                            )}
                             {!isRestDay && schedule?.blocks?.length > 0 && (
                               <button
                                 type="button"
@@ -712,7 +736,21 @@ export function Dayflow() {
           currentDate={selectedDate}
           onClose={() => setIsApplyModalOpen(false)}
           onApply={applyTemplate}
+          getLastUse={getTemplateLastUse}
+          onReuse={(day) => {
+            setIsApplyModalOpen(false);
+            setReusedDay(day);
+          }}
         />
+
+        {reusedDay && (
+          <ReuseScheduleModal
+            sourceDate={reusedDay.date}
+            taskCount={reusedDay.taskCount}
+            onReuse={reuseSchedule}
+            onClose={() => setReusedDay(null)}
+          />
+        )}
 
         <TaskModal
           isOpen={isTaskModalOpen}

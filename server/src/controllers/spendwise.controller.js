@@ -1,5 +1,6 @@
 import { SpendwiseBudgetService } from '../services/spendwise-budget.service.js';
 import { SpendwiseCategoryService } from '../services/spendwise-category.service.js';
+import { SpendwiseChallengeService } from '../services/spendwise-challenge.service.js';
 import { SpendwiseDashboardService } from '../services/spendwise-dashboard.service.js';
 import { savingService } from '../services/spendwise-entry.service.js';
 import { SpendwiseLoanService } from '../services/spendwise-loan.service.js';
@@ -116,6 +117,21 @@ export class SpendwiseCategoryController {
     const { type, id } = req.validatedParams;
     const data = await SpendwiseCategoryService.remove(ownerScope(req.user), type, id);
     return ApiResponse.success(res, 'Category deleted successfully', data);
+  }
+}
+
+export class SpendwiseChallengeController {
+  /** GET /api/spendwise/challenge?year=YYYY */
+  static async get(req, res) {
+    const { scope, today } = context(req);
+    const data = await SpendwiseChallengeService.getYear(scope, req.validatedQuery.year, today);
+    return ApiResponse.success(res, 'Challenge retrieved successfully', data);
+  }
+
+  /** POST /api/spendwise/challenge/boxes */
+  static async completeBox(req, res) {
+    const { scope, today } = context(req);
+    return ApiResponse.created(res, 'Box completed successfully', await SpendwiseChallengeService.completeBox(scope, req.body, today));
   }
 }
 

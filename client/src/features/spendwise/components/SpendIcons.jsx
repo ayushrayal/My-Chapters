@@ -59,3 +59,12 @@ export const LoanIcon = (props) => (
     <path d="M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18" />
   </Icon>
 );
+
+export const ChallengeIcon = (props) => (
+  <Icon {...props}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+    <path d="M14 17.5l2.5 2.5L21 15" />
+  </Icon>
+);

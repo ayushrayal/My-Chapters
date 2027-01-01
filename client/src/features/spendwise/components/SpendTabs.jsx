@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom';
 import { BarChartIcon } from '../../../components/common/Icons.jsx';
-import { BanknoteIcon, IncomeIcon, LoanIcon, ReceiptIcon, SavingsIcon } from './SpendIcons.jsx';
+import { BanknoteIcon, ChallengeIcon, IncomeIcon, LoanIcon, ReceiptIcon, SavingsIcon } from './SpendIcons.jsx';
 
 const TABS = [
   { to: '/spendwise', label: 'Dashboard', icon: BarChartIcon },
@@ -8,7 +8,8 @@ const TABS = [
   { to: '/spendwise/expenses', label: 'Expenses', icon: ReceiptIcon },
   { to: '/spendwise/savings', label: 'Savings', icon: SavingsIcon },
   { to: '/spendwise/income', label: 'Additional Income', shortLabel: 'Income', icon: IncomeIcon },
-  { to: '/spendwise/loans', label: 'Loans & EMIs', shortLabel: 'Loans', icon: LoanIcon }
+  { to: '/spendwise/loans', label: 'Loans & EMIs', shortLabel: 'Loans', icon: LoanIcon },
+  { to: '/spendwise/challenge', label: '365-Day Challenge', shortLabel: '365 Days', icon: ChallengeIcon }
 ];
 
 export function SpendTabs() {

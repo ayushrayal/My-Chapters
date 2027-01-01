@@ -177,6 +177,25 @@ function formatSchedule(doc, clientTimeStr, clientDateStr) {
   };
 }
 
+/**
+ * The blocks and tasks of a day as a new day gets them: with ids of their own, and without any
+ * trace of what was completed or skipped.
+ */
+function copyPlan({ blocks, tasks }) {
+  const blockIds = new Map(blocks.map((block) => [block._id.toString(), new mongoose.Types.ObjectId()]));
+  return {
+    blocks: blocks.map((block) => ({ ...block, _id: blockIds.get(block._id.toString()) })),
+    tasks: tasks.map(({ blockId, title, description, notes }) => ({
+      _id: new mongoose.Types.ObjectId(),
+      blockId: blockIds.get(blockId.toString()),
+      title,
+      description,
+      notes,
+      status: DAYFLOW_TASK_STATUS.UPCOMING
+    }))
+  };
+}
+
 export class DayflowScheduleService {
   /**
    * Retrieves a schedule for a specific date in the user's Space.
@@ -443,6 +462,80 @@ export class DayflowScheduleService {
     }
 
     return results.length === 1 ? results[0] : results;
+  }
+
+  /**
+   * Assigns the plan of one day to any number of other days. Each of them becomes an independent
+   * schedule, and the source day, finished or not, is only read.
+   *
+   * Everything is checked before the first write. Days that already have a schedule are replaced
+   * only with `overwrite`, and finished days never are, also when that changes at the last moment.
+   * @param {string} today - YYYY-MM-DD on the user's calendar
+   */
+  static async reuseSchedule(spaceId, { sourceDate, targetDates, overwrite }, today) {
+    const spaceObjectId = new mongoose.Types.ObjectId(spaceId);
+    const dates = [...new Set(targetDates)].sort();
+    if (dates.includes(sourceDate)) throw AppError.badRequest('Choose days other than the one you are reusing');
+    if (dates[0] < today) throw AppError.badRequest('A schedule can be reused today or on a later day, not in the past');
+
+    const [source, existing] = await Promise.all([
+      DayflowSchedule.findOne({ spaceId: spaceObjectId, date: sourceDate }).lean(),
+      DayflowSchedule.find({ spaceId: spaceObjectId, date: { $in: dates } }, { date: 1, isFinished: 1, isRestDay: 1, templateId: 1, 'blocks._id': 1 })
+        .sort({ date: 1 })
+        .lean()
+    ]);
+    if (!source) throw AppError.notFound(`No schedule found for ${sourceDate}`);
+    if (source.isRestDay || source.blocks.length === 0) throw AppError.badRequest(`There is nothing to reuse on ${sourceDate}`);
+
+    const list = (days) => days.map((day) => day.date).join(', ');
+    const finished = existing.filter((day) => day.isFinished);
+    if (finished.length > 0) throw AppError.badRequest(`Finished days are permanently locked and cannot be modified (${list(finished)})`);
+    const taken = existing.filter((day) => day.isRestDay || day.templateId || day.blocks.length > 0);
+    if (taken.length > 0 && !overwrite) {
+      throw AppError.conflict(`A schedule already exists for ${list(taken)}. Confirm overwrite to replace it.`);
+    }
+
+    // A day that no longer matches is not updated, and inserting a second one fails on the unique index
+    const replaceable = {
+      isFinished: { $ne: true },
+      ...(!overwrite && { isRestDay: { $ne: true }, templateId: null, 'blocks.0': { $exists: false } })
+    };
+    try {
+      await DayflowSchedule.bulkWrite(
+        dates.map((date) => ({
+          updateOne: {
+            filter: { spaceId: spaceObjectId, date, ...replaceable },
+            update: {
+              $set: {
+                ...copyPlan(source),
+                templateId: source.templateId,
+                templateName: source.templateName,
+                isRestDay: false,
+                isFinished: false,
+                finishedAt: null
+              }
+            },
+            upsert: true
+          }
+        })),
+        { ordered: false }
+      );
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      throw AppError.conflict('One of these days was changed at the same moment. Please check your days and try again.');
+    }
+    return { sourceDate, dates };
+  }
+
+  /** The latest day a template was used on with tasks, so those can be reused. Null if there is none. */
+  static async getLastUse(spaceId, templateId) {
+    const day = await DayflowSchedule.findOne(
+      { spaceId: new mongoose.Types.ObjectId(spaceId), templateId, 'tasks.0': { $exists: true } },
+      { date: 1, 'tasks._id': 1 }
+    )
+      .sort({ updatedAt: -1 })
+      .lean();
+    return day && { date: day.date, taskCount: day.tasks.length };
   }
 
   /**

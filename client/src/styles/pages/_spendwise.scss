@@ -39,7 +39,7 @@
   }
 }
 
-// --- Section tabs: 3 x 2 on phones, one row from tablet up ---
+// --- Section tabs: three in a row on phones, one row from tablet up ---
 .spend-tabs {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -51,7 +51,7 @@
   box-shadow: $shadow-xs;
 
   @include respond-to('tablet') {
-    grid-template-columns: repeat(6, auto);
+    grid-template-columns: repeat(7, auto);
   }
 
   &__tab {
@@ -72,6 +72,26 @@
     @include mobile-only {
       gap: 4px;
       padding: 6px 4px;
+      font-size: $font-size-12;
+
+      // A last tab without neighbours takes its whole row, with room for the full name
+      &:last-child:nth-child(3n + 1) {
+        grid-column: 1 / -1;
+
+        .spend-tabs__full {
+          display: inline;
+        }
+
+        .spend-tabs__short {
+          display: none;
+        }
+      }
+    }
+
+    // Seven in a row need every pixel on a tablet
+    @media (min-width: #{$bp-tablet}) and (max-width: #{$bp-laptop - 1px}) {
+      gap: 4px;
+      padding: 6px 2px;
       font-size: $font-size-12;
     }
 
@@ -981,5 +1001,104 @@
 
   .alert__content {
     flex: 1;
+  }
+}
+
+// --- 365-Day Savings Challenge ---
+.challenge-progress {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  &__value {
+    flex-shrink: 0;
+    margin: 0;
+    font-family: $font-family-heading;
+    font-size: $font-size-28;
+    font-weight: $font-weight-extrabold;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .spend-progress {
+    flex: 1;
+    height: 20px;
+
+    &__fill {
+      background-color: $color-fresh-green;
+      transition: width 250ms ease-out;
+    }
+  }
+}
+
+.challenge-hint {
+  margin: 0 0 14px;
+  font-size: $font-size-14;
+  color: $color-ink-muted;
+}
+
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 10px;
+  }
+}
+
+.challenge-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: $border-navy;
+  border-radius: $radius-6;
+  background-color: $color-surface;
+  box-shadow: $shadow-xs;
+  color: $color-ink;
+  font-family: $font-family-heading;
+  font-size: $font-size-15;
+  font-weight: $font-weight-extrabold;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  transition: transform $transition-fast, box-shadow $transition-fast, background-color 200ms ease-out;
+
+  &:hover:not([aria-disabled='true']) {
+    transform: translate(-1px, -1px);
+    background-color: $color-accent-lime;
+    @include on-accent;
+    box-shadow: $shadow-sm;
+  }
+
+  &:active:not([aria-disabled='true']) {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &[aria-disabled='true'] {
+    cursor: default;
+  }
+
+  &--saving {
+    opacity: 0.55;
+  }
+
+  // Completed = pressed in
+  &--done {
+    background-color: $color-fresh-green;
+    box-shadow: none;
+    color: $color-on-fill;
   }
 }

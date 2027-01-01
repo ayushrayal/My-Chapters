@@ -1,5 +1,6 @@
 import { Navigate, useParams } from 'react-router-dom';
 import { PageContainer } from '../../../components/common/PageContainer.jsx';
+import { ChallengeSection } from '../components/ChallengeSection.jsx';
 import { DashboardSection } from '../components/DashboardSection.jsx';
 import { EntriesSection } from '../components/EntriesSection.jsx';
 import { LoansSection } from '../components/LoansSection.jsx';
@@ -15,7 +16,8 @@ const SECTIONS = {
   expenses: (today) => <EntriesSection key="expense" kind="expense" today={today} />,
   savings: (today) => <SavingsSection today={today} />,
   income: (today) => <EntriesSection key="income" kind="income" today={today} />,
-  loans: (today) => <LoansSection today={today} />
+  loans: (today) => <LoansSection today={today} />,
+  challenge: (today) => <ChallengeSection today={today} />
 };
 
 export function SpendWise() {

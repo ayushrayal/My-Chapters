@@ -1128,6 +1128,92 @@
   }
 }
 
+/* Choosing several days at once */
+.calendar-cell-square {
+  &--chosen,
+  &--chosen:hover {
+    border-color: $color-outline;
+    background: $color-accent-lime;
+    @include on-accent;
+
+    .calendar-cell-square__num {
+      color: $color-ink;
+      font-weight: 800;
+    }
+
+    .calendar-cell-square__dot--finished,
+    .calendar-cell-square__dot--scheduled {
+      background-color: $color-ink;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+.dayflow-reuse {
+  &__shortcuts,
+  &__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    @include mobile-only {
+      .btn {
+        min-height: 44px;
+      }
+    }
+  }
+
+  &__selection {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 40px;
+
+    p {
+      margin: 0;
+      font-size: $font-size-14;
+    }
+
+    span {
+      display: block;
+      color: $color-ink-muted;
+    }
+  }
+
+  &__conflict {
+    display: grid;
+    gap: 10px;
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__offer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+
+    p {
+      flex: 1 1 240px;
+      margin: 0;
+    }
+
+    .btn {
+      @include mobile-only {
+        min-height: 44px;
+      }
+    }
+  }
+}
+
 /* Tidy Legend Directly Under Calendar */
 .dayflow-calendar-legend-tidy {
   display: flex;

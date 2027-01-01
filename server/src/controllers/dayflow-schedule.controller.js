@@ -1,5 +1,6 @@
 import { DayflowScheduleService } from '../services/dayflow-schedule.service.js';
 import { ApiResponse } from '../utils/api-response.js';
+import { resolveUserToday } from '../utils/calendar-date.js';
 
 export class DayflowScheduleController {
   /**
@@ -66,6 +67,24 @@ export class DayflowScheduleController {
     );
 
     return ApiResponse.created(res, 'Template applied successfully', result);
+  }
+
+  /**
+   * POST /api/dayflow/schedule/reuse
+   * Assigns the blocks and tasks of one day to other days, where every task starts incomplete.
+   */
+  static async reuseSchedule(req, res) {
+    const result = await DayflowScheduleService.reuseSchedule(req.user.spaceId, req.body, resolveUserToday(req.query.clientDate));
+    return ApiResponse.created(res, 'Schedule assigned successfully', result);
+  }
+
+  /**
+   * GET /api/dayflow/schedule/last-use?templateId=
+   * The latest day a template was used on with tasks, or null.
+   */
+  static async getLastUse(req, res) {
+    const result = await DayflowScheduleService.getLastUse(req.user.spaceId, req.validatedQuery.templateId);
+    return ApiResponse.success(res, 'Last use retrieved successfully', result);
   }
 
   /**

@@ -37,6 +37,10 @@ export const spendwiseApi = {
   updateCategory: async (type, id, payload) => data(await api.patch(`/spendwise/categories/${type}/${id}`, payload, today())),
   deleteCategory: async (type, id) => data(await api.delete(`/spendwise/categories/${type}/${id}`)),
 
+  getChallenge: async (year) => data(await api.get('/spendwise/challenge', { params: { ...today().params, year } })),
+  /** Final: a box that is already completed is refused with 409. Returns the recalculated challenge. */
+  completeChallengeBox: async (year, number) => data(await api.post('/spendwise/challenge/boxes', { year, number }, today())),
+
   getLoans: async () => data(await api.get('/spendwise/loans', today())),
   createLoan: async (payload) => data(await api.post('/spendwise/loans', payload, today())),
   updateLoan: async (id, payload) => data(await api.patch(`/spendwise/loans/${id}`, payload, today())),

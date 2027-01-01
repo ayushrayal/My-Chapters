@@ -3,6 +3,7 @@ import {
   createEntryController,
   getMonthlySavings,
   SpendwiseCategoryController,
+  SpendwiseChallengeController,
   SpendwiseDashboardController,
   SpendwiseLoanController,
   SpendwiseSalaryController
@@ -63,6 +64,10 @@ function mountEntryRoutes(path, service, createSchema, updateSchema) {
 mountEntryRoutes('/expenses', expenseService, schemas.createEntrySchema, schemas.updateEntrySchema);
 mountEntryRoutes('/income', incomeService, schemas.createEntrySchema, schemas.updateEntrySchema);
 mountEntryRoutes('/savings', savingService, schemas.createSavingSchema, schemas.updateSavingSchema);
+
+// 365-Day Savings Challenge. A completed box is permanent, so there is no route to change or remove one.
+router.get('/challenge', validateQuery(schemas.challengeQuerySchema), asyncHandler(SpendwiseChallengeController.get));
+router.post('/challenge/boxes', validateBody(schemas.completeBoxSchema), asyncHandler(SpendwiseChallengeController.completeBox));
 
 // Loans and their payments
 router.get('/loans', asyncHandler(SpendwiseLoanController.list));

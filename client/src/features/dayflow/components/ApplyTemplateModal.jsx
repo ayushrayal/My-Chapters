@@ -5,6 +5,7 @@ import {
   PlusIcon
 } from '../../../components/common/Icons.jsx';
 import {
+  formatDisplayDate,
   getLocalDateString,
   getDateRangeArray
 } from '../../../utils/date-utils.js';
@@ -14,7 +15,9 @@ export function ApplyTemplateModal({
   template,
   currentDate,
   onClose,
-  onApply
+  onApply,
+  getLastUse,
+  onReuse
 }) {
   const [targetDate, setTargetDate] = useState('');
   const [applyRange, setApplyRange] = useState(false);
@@ -24,6 +27,7 @@ export function ApplyTemplateModal({
   const [error, setError] = useState('');
   const [showOverwriteConfirm, setShowOverwriteConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lastUse, setLastUse] = useState(null); // { date, taskCount }
 
   useEffect(() => {
     // Default to the user's currently selected date (or local today)
@@ -45,6 +49,21 @@ export function ApplyTemplateModal({
       setBlockTasks(initialMap);
     }
   }, [template, currentDate, isOpen]);
+
+  // Tasks belong to days, not to the template, so those of its latest day can be offered again
+  const templateId = template?._id || template?.id;
+  useEffect(() => {
+    setLastUse(null);
+    if (!isOpen || !templateId || !getLastUse) return undefined;
+    let isCurrent = true;
+    getLastUse(templateId).then(
+      (found) => isCurrent && setLastUse(found),
+      () => {} // only a shortcut: the tasks can still be typed
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [isOpen, templateId, getLastUse]);
 
   if (!isOpen || !template) return null;
 
@@ -216,6 +235,17 @@ export function ApplyTemplateModal({
                 Keep Existing (Cancel)
               </button>
             </div>
+          </div>
+        )}
+
+        {lastUse && (
+          <div className="dayflow-modal-card__warning-note dayflow-reuse__offer">
+            <p>
+              Last used on <strong>{formatDisplayDate(lastUse.date)}</strong> with {lastUse.taskCount} {lastUse.taskCount === 1 ? 'task' : 'tasks'}. No need to type them again.
+            </p>
+            <button type="button" className="btn btn--accent btn--sm" disabled={isSubmitting} onClick={() => onReuse(lastUse)}>
+              Reuse These Tasks
+            </button>
           </div>
         )}
 

@@ -65,6 +65,19 @@ export const dayflowApi = {
     return response.data?.data;
   },
 
+  /** payload: { sourceDate, targetDates, overwrite }. Returns { sourceDate, dates }. */
+  async reuseSchedule(payload) {
+    const { clientDate } = getClientTimeParams();
+    const response = await api.post('/dayflow/schedule/reuse', payload, { params: { clientDate } });
+    return response.data?.data;
+  },
+
+  /** The latest day a template was used on with tasks: { date, taskCount }, or null. */
+  async getLastUse(templateId) {
+    const response = await api.get('/dayflow/schedule/last-use', { params: { templateId } });
+    return response.data?.data || null;
+  },
+
   async moveSchedule(payload) {
     const { clientTime, clientDate } = getClientTimeParams();
     const response = await api.post('/dayflow/schedule/move', payload, {

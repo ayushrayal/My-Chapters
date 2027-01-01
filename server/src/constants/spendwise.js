@@ -44,4 +44,8 @@ export const BUDGET_STATUS = {
 // Usage from which a budget is shown as close to its limit
 export const BUDGET_WARNING_PERCENT = 80;
 
+// 365-Day Savings Challenge: boxes 1 to 365 in every year, also in a leap year. Box n is worth ₹n.
+export const CHALLENGE_BOXES = 365;
+export const CHALLENGE_TOTAL = (CHALLENGE_BOXES * (CHALLENGE_BOXES + 1)) / 2; // ₹66,795
+
 export const MAX_AMOUNT = 1_000_000_000;

@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { DayflowScheduleController } from '../controllers/dayflow-schedule.controller.js';
 import { requireAuth } from '../middleware/auth.middleware.js';
-import { validateBody, validateParams } from '../middleware/validate.middleware.js';
+import { validateBody, validateParams, validateQuery } from '../middleware/validate.middleware.js';
 import {
   saveScheduleSchema,
   applyTemplateSchema,
+  reuseScheduleSchema,
+  lastUseQuerySchema,
   moveScheduleSchema,
   restDaySchema,
   finishDaySchema,
@@ -32,6 +34,18 @@ router.post(
   '/apply-template',
   validateBody(applyTemplateSchema),
   asyncHandler(DayflowScheduleController.applyTemplate)
+);
+
+router.post(
+  '/reuse',
+  validateBody(reuseScheduleSchema),
+  asyncHandler(DayflowScheduleController.reuseSchedule)
+);
+
+router.get(
+  '/last-use',
+  validateQuery(lastUseQuerySchema),
+  asyncHandler(DayflowScheduleController.getLastUse)
 );
 
 router.post(

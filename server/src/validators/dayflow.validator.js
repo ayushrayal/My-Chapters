@@ -222,6 +222,23 @@ export const applyTemplateSchema = z.object({
   tasks: z.array(taskInputSchema).optional().default([])
 });
 
+const calendarDate = (label) =>
+  z
+    .string({ error: `${label} is required` })
+    .regex(dateRegex, `${label} must be formatted as YYYY-MM-DD`)
+    .refine((value) => new Date(`${value}T00:00:00Z`).toJSON()?.slice(0, 10) === value, { message: `${label} must be a valid calendar date` });
+
+// As many target dates as wanted
+export const reuseScheduleSchema = z.object({
+  sourceDate: calendarDate('Source date'),
+  targetDates: z.array(calendarDate('Target date'), { error: 'Target dates are required' }).min(1, 'Choose at least one date'),
+  overwrite: z.boolean().optional().default(false)
+});
+
+export const lastUseQuerySchema = z.object({
+  templateId: z.string({ error: 'Template ID is required' }).regex(objectIdRegex, 'Invalid template ID format')
+});
+
 export const moveScheduleSchema = z.object({
   sourceDate: z
     .string({ required_error: 'Source date is required' })
