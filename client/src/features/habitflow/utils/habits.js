@@ -46,19 +46,15 @@ export const dateAt = (year, index) => new Date(Date.UTC(year, 0, 1 + index)).to
 export const stateOn = (habit, date) => habit.days[dayIndex(date)];
 
 export const isRecorded = (state) => state === DAY.SUCCESSFUL || state === DAY.UNSUCCESSFUL;
-/** True for a day that can hold a check-in now: scheduled, started, and not in the future. */
-export const isOpen = (state) => isRecorded(state) || state === DAY.PENDING || state === DAY.UNRECORDED;
-
-export function resultOf(state) {
-  if (state === DAY.SUCCESSFUL) return 'SUCCESSFUL';
-  return state === DAY.UNSUCCESSFUL ? 'UNSUCCESSFUL' : null;
-}
+/** True for a day that can still get its one check-in: scheduled, arrived, and without one so far. */
+export const needsCheckIn = (state) => state === DAY.PENDING || state === DAY.UNRECORDED;
 
 /** A day's state in words, in the language of the habit's type. */
 export function describeState(type, state) {
-  const result = resultOf(state);
-  if (result) return HABIT_TYPES[type].results[result];
+  const { results } = HABIT_TYPES[type];
   return {
+    [DAY.SUCCESSFUL]: results.SUCCESSFUL,
+    [DAY.UNSUCCESSFUL]: results.UNSUCCESSFUL,
     [DAY.UNRECORDED]: 'Unrecorded',
     [DAY.PENDING]: 'Open today',
     [DAY.UPCOMING]: 'Still to come',
@@ -86,6 +82,10 @@ export function unrecordedDates(habits, year) {
   }
   return [...indexes].sort((a, b) => b - a).map((index) => dateAt(year, index));
 }
+
+/** Dates of a habit's year with a saved check-in, newest first. */
+export const recordedDates = ({ days, year }) =>
+  [...days].flatMap((state, index) => (isRecorded(state) ? [dateAt(year, index)] : [])).reverse();
 
 /** The date of a habit's first check-in this year, or null. */
 export function firstRecorded(habit) {

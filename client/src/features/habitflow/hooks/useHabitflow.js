@@ -38,8 +38,8 @@ export function useHabitActions(today) {
         return await change();
       } catch (error) {
         const failure = parseApiError(error);
-        // Deleted in another tab, or the year ended meanwhile: show how things are now
-        if ([403, 404].includes(failure.status)) reload();
+        // Deleted or already checked in from another tab, or the year ended meanwhile: show how things are now
+        if ([403, 404, 409].includes(failure.status)) reload();
         throw failure;
       }
     };
@@ -60,7 +60,6 @@ export function useHabitActions(today) {
         return habit;
       },
       saveCheckIn: (id, date, values) => store(() => habitflowApi.saveCheckIn(id, date, values)),
-      clearCheckIn: (id, date) => store(() => habitflowApi.clearCheckIn(id, date)),
       deleteHabit: async (id, history) => {
         const result = await run(() => habitflowApi.deleteHabit(id, history));
         reload();

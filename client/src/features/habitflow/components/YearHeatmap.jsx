@@ -9,28 +9,10 @@ const longDate = (date) => formatDisplayDate(date, { weekday: 'short', month: 's
 function Months({ months }) {
   return months.map(({ name, column }) => (
     <span key={name} className="habit-map__month" style={{ gridColumnStart: column }} aria-hidden="true">
-      {name[0]}
-      <span>{name.slice(1)}</span>
+      {name}
     </span>
   ));
 }
-
-/** The year at a glance, always as wide as its card. For looking only: the habit's page has the days. */
-export const YearMap = memo(function YearMap({ year, days, today, label }) {
-  const { offset, columns, months } = gridOf(year);
-  return (
-    <div className="habit-map habit-map--glance" role="img" aria-label={label} style={{ '--columns': columns }}>
-      <Months months={months} />
-      {[...days].map((state, index) => (
-        <span
-          key={index}
-          className={`habit-cell habit-cell--${state} ${dateAt(year, index) === today ? 'habit-cell--today' : ''}`}
-          style={{ gridColumnStart: Math.floor((offset + index) / 7) + 1, gridRowStart: ((offset + index) % 7) + 2 }}
-        />
-      ))}
-    </div>
-  );
-});
 
 const DayButtons = memo(function DayButtons({ habit, today, cursor }) {
   const { offset } = gridOf(habit.year);
@@ -103,7 +85,7 @@ export function YearHeatmap({ habit, today, onSelect }) {
       </div>
       <div ref={scrollRef} className="habit-heatmap__scroll" onScroll={hideTip}>
         <div
-          className="habit-map habit-map--days"
+          className="habit-map"
           role="group"
           aria-label={`${habit.name} in ${year}, one square per day`}
           style={{ '--columns': grid.columns }}

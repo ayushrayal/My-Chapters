@@ -63,16 +63,18 @@ export function HabitFlow() {
         <SectionState query={query}>
           {!isCurrent && <ReadOnlyNotice year={year} />}
           {isCurrent && habits.length > 0 && (
-            <DayPanel key={year} habits={habits} year={year} today={today} onSave={(id, date, values) => actions.saveCheckIn(id, date, values)} />
+            <DayPanel key={year} habits={habits} year={year} today={today} onSave={actions.saveCheckIn} />
           )}
           {habits.length > 0 && (
             <section className="habit-overview" aria-labelledby="habit-overview-title">
               <h2 id="habit-overview-title" className="habit-overview__title">
                 {isCurrent ? `${year} so far` : year}
               </h2>
-              {habits.map((habit) => (
-                <HabitCard key={habit.id} habit={habit} today={today} to={`/habitflow/habits/${habit.id}${isCurrent ? '' : `/${year}`}`} />
-              ))}
+              <div className="habit-overview__cards">
+                {habits.map((habit) => (
+                  <HabitCard key={habit.id} habit={habit} today={today} to={`/habitflow/habits/${habit.id}${isCurrent ? '' : `/${year}`}`} />
+                ))}
+              </div>
             </section>
           )}
           {data && habits.length === 0 && (

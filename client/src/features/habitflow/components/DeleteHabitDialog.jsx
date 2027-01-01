@@ -50,7 +50,7 @@ export function DeleteHabitDialog({ habit, today, onDelete, onClose }) {
         </>
       }
     >
-      <p className="habit-state__note">The habit and its {year} check-ins are deleted. This cannot be undone. What about its history?</p>
+      <p className="habit-note">The habit and its {year} check-ins are deleted. This cannot be undone. What about its history?</p>
       <div className="habit-history" role="radiogroup" aria-label="Earlier years">
         {[
           ['keep', `Keep ${closed}`, 'Still there when you look back, read-only'],

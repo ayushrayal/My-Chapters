@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateAt, dayIndex, describeState, describeWeekdays, firstRecorded, formatRate, gridOf, isOpen, unrecordedDates } from '../utils/habits.js';
+import { dateAt, dayIndex, describeState, describeWeekdays, firstRecorded, formatRate, gridOf, needsCheckIn, recordedDates, unrecordedDates } from '../utils/habits.js';
 
 describe('HabitFlow helpers', () => {
   it('finds a date in the year and back, also in a leap year', () => {
@@ -20,7 +20,7 @@ describe('HabitFlow helpers', () => {
     expect(['S', 'F'].map((state) => describeState('BUILD', state))).toEqual(['Done', 'Not Done']);
     expect(['S', 'F'].map((state) => describeState('QUIT', state))).toEqual(['Avoided', 'Did It']);
     expect(describeState('QUIT', 'U')).toBe('Unrecorded');
-    expect([...'SFPUCNX'].filter(isOpen).join('')).toBe('SFPU');
+    expect([...'SFPUCNX'].filter(needsCheckIn).join('')).toBe('PU');
   });
 
   it('shows 0% and 100% only when they are exact', () => {
@@ -33,5 +33,6 @@ describe('HabitFlow helpers', () => {
     expect(unrecordedDates([{ days: 'SUUP' }, { days: 'XUSP' }], 2027)).toEqual(['2027-01-03', '2027-01-02']);
     expect(firstRecorded({ year: 2027, days: 'XUFS' })).toBe('2027-01-03');
     expect(firstRecorded({ year: 2027, days: 'XUP' })).toBe(null);
+    expect(recordedDates({ year: 2027, days: 'SUFNS' })).toEqual(['2027-01-05', '2027-01-03', '2027-01-01']);
   });
 });

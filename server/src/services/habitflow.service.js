@@ -125,40 +125,31 @@ export class HabitflowService {
     return { id, isHistoryKept: false };
   }
 
-  // --- Check-ins ---
-
-  static async findHabitForDay(scope, id, date, today) {
-    const habit = await HabitflowService.findActiveHabit(scope, id);
-    if (yearOf(date) < yearOf(today)) throw AppError.forbidden(`${yearOf(date)} has ended, so its check-ins can no longer be changed`);
-    return habit;
-  }
-
-  /** Records a day, or corrects it. Saving the same date again updates its one check-in. */
+  /**
+   * Records a day, once. A saved check-in is permanent: nothing in the app updates or removes it,
+   * apart from deleting its habit. The unique index decides, so this also holds for two saves at
+   * the same moment.
+   */
   static async saveCheckIn(scope, id, date, { result, reason }, today) {
-    const habit = await HabitflowService.findHabitForDay(scope, id, date, today);
+    const habit = await HabitflowService.findActiveHabit(scope, id);
+    if (yearOf(date) < yearOf(today)) throw AppError.forbidden(`${yearOf(date)} has ended, so check-ins can no longer be added to it`);
     if (date > today) throw invalid('date', 'This day has not come yet');
     if (date < habit.startDate) throw invalid('date', `This habit starts on ${habit.startDate}`);
     if (!isScheduled(habit, date)) throw invalid('date', 'This habit is not scheduled on that day');
 
-    const key = { habitId: habit._id, date };
-    const change = {
-      $set: { result, reason: result === CHECK_IN_RESULT.UNSUCCESSFUL ? reason : '' },
-      $setOnInsert: { ...scope, year: yearOf(date) }
-    };
-    const save = () => HabitCheckIn.updateOne(key, change, { upsert: true, runValidators: true });
     try {
-      await save();
+      await HabitCheckIn.create({
+        ...scope,
+        habitId: habit._id,
+        year: yearOf(date),
+        date,
+        result,
+        reason: result === CHECK_IN_RESULT.UNSUCCESSFUL ? reason : ''
+      });
     } catch (error) {
-      if (!isDuplicateKey(error)) throw error;
-      await save(); // two first saves at the same moment: the other one created it
+      if (isDuplicateKey(error)) throw AppError.conflict('This check-in is already saved and can no longer be changed');
+      throw error;
     }
-    return HabitflowService.describe(habit, today);
-  }
-
-  /** Takes a check-in back. The day is unrecorded again. */
-  static async clearCheckIn(scope, id, date, today) {
-    const habit = await HabitflowService.findHabitForDay(scope, id, date, today);
-    await HabitCheckIn.deleteOne({ habitId: habit._id, date });
     return HabitflowService.describe(habit, today);
   }
 }

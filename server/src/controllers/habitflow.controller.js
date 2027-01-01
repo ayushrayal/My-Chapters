@@ -40,11 +40,4 @@ export class HabitflowController {
     const data = await HabitflowService.saveCheckIn(scope, req.params.id, req.params.date, req.body, today);
     return ApiResponse.success(res, 'Check-in saved successfully', data);
   }
-
-  /** DELETE /api/habitflow/habits/:id/check-ins/:date */
-  static async clearCheckIn(req, res) {
-    const { scope, today } = context(req);
-    const data = await HabitflowService.clearCheckIn(scope, req.params.id, req.params.date, today);
-    return ApiResponse.success(res, 'Check-in removed successfully', data);
-  }
 }

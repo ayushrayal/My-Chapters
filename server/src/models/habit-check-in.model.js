@@ -5,6 +5,7 @@ import { dateField, ownerFields } from './spendwise-fields.js';
 /**
  * The result of one habit on one day of the user's own calendar. `year` is the tracking period it
  * belongs to. Days without a check-in are not stored, and streaks and totals never are.
+ * A saved check-in is permanent, so its result and reason are immutable.
  */
 const habitCheckInSchema = new mongoose.Schema(
   {
@@ -15,10 +16,12 @@ const habitCheckInSchema = new mongoose.Schema(
     result: {
       type: String,
       required: [true, 'Result is required'],
+      immutable: true,
       enum: { values: CHECK_IN_RESULT_VALUES, message: 'Invalid result: {VALUE}' }
     },
     reason: {
       type: String,
+      immutable: true,
       trim: true,
       maxlength: [500, 'Reason cannot exceed 500 characters'],
       default: ''

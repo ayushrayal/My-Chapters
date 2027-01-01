@@ -20,8 +20,7 @@ router.post('/habits', validateBody(schemas.createHabitSchema), asyncHandler(Hab
 router.patch('/habits/:id', validId, validateBody(schemas.updateHabitSchema), asyncHandler(HabitflowController.updateHabit));
 router.delete('/habits/:id', validId, validateQuery(schemas.deleteQuerySchema), asyncHandler(HabitflowController.deleteHabit));
 
-// Daily check-ins: one per habit and date, so saving again corrects it
+// Daily check-ins: one per habit and date, and permanent. There is no route to change or remove one.
 router.put('/habits/:id/check-ins/:date', validDay, validateBody(schemas.checkInSchema), asyncHandler(HabitflowController.saveCheckIn));
-router.delete('/habits/:id/check-ins/:date', validDay, asyncHandler(HabitflowController.clearCheckIn));
 
 export default router;

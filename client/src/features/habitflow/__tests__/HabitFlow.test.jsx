@@ -52,6 +52,8 @@ const open = (path = '/habitflow') =>
   );
 const heading = (name) => screen.findByRole('heading', { name }, { timeout: 4000 });
 const row = (name) => within(screen.getByRole('region', { name: /today|january/i })).getByText(name).closest('li');
+const pending = () => screen.queryAllByRole('group', { name: /^Result for/ }).map((group) => group.getAttribute('aria-label').replace('Result for ', ''));
+const card = (name) => screen.getAllByRole('article').find((item) => within(item).queryByRole('heading', { name }));
 const button = (name, container = document.body) => within(container).getByRole('button', { name });
 
 describe('HabitFlow', () => {
@@ -82,38 +84,50 @@ describe('HabitFlow', () => {
       expect(screen.queryByRole('dialog')).toBeNull();
     });
 
-    it('records a success with one tap, without asking for a reason', async () => {
+    it('saves a success in two steps, then closes the form and shows the result on the card', async () => {
       const user = userEvent.setup();
-      vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue(habit({ days: 'SSSSUUUS' }));
+      let finish;
+      vi.spyOn(habitflowApi, 'saveCheckIn').mockReturnValue(new Promise((resolve) => (finish = resolve)));
       open();
       await heading('Today');
+      expect(screen.queryByRole('button', { name: 'Save check-in' })).toBeNull();
       await user.click(button('Done', row('Daily Walking')));
-      expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h1', TODAY, { result: 'SUCCESSFUL', reason: undefined });
-      expect(await screen.findByText('1 of 2 checked in')).toBeDefined();
-      expect(button('Done', row('Daily Walking')).getAttribute('aria-pressed')).toBe('true');
+      expect(habitflowApi.saveCheckIn).not.toHaveBeenCalled();
       expect(within(row('Daily Walking')).queryByRole('textbox')).toBeNull();
+      expect(within(row('Daily Walking')).getByText('A saved check-in cannot be changed.')).toBeDefined();
+
+      await user.click(button('Save check-in', row('Daily Walking')));
+      expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h1', TODAY, { result: 'SUCCESSFUL', reason: '' });
+      expect(button('Done', row('Daily Walking')).disabled).toBe(true); // locked while it is on its way
+      finish(habit({ days: 'SSSSUUUS' }));
+
+      expect(await screen.findByText('1 of 2 checked in')).toBeDefined();
+      expect(pending()).toEqual(['Avoid Alcohol']);
+      expect(within(card('Daily Walking')).getByText('5 Done')).toBeDefined();
+      expect(within(card('Daily Walking')).getByText('Done')).toBeDefined();
+      expect(within(card('Daily Walking')).queryAllByRole('button')).toEqual([]);
     });
 
-    it('offers one optional reason after an unsuccessful day, and can be corrected', async () => {
+    it('asks for an optional reason before an unsuccessful day is saved', async () => {
       const user = userEvent.setup();
-      vi.spyOn(habitflowApi, 'saveCheckIn')
-        .mockResolvedValueOnce(alcohol({ days: 'SSSSUUUF' }))
-        .mockResolvedValueOnce(alcohol({ days: 'SSSSUUUF', reasons: { [TODAY]: 'Friends' } }))
-        .mockResolvedValueOnce(alcohol({ days: 'SSSSUUUS' }));
+      vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue(alcohol({ days: 'SSSSUUUF', reasons: { [TODAY]: 'Friends' } }));
       open();
       await heading('Today');
-      await user.click(button('Did It', row('Avoid Alcohol')));
-      await user.type(await screen.findByLabelText(/Why did you do it\?/), 'Friends');
-      await user.click(button('Save', row('Avoid Alcohol')));
-      expect(habitflowApi.saveCheckIn).toHaveBeenLastCalledWith('h2', TODAY, { result: 'UNSUCCESSFUL', reason: 'Friends' });
-      expect(await within(row('Avoid Alcohol')).findByText('Saved')).toBeDefined();
-
       await user.click(button('Avoided', row('Avoid Alcohol')));
-      await waitFor(() => expect(screen.queryByLabelText(/Why did you do it\?/)).toBeNull());
-      expect(habitflowApi.saveCheckIn).toHaveBeenLastCalledWith('h2', TODAY, { result: 'SUCCESSFUL', reason: undefined });
+      expect(screen.queryByLabelText(/Why did you do it\?/)).toBeNull();
+      await user.click(button('Did It', row('Avoid Alcohol'))); // still only a choice
+      await user.type(screen.getByLabelText(/Why did you do it\?/), ' Friends ');
+      await user.click(button('Save check-in', row('Avoid Alcohol')));
+      expect(habitflowApi.saveCheckIn).toHaveBeenCalledTimes(1);
+      expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h2', TODAY, { result: 'UNSUCCESSFUL', reason: 'Friends' });
+
+      await waitFor(() => expect(pending()).toEqual(['Daily Walking']));
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(within(card('Avoid Alcohol')).getByText('Did It')).toBeDefined();
+      expect(within(card('Avoid Alcohol')).getByText('Friends')).toBeDefined();
     });
 
-    it('goes back to a forgotten day and records it on that date', async () => {
+    it('goes back to a forgotten day, records it on that date and locks it', async () => {
       const user = userEvent.setup();
       vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue(habit({ days: 'SSSSSUUP' }));
       open();
@@ -121,13 +135,34 @@ describe('HabitFlow', () => {
       expect(screen.getByText('3 earlier days to fill in')).toBeDefined();
       await user.click(button('Jan 5'));
       await heading('Tuesday, January 5');
-      expect(within(row('Daily Walking')).getByText('Unrecorded')).toBeDefined();
       await user.click(button('Done', row('Daily Walking')));
-      expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h1', '2027-01-05', { result: 'SUCCESSFUL', reason: undefined });
+      await user.click(button('Save check-in', row('Daily Walking')));
+      expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h1', '2027-01-05', { result: 'SUCCESSFUL', reason: '' });
+      await heading('Saved check-ins');
+      expect(pending()).toEqual(['Avoid Alcohol']);
+      expect(within(row('Daily Walking')).getByText('Done')).toBeDefined();
+      expect(within(row('Daily Walking')).queryAllByRole('button')).toEqual([]);
+
       await user.click(button('Previous day'));
       await heading('Monday, January 4');
+      expect(pending()).toEqual([]);
       await user.click(button('Back to today'));
       expect(button('Next day').disabled).toBe(true);
+    });
+
+    it('shows a check-in that was saved elsewhere instead of changing it', async () => {
+      const user = userEvent.setup();
+      vi.spyOn(habitflowApi, 'saveCheckIn').mockRejectedValue({
+        response: { status: 409, data: { message: 'This check-in is already saved and can no longer be changed' } }
+      });
+      open();
+      await heading('Today');
+      habitflowApi.getYear.mockResolvedValue(yearOf([habit(), alcohol({ days: 'SSSSUUUF' })]));
+      await user.click(button('Avoided', row('Avoid Alcohol')));
+      await user.click(button('Save check-in', row('Avoid Alcohol')));
+      expect(await screen.findByText(/already saved/)).toBeDefined();
+      await waitFor(() => expect(pending()).toEqual(['Daily Walking']));
+      expect(within(card('Avoid Alcohol')).getByText('Did It')).toBeDefined();
     });
 
     it('says when everything is done, and which habits have the day off', async () => {
@@ -135,17 +170,22 @@ describe('HabitFlow', () => {
       open();
       await heading('Today');
       expect(screen.getByText('All checked in for today.')).toBeDefined();
+      expect(pending()).toEqual([]);
+      expect(screen.queryByRole('heading', { name: 'Pending check-ins' })).toBeNull();
       expect(screen.getByText('Not scheduled:').parentElement.textContent).toBe('Not scheduled: Avoid Alcohol');
     });
 
-    it('keeps the day open and says so when saving fails', async () => {
+    it('keeps the form and what was typed when saving fails', async () => {
       const user = userEvent.setup();
       vi.spyOn(habitflowApi, 'saveCheckIn').mockRejectedValue({ code: 'ERR_NETWORK', message: 'Network Error' });
       open();
       await heading('Today');
-      await user.click(button('Done', row('Daily Walking')));
+      await user.click(button('Not Done', row('Daily Walking')));
+      await user.type(screen.getByLabelText(/Why didn't you do it\?/), 'Rain');
+      await user.click(button('Save check-in', row('Daily Walking')));
       expect(await screen.findByText('Not saved for Jan 8')).toBeDefined();
-      expect(button('Done', row('Daily Walking')).getAttribute('aria-pressed')).toBe('false');
+      expect(screen.getByLabelText(/Why didn't you do it\?/).value).toBe('Rain');
+      expect(button('Save check-in', row('Daily Walking')).disabled).toBe(false);
     });
   });
 
@@ -197,16 +237,24 @@ describe('HabitFlow', () => {
   describe("a habit's page", () => {
     const cell = (date) => document.querySelector(`[data-date="${date}"]`);
 
-    it('is opened from the overview, where every habit has its own figures', async () => {
+    it('is opened from the card of its habit, and only there has the heatmap', async () => {
       const user = userEvent.setup();
       habitflowApi.getYear.mockResolvedValue(yearOf([habit({ days: 'SSSFUUUP' }), alcohol()]));
       open();
       await heading('Today');
       const cards = screen.getAllByRole('article');
-      expect(cards.map((card) => within(card).getByText('Success').nextSibling.textContent)).toEqual(['75%', '100%']);
-      expect(within(cards[0]).getByRole('img', { name: 'Daily Walking in 2027. Days done: 3. Days not done: 1. Unrecorded: 3.' })).toBeDefined();
-      await user.click(within(cards[0]).getByRole('link', { name: 'Daily Walking' }));
+      expect(cards.map((item) => within(item).getByRole('heading').textContent)).toEqual(['Daily Walking', 'Avoid Alcohol']);
+      expect(cards.map((item) => within(item).getByText('Success').nextSibling.textContent)).toEqual(['75%', '100%']);
+      expect(cards.map((item) => within(item).getByText('Current streak').nextSibling.textContent)).toEqual(['2', '2']);
+      expect(cards.map((item) => within(item).getAllByRole('listitem').map((entry) => entry.textContent))).toEqual([
+        ['3 Done', '1 Not Done', '3 Unrecorded'],
+        ['4 Avoided', '0 Did It', '3 Unrecorded']
+      ]);
+      expect(document.querySelector('.habit-map')).toBeNull();
+      await user.click(within(cards[1]).getByRole('link', { name: 'View Details of Avoid Alcohol' }));
       await heading('2027, day by day');
+      expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Avoid Alcohol');
+      expect(document.querySelectorAll('[data-date]')).toHaveLength(365);
     });
 
     it('has a square for every day, with its own colour for each state', async () => {
@@ -231,12 +279,11 @@ describe('HabitFlow', () => {
       expect(rows.map((item) => [...item.cells].map((entry) => entry.textContent))).toEqual([['Jan', '', '4', '0', '3', '100%']]);
     });
 
-    it('opens a day to add a check-in, and another to correct or remove one', async () => {
+    it('opens a day to add a missing check-in, and a saved one to read only', async () => {
       const user = userEvent.setup();
       const first = alcohol({ days: 'SFUUSSSP', reasons: { '2027-01-02': 'Friends' } });
       habitflowApi.getYear.mockResolvedValue(yearOf([first]));
-      vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue(first);
-      vi.spyOn(habitflowApi, 'clearCheckIn').mockResolvedValue(alcohol({ days: 'SUUUSSSP' }));
+      vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue({ ...first, days: 'SFSUSSSP'.padEnd(365, 'C') });
       open('/habitflow/habits/h2');
       await heading('Avoid Alcohol');
 
@@ -250,11 +297,40 @@ describe('HabitFlow', () => {
       expect(habitflowApi.saveCheckIn).toHaveBeenCalledWith('h2', '2027-01-03', { result: 'SUCCESSFUL', reason: '' });
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 
-      await user.click(cell('2027-01-02'));
-      expect(screen.getByLabelText(/Why did you do it\?/).value).toBe('Friends');
-      await user.click(button('Remove this check-in'));
-      expect(habitflowApi.clearCheckIn).toHaveBeenCalledWith('h2', '2027-01-02');
-      await waitFor(() => expect(cell('2027-01-02').classList.contains('habit-cell--U')).toBe(true));
+      for (const [date, result] of [['2027-01-03', 'Avoided'], ['2027-01-02', 'Did It']]) {
+        await user.click(cell(date));
+        const saved = screen.getByRole('dialog');
+        expect(within(saved).getByText(result)).toBeDefined();
+        expect(within(saved).getAllByRole('button').map((item) => item.textContent)).toEqual(['×', 'Close']);
+        expect(within(saved).queryByRole('textbox')).toBeNull();
+        if (date === '2027-01-02') expect(within(saved).getByText('Friends')).toBeDefined();
+        await user.click(button('Close', saved));
+      }
+    });
+
+    it('lists the saved check-ins with their reasons, newest first', async () => {
+      const user = userEvent.setup();
+      habitflowApi.getYear.mockResolvedValue(yearOf([alcohol({ days: 'SFUFSSSS', reasons: { '2027-01-02': 'Friends' } })]));
+      open('/habitflow/habits/h2');
+      const history = (await heading('Check-in history')).closest('section');
+      const entries = () => within(history).getAllByRole('listitem').map((item) => item.textContent);
+      expect(entries()).toHaveLength(7);
+      expect(entries()[0]).toMatch(/^Fri, Jan 8Avoided/);
+      await user.click(within(history).getByRole('radio', { name: /Did It/ }));
+      expect(entries()).toHaveLength(2);
+      expect(entries()[1]).toMatch(/^Sat, Jan 2Did It.*Friends$/);
+    });
+
+    it("shows today's form until it is saved, then only the result", async () => {
+      const user = userEvent.setup();
+      vi.spyOn(habitflowApi, 'saveCheckIn').mockResolvedValue(habit({ days: 'SSSSUUUF', reasons: { [TODAY]: 'Rain' } }));
+      open('/habitflow/habits/h1');
+      const section = await screen.findByRole('region', { name: "Today's check-in" }, { timeout: 4000 });
+      await user.click(button('Not Done', section));
+      await user.click(button('Save check-in', section));
+      expect(await within(section).findByText('Rain')).toBeDefined();
+      expect(within(section).queryAllByRole('button')).toEqual([]);
+      expect(within(section).queryByRole('textbox')).toBeNull();
     });
 
     it('explains days that cannot be recorded', async () => {
@@ -281,17 +357,43 @@ describe('HabitFlow', () => {
       expect(document.activeElement).toBe(cell(dateAt(YEAR, dayIndex(TODAY) - 5)));
     });
 
-    it('edits only what has changed, and keeps the type once days are recorded', async () => {
+    it('edits only the description once a check-in is saved', async () => {
       const user = userEvent.setup();
-      vi.spyOn(habitflowApi, 'updateHabit').mockResolvedValue(habit({ name: 'Evening Walk' }));
+      vi.spyOn(habitflowApi, 'updateHabit')
+        .mockRejectedValueOnce({ code: 'ERR_NETWORK', message: 'Network Error' })
+        .mockResolvedValue(habit({ description: 'Around the lake' }));
+      open('/habitflow/habits/h1');
+      await heading('Daily Walking');
+      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+
+      await user.click(button('Edit description'));
+      await user.type(screen.getByLabelText(/Description/), 'Something else');
+      await user.click(button('Cancel'));
+      expect(screen.getByText('No description yet')).toBeDefined();
+      expect(habitflowApi.updateHabit).not.toHaveBeenCalled();
+
+      await user.click(button('Edit description'));
+      await user.type(screen.getByLabelText(/Description/), ' Around the lake ');
+      await user.click(button('Save'));
+      expect(await screen.findByText(/Cannot connect to the server/)).toBeDefined();
+      habitflowApi.getYear.mockResolvedValue(yearOf([habit({ description: 'Around the lake' })]));
+      await user.click(button('Save'));
+      expect(habitflowApi.updateHabit).toHaveBeenLastCalledWith('h1', { description: 'Around the lake' });
+      await waitFor(() => expect(screen.queryByRole('textbox')).toBeNull());
+      expect(screen.getByText('Around the lake')).toBeDefined();
+    });
+
+    it('can be set up freely before its first check-in', async () => {
+      const user = userEvent.setup();
+      habitflowApi.getYear.mockResolvedValue(yearOf([habit({ days: 'UUUUUUUP' })]));
+      vi.spyOn(habitflowApi, 'updateHabit').mockResolvedValue(habit({ days: 'UUUUUUUP', name: 'Evening Walk' }));
       open('/habitflow/habits/h1');
       await heading('Daily Walking');
       await user.click(button('Edit'));
-      expect(screen.getByRole('radio', { name: /Quit/ }).disabled).toBe(true);
       await user.clear(screen.getByLabelText(/Habit name/));
       await user.type(screen.getByLabelText(/Habit name/), 'Evening Walk');
       await user.click(button('Save changes'));
-      expect(habitflowApi.updateHabit).toHaveBeenCalledWith('h1', { name: 'Evening Walk', description: '', startDate: '2027-01-01' });
+      expect(habitflowApi.updateHabit).toHaveBeenCalledWith('h1', { name: 'Evening Walk', description: '', type: 'BUILD', startDate: '2027-01-01' });
     });
 
     it('asks before deleting', async () => {
@@ -345,12 +447,12 @@ describe('HabitFlow', () => {
       const user = userEvent.setup();
       open('/habitflow/habits/h1/2026');
       await heading('2026, day by day');
-      expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+      expect(screen.queryByRole('button', { name: /^Edit/ })).toBeNull();
       await user.click(document.querySelector('[data-date="2026-01-01"]'));
       const dialog = screen.getByRole('dialog');
       expect(within(dialog).getByText('Not Done')).toBeDefined();
       expect(within(dialog).getByText('Busy schedule')).toBeDefined();
-      expect(within(dialog).queryByRole('button', { name: 'Save changes' })).toBeNull();
+      expect(within(dialog).queryByRole('button', { name: 'Save check-in' })).toBeNull();
     });
 
     it('a year that has not started leads back to this one', async () => {

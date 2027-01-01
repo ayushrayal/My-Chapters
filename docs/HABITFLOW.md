@@ -2,7 +2,7 @@
 
 Daily tracking of habits to **build** (walking, reading) and habits to **quit** (alcohol, smoking), one calendar year at a time.
 
-- Pages: `/habitflow` (daily check-in and overview), `/habitflow/:year` (earlier years), `/habitflow/habits/:id/:year?` (one habit)
+- Pages: `/habitflow` (daily check-in and a card per habit), `/habitflow/:year` (earlier years), `/habitflow/habits/:id/:year?` (one habit: heatmap, figures, months and history)
 - Client: `client/src/features/habitflow`, styles in `client/src/styles/pages/_habitflow.scss`
 - Server: `habitflow.*` in routes, controllers, services, validators and constants, `habit.model.js`, `habit-check-in.model.js` and `utils/habit-tracking.js`
 
@@ -31,7 +31,9 @@ Daily tracking of habits to **build** (walking, reading) and habits to **quit** 
 - **Unrecorded** is a scheduled day that is over without a check-in. It is never a failure and is not part of the success rate.
 - **Success rate:** successful ÷ (successful + unsuccessful). There is none before the first check-in.
 - **Streaks** count scheduled days in date order. Non-scheduled days are skipped. An unsuccessful or unrecorded day ends a streak; filling in the unrecorded day joins it again. Today does not end a streak while it is open.
-- **Recording:** any scheduled day from the start date until today, in the current year. Saving a day again corrects it.
+- **Recording:** any scheduled day from the start date until today, in the current year, once.
+- **Permanent:** a saved check-in cannot be changed or removed, and neither can its reason. The server refuses it. Only deleting the habit removes its check-ins.
+- **Editing:** before the first check-in everything about a habit can be edited. After it the app offers only the description; the API still takes a new name or frequency.
 - **Start date:** January 1 of the current year at the earliest, December 31 of the next year at the latest. It cannot move past the first check-in.
 - **Type** can change until the first check-in.
 - **Frequency** changes apply from today, or from the day after the latest check-in if that is later. Before the first check-in they apply from the start date.
@@ -55,7 +57,6 @@ Every change returns the habit with its current year recalculated.
 | `POST /habits` | Create: `{ name, type, startDate, description?, weekdays?, requestId? }` |
 | `PATCH /habits/:id` | Change any of `name`, `description`, `type`, `startDate`, `weekdays` |
 | `DELETE /habits/:id?history=keep` | Delete; `history=delete` also removes closed years |
-| `PUT /habits/:id/check-ins/:date` | Record or correct a day: `{ result, reason? }` |
-| `DELETE /habits/:id/check-ins/:date` | Remove a check-in |
+| `PUT /habits/:id/check-ins/:date` | Record a day, once: `{ result, reason? }` |
 
-Errors: `400` invalid values, or a day that cannot be recorded, `403` the year is closed or the habit has ended, `404` not found or not yours.
+Errors: `400` invalid values, or a day that cannot be recorded, `403` the year is closed or the habit has ended, `404` not found or not yours, `409` the day already has a check-in.

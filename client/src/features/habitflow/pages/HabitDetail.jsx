@@ -9,8 +9,11 @@ import { formatDate } from '../../spendwise/utils/format.js';
 import { SectionState } from '../../spendwise/components/SectionState.jsx';
 import { useToday } from '../../spendwise/hooks/useSpendwise.js';
 import { CheckInControl } from '../components/CheckInControl.jsx';
+import { CheckInHistory } from '../components/CheckInHistory.jsx';
 import { DayModal } from '../components/DayModal.jsx';
+import { DayState } from '../components/DayState.jsx';
 import { DeleteHabitDialog } from '../components/DeleteHabitDialog.jsx';
+import { HabitDescription } from '../components/HabitDescription.jsx';
 import { HabitFormModal } from '../components/HabitFormModal.jsx';
 import { HabitStats } from '../components/HabitStats.jsx';
 import { MonthlyBreakdown } from '../components/MonthlyBreakdown.jsx';
@@ -19,9 +22,9 @@ import { TypeTag } from '../components/TypeTag.jsx';
 import { HeatmapLegend, YearHeatmap } from '../components/YearHeatmap.jsx';
 import { YearSwitcher } from '../components/YearSwitcher.jsx';
 import { useHabitActions, useHabitYear } from '../hooks/useHabitflow.js';
-import { describeWeekdays, isOpen, stateOn, yearOf } from '../utils/habits.js';
+import { describeWeekdays, firstRecorded, isRecorded, needsCheckIn, stateOn, yearOf } from '../utils/habits.js';
 
-/** One habit in one year: today's check-in, its figures, its heatmap and its months. */
+/** One habit in one year: today's check-in, its figures, its heatmap, its months and its history. */
 function Habit({ habit, today }) {
   const { id, year } = habit;
   const navigate = useNavigate();
@@ -34,6 +37,9 @@ function Habit({ habit, today }) {
   const isCurrent = year === currentYear;
   const hasEnded = habit.lastYear !== null;
   const hasStarted = habit.startDate <= today;
+  // From its first check-in on, only the description can change. Earlier years count as recorded.
+  const canSetUp = isCurrent && !firstRecorded(habit) && yearOf(habit.startDate) >= currentYear;
+  const todayState = isCurrent ? stateOn(habit, today) : null;
   const overview = isCurrent ? '/habitflow' : `/habitflow/${year}`;
 
   return (
@@ -52,7 +58,7 @@ function Habit({ habit, today }) {
               {hasStarted ? 'Since' : 'Starts'} {formatDate(habit.startDate)}
             </span>
           </p>
-          {habit.description && <p className="habit-header__subtitle">{habit.description}</p>}
+          <HabitDescription description={habit.description} canEdit={isCurrent} onSave={(description) => actions.updateHabit(id, { description })} />
         </div>
         <div className="habit-header__actions habit-header__actions--habit">
           <YearSwitcher
@@ -61,7 +67,7 @@ function Habit({ habit, today }) {
             last={habit.lastYear ?? currentYear}
             toPath={(target) => `/habitflow/habits/${id}${target === currentYear ? '' : `/${target}`}`}
           />
-          {isCurrent && (
+          {canSetUp && (
             <Button variant="secondary" onClick={() => setDialog('edit')}>
               <EditIcon size={16} />
               Edit
@@ -81,11 +87,12 @@ function Habit({ habit, today }) {
         <section className="habit-today" aria-label="Today's check-in">
           <div>
             <h2 className="habit-today__title">Today</h2>
-            {!isOpen(stateOn(habit, today)) && <p>Not scheduled. Your streak is safe.</p>}
+            {!needsCheckIn(todayState) && !isRecorded(todayState) && <p>Not scheduled. Your streak is safe.</p>}
           </div>
-          {isOpen(stateOn(habit, today)) && (
-            <CheckInControl key={today} habit={habit} date={today} onSave={(result, reason) => actions.saveCheckIn(id, today, { result, reason })} />
+          {needsCheckIn(todayState) && (
+            <CheckInControl key={today} habit={habit} date={today} onSave={(values) => actions.saveCheckIn(id, today, values)} />
           )}
+          {isRecorded(todayState) && <DayState habit={habit} date={today} />}
         </section>
       )}
 
@@ -99,18 +106,18 @@ function Habit({ habit, today }) {
           <HeatmapLegend type={habit.type} />
         </div>
         <YearHeatmap habit={habit} today={today} onSelect={setOpenDate} />
-        <p className="habit-panel__hint">{isCurrent ? 'Choose a day to add or correct its check-in.' : 'Choose a day to see what was recorded.'}</p>
+        <p className="habit-panel__hint">{isCurrent ? 'Choose a day to see its result, or to add a check-in that is missing.' : 'Choose a day to see what was recorded.'}</p>
       </section>
 
       {hasStarted && <MonthlyBreakdown habit={habit} today={today} />}
+      {hasStarted && <CheckInHistory habit={habit} />}
 
       {openDate && (
         <DayModal
           habit={habit}
           date={openDate}
-          canEdit={isCurrent}
+          canRecord={isCurrent}
           onSave={(values) => actions.saveCheckIn(id, openDate, values)}
-          onClear={() => actions.clearCheckIn(id, openDate)}
           onClose={() => setOpenDate(null)}
         />
       )}

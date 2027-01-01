@@ -14,7 +14,9 @@ export const habitflowApi = {
   /** @param {'keep' | 'delete'} history - what happens to the years that are already closed */
   deleteHabit: async (id, history) => data(await api.delete(`/habitflow/habits/${id}`, withToday({ history }))),
 
-  /** @param {{ result: 'SUCCESSFUL' | 'UNSUCCESSFUL', reason?: string }} payload */
-  saveCheckIn: async (id, date, payload) => data(await api.put(`/habitflow/habits/${id}/check-ins/${date}`, payload, withToday())),
-  clearCheckIn: async (id, date) => data(await api.delete(`/habitflow/habits/${id}/check-ins/${date}`, withToday()))
+  /**
+   * Final: a day that already has a check-in is refused with 409.
+   * @param {{ result: 'SUCCESSFUL' | 'UNSUCCESSFUL', reason?: string }} payload
+   */
+  saveCheckIn: async (id, date, payload) => data(await api.put(`/habitflow/habits/${id}/check-ins/${date}`, payload, withToday()))
 };

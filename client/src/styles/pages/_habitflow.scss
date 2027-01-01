@@ -70,7 +70,6 @@
     max-width: 65ch;
     font-size: $font-size-14;
     color: $color-ink-muted;
-    overflow-wrap: anywhere;
   }
 
   &__meta {
@@ -123,9 +122,50 @@
   }
 }
 
+.habit-description {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 65ch;
+  margin-top: 8px;
+  font-size: $font-size-14;
+  color: $color-ink-muted;
+
+  p {
+    min-width: 0;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__edit {
+    color: $color-ink;
+
+    @include respond-to('tablet') {
+      width: 32px;
+      height: 32px;
+    }
+  }
+}
+
+.habit-description-form {
+  max-width: 560px;
+  margin-top: 12px;
+
+  &__actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+
+    .btn {
+      min-height: 44px;
+    }
+  }
+}
+
 // --- Build or Quit ---
 .habit-type {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 4px;
   height: 22px;
@@ -196,7 +236,24 @@
   }
 }
 
-// --- Daily check-in ---
+// --- Daily check-in: the day, then a card per habit ---
+.habit-checkins {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+
+  &__title {
+    margin-top: 8px;
+    font-size: $font-size-18;
+  }
+
+  &__list {
+    display: grid;
+    gap: 16px;
+  }
+}
+
 .habit-day {
   min-width: 0;
   @include neo-card($border: $border-navy-thick, $shadow: $shadow-lg);
@@ -317,10 +374,6 @@
     }
   }
 
-  &__list + &__notes {
-    border-top: $border-subtle;
-  }
-
   &__gaps {
     display: flex;
     flex-wrap: wrap;
@@ -385,42 +438,22 @@
 }
 
 .habit-row {
-  & + & {
-    border-top: $border-subtle;
-  }
+  @include neo-card($shadow: $shadow-sm);
 
-  &__name {
-    border-radius: $radius-4;
-    font-family: $font-family-heading;
-    font-size: $font-size-16;
-    font-weight: $font-weight-bold;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-
-    &:hover {
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__meta {
+  &__about {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px 12px;
-    margin-top: 6px;
-    font-size: $font-size-13;
-    font-weight: $font-weight-semibold;
+    gap: 6px 12px;
+    min-width: 0;
   }
 
-  &__streak {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
+  &__name {
+    min-width: 0;
+    font-size: $font-size-16;
+    font-weight: $font-weight-extrabold;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
   }
 }
 
@@ -431,7 +464,7 @@
     font-size: $font-size-20;
   }
 
-  p {
+  &__title + p {
     font-size: $font-size-14;
     color: $color-ink-muted;
   }
@@ -506,29 +539,35 @@
   }
 }
 
-.habit-reason {
+// The step that saves the chosen answer for good
+.habit-confirm {
+  display: flex;
+  flex-wrap: wrap;
   grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding-top: 12px;
+  border-top: $border-subtle;
   font-size: $font-size-13;
 
-  label {
-    display: block;
-    margin-bottom: 6px;
-    font-weight: $font-weight-bold;
+  &__reason {
+    flex: 1 0 100%;
+    min-width: 0;
 
-    span {
-      font-weight: $font-weight-medium;
-      color: $color-ink-muted;
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: $font-weight-bold;
+
+      span {
+        font-weight: $font-weight-medium;
+        color: $color-ink-muted;
+      }
     }
-  }
-
-  &__line {
-    display: flex;
-    align-items: center;
-    gap: 10px;
 
     input {
-      flex: 1;
-      min-width: 0;
+      width: 100%;
       height: 44px;
       padding: 0 12px;
       border: $border-navy;
@@ -540,18 +579,18 @@
         @include focus-ring;
       }
     }
-
-    .btn {
-      min-height: 44px;
-    }
   }
 
-  &__saved {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-weight: $font-weight-semibold;
+  &__note {
     color: $color-ink-muted;
+  }
+
+  .btn {
+    min-height: 44px;
+
+    @include mobile-only {
+      width: 100%;
+    }
   }
 }
 
@@ -566,59 +605,40 @@
   &__title {
     font-size: $font-size-20;
   }
+
+  &__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+
+    @include respond-to('tablet') {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+  }
 }
 
 .habit-card {
-  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   min-width: 0;
-  padding: 14px;
-  transition: transform $transition-fast, box-shadow $transition-fast;
-  @include neo-card($shadow: $shadow-sm);
+  padding: 16px;
+  @include neo-card;
 
-  @include respond-to('tablet') {
-    padding: 18px 20px;
+  @include mobile-only {
+    box-shadow: $shadow-sm;
   }
 
-  &:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: $shadow-md;
-  }
-
-  &:focus-within:has(:focus-visible) {
-    @include focus-ring;
-  }
-
-  &__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px 24px;
-    margin-bottom: 14px;
-  }
-
-  &__about {
-    min-width: 0;
+  @include respond-to('laptop') {
+    padding: 20px;
   }
 
   &__name {
-    font-size: $font-size-16;
+    font-size: $font-size-18;
     font-weight: $font-weight-extrabold;
     line-height: 1.3;
     overflow-wrap: anywhere;
-
-    @include respond-to('tablet') {
-      font-size: $font-size-18;
-    }
-
-    a::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-    }
-
-    a:focus-visible {
-      outline: none; // the whole card has the ring
-    }
   }
 
   &__meta {
@@ -633,24 +653,29 @@
   }
 
   &__figures {
-    display: flex;
-    flex-shrink: 0;
-    gap: 20px;
-    text-align: right;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-canvas;
 
-    @include respond-to('tablet') {
-      gap: 32px;
+    > div {
+      padding: 8px 12px;
+
+      & + div {
+        border-left: $border-navy;
+      }
     }
 
     dt {
       font-size: $font-size-12;
+      font-weight: $font-weight-semibold;
       color: $color-ink-muted;
     }
 
     dd {
       display: flex;
       align-items: center;
-      justify-content: flex-end;
       gap: 4px;
       font-family: $font-family-heading;
       font-size: $font-size-20;
@@ -659,13 +684,64 @@
       font-variant-numeric: tabular-nums;
     }
   }
+
+  &__today {
+    display: flex;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: $border-subtle;
+
+    > span {
+      font-size: $font-size-13;
+      font-weight: $font-weight-bold;
+      line-height: 21px; // the line of the result beside it
+    }
+  }
+
+  // At the bottom, so the buttons of two cards side by side are on one line
+  &__open {
+    align-self: flex-start;
+    gap: 6px;
+    min-height: 44px;
+    margin-top: auto;
+
+    @include mobile-only {
+      align-self: stretch;
+    }
+  }
+}
+
+.habit-progress {
+  &__bar {
+    display: flex;
+    gap: 2px;
+    height: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    border-radius: 3px;
+
+    &:empty {
+      background-color: $color-fill;
+    }
+
+    > span {
+      flex-basis: 0;
+      min-width: 3px;
+      transition: flex-grow 250ms ease-out;
+    }
+  }
 }
 
 // --- Year heatmap ---
 .habit-map {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(20px, 1fr));
   grid-template-rows: auto;
+  gap: 3px;
+
+  @include respond-to('tablet') {
+    grid-template-columns: repeat(var(--columns), minmax(13px, 1fr));
+  }
 
   .habit-cell {
     width: 100%;
@@ -673,6 +749,18 @@
     min-width: 0;
     padding: 0;
     aspect-ratio: 1;
+    cursor: pointer;
+    transition: transform $transition-fast, background-color 250ms ease-out;
+
+    &:hover {
+      transform: scale(1.2);
+    }
+
+    &:focus-visible {
+      z-index: 1;
+      outline: 3px solid $color-primary-blue;
+      outline-offset: 1px;
+    }
   }
 
   .habit-cell--today {
@@ -688,63 +776,6 @@
     line-height: 18px;
     color: $color-ink-muted;
     white-space: nowrap;
-  }
-
-  &--glance {
-    gap: 1px;
-
-    // Only the initials fit on a phone
-    @include mobile-only {
-      .habit-map__month span {
-        display: none;
-      }
-    }
-
-    .habit-cell {
-      border-radius: 1px;
-    }
-
-    .habit-cell--today {
-      outline-width: 1px;
-      outline-offset: 0;
-    }
-
-    @include respond-to('tablet') {
-      gap: 3px;
-
-      .habit-cell {
-        border-radius: 3px;
-      }
-
-      .habit-cell--today {
-        outline-width: 2px;
-        outline-offset: 1px;
-      }
-    }
-  }
-
-  &--days {
-    grid-template-columns: repeat(var(--columns), minmax(20px, 1fr));
-    gap: 3px;
-
-    @include respond-to('tablet') {
-      grid-template-columns: repeat(var(--columns), minmax(13px, 1fr));
-    }
-
-    .habit-cell {
-      cursor: pointer;
-      transition: transform $transition-fast, background-color 250ms ease-out;
-
-      &:hover {
-        transform: scale(1.2);
-      }
-
-      &:focus-visible {
-        z-index: 1;
-        outline: 3px solid $color-primary-blue;
-        outline-offset: 1px;
-      }
-    }
   }
 }
 
@@ -1098,42 +1129,74 @@
 }
 
 .habit-state {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: $font-size-16;
+  min-width: 0;
+  font-size: $font-size-14;
 
-  .habit-cell {
-    width: 18px;
-    height: 18px;
+  &__result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 8px;
+
+    .habit-cell {
+      width: 16px;
+      height: 16px;
+    }
+  }
+
+  &__lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: $font-size-12;
+    font-weight: $font-weight-semibold;
+    color: $color-ink-muted;
   }
 
   &__reason {
-    margin-top: 10px;
-    font-size: $font-size-14;
+    margin-top: 4px;
     white-space: pre-line;
     overflow-wrap: anywhere;
 
     span {
-      display: block;
+      margin-right: 6px;
       font-size: $font-size-12;
+      font-weight: $font-weight-semibold;
       color: $color-ink-muted;
     }
+  }
+}
 
-    .spend-form & {
-      margin-top: -6px;
+.habit-note {
+  margin-top: 10px;
+  font-size: $font-size-14;
+  color: $color-ink-muted;
+}
+
+// --- Saved check-ins of the year ---
+.habit-log {
+  li {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 0;
+    border-top: $border-subtle;
+  }
+
+  time {
+    font-size: $font-size-13;
+    font-weight: $font-weight-bold;
+    line-height: 21px; // the line of the result beside it
+  }
+
+  &__filter .segmented-filter__btn {
+    @include mobile-only {
+      min-height: 44px;
     }
   }
 
-  &__note {
-    margin-top: 10px;
-    font-size: $font-size-14;
-    color: $color-ink-muted;
-  }
-
-  &__clear {
-    align-self: flex-start;
-    color: $color-error-red;
+  &__more {
+    margin-top: 6px;
   }
 }
 

@@ -2,8 +2,10 @@ import { useId, useState } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
 import { CheckIcon, CloseIcon } from '../../../components/common/Icons.jsx';
 import { useToast } from '../../../context/ToastContext.jsx';
-import { formatDisplayDate } from '../../../utils/date-utils.js';
-import { HABIT_TYPES, resultOf, stateOn } from '../utils/habits.js';
+import { formatShortDate } from '../../spendwise/utils/format.js';
+import { HABIT_TYPES } from '../utils/habits.js';
+
+export const PERMANENT_NOTE = 'A saved check-in cannot be changed.';
 
 /** The two results of a habit's type. Green is always the successful one. */
 export function ResultButtons({ habit, value, disabled = false, onSelect }) {
@@ -30,74 +32,58 @@ export function ResultButtons({ habit, value, disabled = false, onSelect }) {
   );
 }
 
-function ReasonField({ habit, saved, isSaving, onSave }) {
-  const id = useId();
-  const [text, setText] = useState(saved);
-  const isChanged = text.trim() !== saved;
-
-  return (
-    <form
-      className="habit-reason"
-      onSubmit={(event) => {
-        event.preventDefault();
-        if (isChanged) onSave(text.trim());
-      }}
-    >
-      <label htmlFor={id}>
-        {HABIT_TYPES[habit.type].question} <span>(optional)</span>
-      </label>
-      <div className="habit-reason__line">
-        <input id={id} type="text" maxLength={500} autoComplete="off" value={text} onChange={(event) => setText(event.target.value)} />
-        {isChanged ? (
-          <Button type="submit" size="sm" disabled={isSaving}>
-            Save
-          </Button>
-        ) : (
-          saved && (
-            <span className="habit-reason__saved">
-              <CheckIcon size={14} />
-              Saved
-            </span>
-          )
-        )}
-      </div>
-    </form>
-  );
-}
-
 /**
- * Records one habit on one day. One tap saves the result; the other button corrects it. After an
- * unsuccessful day the optional reason appears below.
- * @param {(result: string, reason?: string) => Promise<void>} onSave
+ * Records one habit on a day without a check-in. Choosing a result only selects it; saving is a
+ * step of its own, because it is final. Show it only while the day is open: once saved, the day is
+ * recorded and the form goes away with it.
+ * @param {(values: { result: string, reason: string }) => Promise<void>} onSave
  */
 export function CheckInControl({ habit, date, onSave }) {
   const { toast } = useToast();
-  const [saving, setSaving] = useState(null); // the result on its way, shown at once
-  const recorded = resultOf(stateOn(habit, date));
-  const result = saving || recorded;
+  const reasonId = useId();
+  const [result, setResult] = useState(null);
+  const [reason, setReason] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const isUnsuccessful = result === 'UNSUCCESSFUL';
 
-  const save = async (next, reason) => {
-    setSaving(next);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setIsSaving(true);
     try {
-      await onSave(next, reason);
+      await onSave({ result, reason: isUnsuccessful ? reason.trim() : '' });
     } catch (error) {
-      toast.error(error.message, `Not saved for ${formatDisplayDate(date, { month: 'short', day: 'numeric' })}`);
+      toast.error(error.message, `Not saved for ${formatShortDate(date)}`);
     } finally {
-      setSaving(null);
+      setIsSaving(false);
     }
   };
 
   return (
     <>
-      <ResultButtons habit={habit} value={result} disabled={saving !== null} onSelect={(next) => next !== recorded && save(next)} />
-      {recorded === 'UNSUCCESSFUL' && result === recorded && (
-        <ReasonField
-          key={`${date}-${habit.reasons[date] || ''}`}
-          habit={habit}
-          saved={habit.reasons[date] || ''}
-          isSaving={saving !== null}
-          onSave={(reason) => save('UNSUCCESSFUL', reason)}
-        />
+      <ResultButtons habit={habit} value={result} disabled={isSaving} onSelect={setResult} />
+      {result && (
+        <form className="habit-confirm" onSubmit={handleSubmit}>
+          {isUnsuccessful && (
+            <div className="habit-confirm__reason">
+              <label htmlFor={reasonId}>
+                {HABIT_TYPES[habit.type].question} <span>(optional)</span>
+              </label>
+              <input
+                id={reasonId}
+                type="text"
+                maxLength={500}
+                autoComplete="off"
+                disabled={isSaving}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />
+            </div>
+          )}
+          <p className="habit-confirm__note">{PERMANENT_NOTE}</p>
+          <Button type="submit" size="sm" isLoading={isSaving}>
+            Save check-in
+          </Button>
+        </form>
       )}
     </>
   );
