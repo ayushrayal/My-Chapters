@@ -251,7 +251,7 @@ export function GymFlow() {
                       </span>
                     </div>
 
-                    <p style={{ fontSize: '13px', color: 'rgba(37, 41, 67, 0.7)', margin: 0 }}>
+                    <p style={{ fontSize: '13px', color: 'var(--color-ink-muted)', margin: 0 }}>
                       {dayAssignment?.templateId
                         ? `Follow your scheduled "${dayAssignment.templateId.name}" routine or pick a custom template to begin.`
                         : 'Choose a workout template or start an open session to track sets and cardio.'}
@@ -280,8 +280,8 @@ export function GymFlow() {
                         return (
                           <div
                             style={{
-                              backgroundColor: '#F5F7FB',
-                              border: '2px solid #252943',
+                              backgroundColor: 'var(--color-canvas)',
+                              border: '2px solid var(--color-outline)',
                               borderRadius: '6px',
                               padding: '12px 14px',
                               display: 'flex',
@@ -290,7 +290,7 @@ export function GymFlow() {
                             }}
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                              <span style={{ fontSize: '13px', fontWeight: 800, color: '#252943' }}>
+                              <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-ink)' }}>
                                 Preloaded Routine: {preloaded.name}
                               </span>
                               {preloaded.parentWorkoutName && (
@@ -307,17 +307,17 @@ export function GymFlow() {
                                     fontSize: '11px',
                                     fontWeight: 700,
                                     padding: '2px 8px',
-                                    backgroundColor: '#FFFFFF',
-                                    border: '1.5px solid #252943',
+                                    backgroundColor: 'var(--color-surface)',
+                                    border: '2px solid var(--color-outline)',
                                     borderRadius: '4px',
-                                    color: '#252943'
+                                    color: 'var(--color-ink)'
                                   }}
                                 >
                                   {bp.name} ({bp.exercises?.length || 0} ex)
                                 </span>
                               ))}
                             </div>
-                            <span style={{ fontSize: '12px', color: 'rgba(37, 41, 67, 0.7)', fontWeight: 600 }}>
+                            <span style={{ fontSize: '12px', color: 'var(--color-ink-muted)', fontWeight: 600 }}>
                               {totalExercises} planned exercises ready to log
                             </span>
                           </div>
@@ -453,7 +453,7 @@ export function GymFlow() {
                           <p
                             style={{
                               fontSize: '13px',
-                              color: 'rgba(37,41,67,0.7)',
+                              color: 'var(--color-ink-muted)',
                               margin: 0,
                               display: '-webkit-box',
                               WebkitLineClamp: 2,
@@ -484,8 +484,8 @@ export function GymFlow() {
                                 alignItems: 'center',
                                 gap: '8px',
                                 padding: '6px 8px',
-                                backgroundColor: '#F5F7FB',
-                                border: '1.5px solid #252943',
+                                backgroundColor: 'var(--color-canvas)',
+                                border: '2px solid var(--color-outline)',
                                 borderRadius: '6px',
                                 fontSize: '12px'
                               }}
@@ -493,7 +493,7 @@ export function GymFlow() {
                               <span className="neo-tag neo-tag--lime" style={{ fontSize: '10px', padding: '2px 6px' }}>
                                 {bp.name}
                               </span>
-                              <span style={{ color: '#252943', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
+                              <span style={{ color: 'var(--color-ink)', fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>
                                 {bp.exercises?.length > 0
                                   ? bp.exercises.map((e) => e.name).join(', ')
                                   : 'No exercises'}

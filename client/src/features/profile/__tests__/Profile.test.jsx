@@ -41,5 +41,9 @@ describe('Profile Page Component', () => {
     ]);
     expect(screen.queryByText('Ayush Personal Space')).toBeNull();
     expect(screen.queryByText('ayush-personal-space')).toBeNull();
+
+    // The theme of the whole app is chosen here
+    expect(screen.getByRole('radiogroup', { name: 'Theme' })).toBeDefined();
+    expect(screen.getAllByRole('radio').map((el) => el.textContent)).toEqual(['Light', 'Dark']);
   });
 });

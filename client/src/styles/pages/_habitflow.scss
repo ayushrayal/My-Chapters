@@ -8,8 +8,6 @@
 // unrecorded, a dot = not scheduled. Nothing else on the page uses these colours.
 // ==============================================================================
 
-$unrecorded: rgba(37, 41, 67, 0.28);
-
 .habit-page {
   display: flex;
   flex-direction: column;
@@ -71,7 +69,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     margin-top: 8px;
     max-width: 65ch;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     overflow-wrap: anywhere;
   }
 
@@ -142,12 +140,12 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
   &--build {
     background-color: $color-secondary-blue;
-    color: $color-deep-navy;
+    @include on-accent;
   }
 
   &--quit {
-    background-color: $color-deep-navy;
-    color: $color-white;
+    background-color: $color-inverse;
+    color: $color-on-fill;
   }
 }
 
@@ -158,7 +156,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   height: 12px;
   border-radius: 3px;
   background-color: $color-canvas;
-  box-shadow: inset 0 0 0 1px $color-subtle-border;
+  box-shadow: inset 0 0 0 1px $color-fill;
 
   &--S,
   &--F,
@@ -175,12 +173,12 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   }
 
   &--U {
-    background-color: $unrecorded;
+    background-color: var(--color-unrecorded);
   }
 
   &--P {
-    background-color: $color-white;
-    box-shadow: inset 0 0 0 2px $color-deep-navy;
+    background-color: $color-surface;
+    box-shadow: inset 0 0 0 2px $color-shadow;
   }
 
   &--N {
@@ -193,7 +191,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
       position: absolute;
       inset: 32%;
       border-radius: $radius-full;
-      background-color: $unrecorded;
+      background-color: var(--color-unrecorded);
     }
   }
 }
@@ -230,6 +228,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
     &--complete {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
@@ -310,7 +309,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     gap: 2px;
     padding: 12px 16px;
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     overflow-wrap: anywhere;
 
     @include respond-to('tablet') {
@@ -347,7 +346,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   padding: 0 10px;
   border: $border-navy;
   border-radius: $radius-chip;
-  background-color: $color-white;
+  background-color: $color-surface;
   font-size: $font-size-13;
   font-weight: $font-weight-bold;
   white-space: nowrap;
@@ -357,7 +356,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   }
 
   &:hover {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &:focus-visible {
@@ -367,6 +366,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   &--today,
   &--today:hover {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 }
 
@@ -433,7 +433,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
   p {
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -454,7 +454,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   padding: 0 14px;
   border: $border-navy;
   border-radius: $radius-button;
-  background-color: $color-white;
+  background-color: $color-surface;
   font-size: $font-size-14;
   font-weight: $font-weight-bold;
   box-shadow: $shadow-xs;
@@ -489,7 +489,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   // Chosen = pressed in
   &--on {
     transform: translate(2px, 2px);
-    color: $color-white;
+    color: $color-on-fill;
     box-shadow: none;
 
     svg {
@@ -517,7 +517,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
     span {
       font-weight: $font-weight-medium;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
   }
 
@@ -533,7 +533,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
       padding: 0 12px;
       border: $border-navy;
       border-radius: $radius-input;
-      background-color: $color-white;
+      background-color: $color-surface;
       font-size: $font-size-16; // no zoom on a phone
 
       &:focus-visible {
@@ -551,7 +551,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     align-items: center;
     gap: 4px;
     font-weight: $font-weight-semibold;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -629,7 +629,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     margin-top: 6px;
     font-size: $font-size-13;
     font-weight: $font-weight-semibold;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__figures {
@@ -644,7 +644,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
     dt {
       font-size: $font-size-12;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     dd {
@@ -676,7 +676,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   }
 
   .habit-cell--today {
-    outline: 2px solid $color-deep-navy;
+    outline: 2px solid $color-outline;
     outline-offset: 1px;
   }
 
@@ -686,7 +686,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     font-size: $font-size-11;
     font-weight: $font-weight-semibold;
     line-height: 18px;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     white-space: nowrap;
   }
 
@@ -762,7 +762,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     padding: 5px 0;
     font-size: $font-size-11;
     font-weight: $font-weight-semibold;
-    color: $color-text-muted;
+    color: $color-ink-muted;
 
     span {
       display: flex;
@@ -792,8 +792,8 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   max-width: 220px;
   padding: 7px 10px;
   border-radius: $radius-6;
-  background-color: $color-deep-navy;
-  color: $color-white;
+  background-color: $color-inverse;
+  color: $color-on-fill;
   font-size: $font-size-12;
   line-height: 1.4;
   pointer-events: none;
@@ -806,7 +806,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   &__reason {
     display: -webkit-box;
     overflow: hidden;
-    color: $color-text-on-dark-muted;
+    color: $color-on-fill-muted;
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -853,7 +853,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   &__hint {
     margin-top: 8px;
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -871,8 +871,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     gap: 12px;
     padding: 16px;
     border-radius: 8px 8px 0 0;
-    background-color: $color-primary-blue;
-    color: $color-white;
+    @include hero-fill;
 
     @include respond-to('laptop') {
       border-radius: 8px 0 0 8px;
@@ -945,7 +944,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     dt {
       font-size: $font-size-12;
       line-height: 1.3;
-      color: $color-text-muted;
+      color: $color-ink-muted;
 
       .habit-cell {
         display: inline-block;
@@ -992,7 +991,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
 
   thead th {
     font-size: $font-size-12;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   tbody tr {
@@ -1041,7 +1040,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     }
 
     .habit-cell--U {
-      background-color: $unrecorded;
+      background-color: var(--color-unrecorded);
     }
   }
 }
@@ -1078,7 +1077,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     min-height: 44px;
     border: $border-navy;
     border-radius: $radius-6;
-    background-color: $color-white;
+    background-color: $color-surface;
     font-size: $font-size-13;
     font-weight: $font-weight-bold;
 
@@ -1093,7 +1092,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     &--on,
     &--on:hover {
       background-color: $color-primary-blue;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 }
@@ -1118,7 +1117,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
     span {
       display: block;
       font-size: $font-size-12;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     .spend-form & {
@@ -1129,7 +1128,7 @@ $unrecorded: rgba(37, 41, 67, 0.28);
   &__note {
     margin-top: 10px;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__clear {

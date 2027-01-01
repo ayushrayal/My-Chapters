@@ -33,8 +33,8 @@
   align-items: flex-start;
   gap: 12px;
   padding: 14px;
-  background-color: $color-white;
-  color: $color-deep-navy;
+  background-color: $color-surface;
+  color: $color-ink;
   border-radius: $radius-card;
   border: $border-navy;
   box-shadow: $shadow-md;
@@ -47,7 +47,7 @@
 
     .toast-notification__icon-wrap {
       background-color: $color-fresh-green;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 
@@ -57,7 +57,7 @@
 
     .toast-notification__icon-wrap {
       background-color: $color-error-red;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 
@@ -67,7 +67,7 @@
 
     .toast-notification__icon-wrap {
       background-color: $color-primary-blue;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 
@@ -98,12 +98,12 @@
     font-weight: $font-weight-extrabold;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__message {
     font-size: $font-size-13;
-    color: rgba(37, 41, 67, 0.85);
+    color: $color-ink-muted;
     margin-top: 2px;
     line-height: $line-height-snug;
   }
@@ -111,10 +111,10 @@
   &__close {
     width: 24px;
     height: 24px;
-    border: 1px solid $color-deep-navy;
+    border: 1px solid $color-outline;
     border-radius: $radius-4;
     background-color: $color-canvas;
-    color: $color-deep-navy;
+    color: $color-ink;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -126,7 +126,7 @@
 
     &:hover {
       background-color: $color-error-red;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 }

@@ -64,25 +64,9 @@ export function RestDayModal({
     >
       <div className="dayflow-modal-card">
         <div className="dayflow-modal-card__header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <div
-              style={{
-                width: '32px',
-                height: '32px',
-                borderRadius: '8px',
-                backgroundColor: '#EEF0F8',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#3A4EFB'
-              }}
-            >
-              <MoonIcon size={18} />
-            </div>
-            <h2 id="rest-day-modal-title" className="dayflow-modal-card__title">
-              Mark this day as Rest Day?
-            </h2>
-          </div>
+          <h2 id="rest-day-modal-title" className="dayflow-modal-card__title">
+            Mark this day as Rest Day?
+          </h2>
           <button
             type="button"
             className="dayflow-modal-card__close-btn"
@@ -96,15 +80,8 @@ export function RestDayModal({
 
         {formattedDisplayDate && (
           <div
-            style={{
-              fontSize: '13px',
-              fontWeight: 700,
-              color: '#3A4EFB',
-              backgroundColor: 'rgba(58, 78, 251, 0.08)',
-              padding: '4px 10px',
-              borderRadius: '6px',
-              alignSelf: 'flex-start'
-            }}
+            className="neo-tag neo-tag--lime"
+            style={{ alignSelf: 'flex-start' }}
           >
             {formattedDisplayDate}
           </div>
@@ -125,9 +102,9 @@ export function RestDayModal({
             style={{
               padding: '12px 14px',
               borderRadius: '10px',
-              backgroundColor: '#FEF3C7',
-              border: '1px solid #FDE68A',
-              color: '#92400E',
+              backgroundColor: 'var(--color-canvas)',
+              border: '2px solid var(--color-outline)',
+              color: 'var(--color-ink)',
               fontSize: '13px',
               lineHeight: 1.45
             }}
@@ -147,14 +124,10 @@ export function RestDayModal({
             gap: '10px',
             cursor: isSubmitting ? 'not-allowed' : 'pointer',
             fontSize: '13.5px',
-            color: '#252943',
+            color: 'var(--color-ink)',
             fontWeight: 600,
             lineHeight: 1.4,
-            padding: '8px 10px',
-            borderRadius: '8px',
-            backgroundColor: acknowledged ? 'rgba(58, 78, 251, 0.04)' : 'transparent',
-            border: acknowledged ? '1px solid rgba(58, 78, 251, 0.2)' : '1px solid transparent',
-            transition: 'all 0.15s ease'
+            padding: 0
           }}
         >
           <input
@@ -163,13 +136,6 @@ export function RestDayModal({
             checked={acknowledged}
             onChange={(e) => setAcknowledged(e.target.checked)}
             disabled={isSubmitting}
-            style={{
-              marginTop: '2px',
-              cursor: isSubmitting ? 'not-allowed' : 'pointer',
-              width: '16px',
-              height: '16px',
-              accentColor: '#3A4EFB'
-            }}
           />
           <span>I understand that existing blocks and tasks will be cleared.</span>
         </label>

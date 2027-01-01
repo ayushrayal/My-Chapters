@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { StatCard } from './common/StatCard.jsx';
 import { Chip } from './common/Chip.jsx';
 import { EmptyState } from './common/EmptyState.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { WindowCard, FolderCard } from '../../../components/common/WindowCard.jsx';
 import { FilterChips } from '../../../components/common/FilterControl/FilterChips.jsx';
 import { isBodyweightType, getMeasurementLabel } from '../utils/measurement.js';
@@ -421,24 +422,18 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
 
       {range === 'custom' && (
         <div className="gymflow-custom-range">
-          <label className="gymflow-custom-range__field">
-            <span>From</span>
-            <input
-              type="date"
-              value={customDates.startDate}
-              max={customDates.endDate || undefined}
-              onChange={(e) => setCustomDates((prev) => ({ ...prev, startDate: e.target.value }))}
-            />
-          </label>
-          <label className="gymflow-custom-range__field">
-            <span>To</span>
-            <input
-              type="date"
-              value={customDates.endDate}
-              min={customDates.startDate || undefined}
-              onChange={(e) => setCustomDates((prev) => ({ ...prev, endDate: e.target.value }))}
-            />
-          </label>
+          <DateField
+            label="From"
+            value={customDates.startDate}
+            max={customDates.endDate || undefined}
+            onChange={(startDate) => setCustomDates((prev) => ({ ...prev, startDate }))}
+          />
+          <DateField
+            label="To"
+            value={customDates.endDate}
+            min={customDates.startDate || undefined}
+            onChange={(endDate) => setCustomDates((prev) => ({ ...prev, endDate }))}
+          />
           {!isRangeValid && (
             <span className="gymflow-custom-range__error" role="alert">
               Choose a start date that is on or before the end date.
@@ -449,7 +444,7 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
 
       {/* Completed Session History Filter Chips */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-        <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', color: '#252943', letterSpacing: '0.04em' }}>
+        <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', color: 'var(--color-ink)', letterSpacing: '0.04em' }}>
           Completed Sessions:
         </span>
         {['ALL', '2', '3', '5', '7', '14', '30'].map((sc) => (
@@ -457,7 +452,7 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
             key={sc}
             type="button"
             className={`neo-tag ${sessionCountFilter === sc ? 'neo-tag--lime' : 'neo-tag--subtle'}`}
-            style={{ cursor: 'pointer', border: '1.5px solid #252943' }}
+            style={{ cursor: 'pointer', border: '2px solid var(--color-outline)' }}
             onClick={() => setSessionCountFilter(sc)}
           >
             {sc === 'ALL' ? 'All Sessions' : `Last ${sc}`}
@@ -556,7 +551,7 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
               ) : null
             }
           >
-            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
+            <p style={{ margin: '0 0 14px', fontSize: '13px', color: 'var(--color-ink-subtle)', fontWeight: 600 }}>
               Weight × reps completed in each workout
             </p>
             {dailyVolumeTrend.length > 0 && axisMax === 0 ? (
@@ -731,11 +726,11 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
       >
         {/* Routine Breakdown */}
         <WindowCard title="Routine Breakdown">
-          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
+          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--color-ink-subtle)', fontWeight: 600 }}>
             Volume share per workout routine
           </p>
           {templatesBreakdown.length === 0 ? (
-            <p style={{ fontSize: '13px', color: 'rgba(37,41,67,0.5)', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-ink-subtle)', margin: 0 }}>
               No routine breakdown data available for this range.
             </p>
           ) : (
@@ -774,11 +769,11 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
 
         {/* Body Part Volume */}
         <WindowCard title="Body Part Volume">
-          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'rgba(37, 41, 67, 0.65)', fontWeight: 600 }}>
+          <p style={{ margin: '0 0 12px', fontSize: '13px', color: 'var(--color-ink-subtle)', fontWeight: 600 }}>
             Volume lifted per muscle group. Select one to see its exercises.
           </p>
           {bodyPartsBreakdown.length === 0 ? (
-            <p style={{ fontSize: '13px', color: 'rgba(37,41,67,0.5)', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-ink-subtle)', margin: 0 }}>
               No body part breakdown data available for this range.
             </p>
           ) : (
@@ -955,8 +950,8 @@ export function GymAnalyticsView({ analytics, status = 'ready', templates = [], 
                   minHeight: '44px',
                   fontWeight: 800,
                   marginTop: '32px',
-                  border: '2px solid #252943',
-                  boxShadow: '2px 2px 0 #252943'
+                  border: '2px solid var(--color-outline)',
+                  boxShadow: '2px 2px 0 var(--color-shadow)'
                 }}
                 onClick={() => setShowAllExercises((prev) => !prev)}
               >

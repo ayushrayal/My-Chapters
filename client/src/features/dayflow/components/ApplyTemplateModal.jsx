@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import {
   CloseIcon,
   PlusIcon
@@ -187,14 +188,14 @@ export function ApplyTemplateModal({
               display: 'flex',
               flexDirection: 'column',
               gap: '8px',
-              backgroundColor: '#FEF3C7',
-              borderColor: '#252943'
+              backgroundColor: 'var(--color-canvas)',
+              borderColor: 'var(--color-outline)'
             }}
           >
-            <p style={{ margin: 0, fontWeight: 800, color: '#252943' }}>
+            <p style={{ margin: 0, fontWeight: 800, color: 'var(--color-ink)' }}>
               ⚠️ A schedule already exists for {targetDate}.
             </p>
-            <p style={{ margin: 0, fontSize: '13px', color: '#252943' }}>
+            <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-ink)' }}>
               Confirming overwrite will replace this day's routine and tasks with the template.
             </p>
             <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
@@ -219,24 +220,13 @@ export function ApplyTemplateModal({
         )}
 
         <form onSubmit={(e) => handleSubmit(e, false)} className="dayflow-modal-form">
-          <div className="dayflow-form-group">
-            <label className="dayflow-form-label" htmlFor="apply-target-date">
-              Select Target Date *
-            </label>
-            <input
-              id="apply-target-date"
-              type="date"
-              className="dayflow-input"
-              value={targetDate}
-              onChange={(e) => handleTargetDateChange(e.target.value)}
-              required
-            />
-          </div>
+          <DateField label="Select Target Date" value={targetDate} onChange={handleTargetDateChange} required isClearable={false} isInline />
 
           <div className="dayflow-form-group">
             <label className="template-block-editor-row__checkbox-label">
               <input
                 type="checkbox"
+                className="checkbox"
                 checked={applyRange}
                 onChange={(e) => setApplyRange(e.target.checked)}
               />
@@ -245,20 +235,7 @@ export function ApplyTemplateModal({
           </div>
 
           {applyRange && (
-            <div className="dayflow-form-group">
-              <label className="dayflow-form-label" htmlFor="apply-end-date">
-                Range End Date *
-              </label>
-              <input
-                id="apply-end-date"
-                type="date"
-                className="dayflow-input"
-                min={targetDate}
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                required
-              />
-            </div>
+            <DateField label="Range End Date" value={endDate} min={targetDate} onChange={setEndDate} required isClearable={false} isInline />
           )}
 
           {/* Time blocks task configuration */}
@@ -282,14 +259,14 @@ export function ApplyTemplateModal({
                     className="apply-template-block-box"
                     style={{
                       padding: '14px',
-                      backgroundColor: '#F8FAFD',
+                      backgroundColor: 'var(--color-canvas)',
                       borderRadius: '10px',
-                      border: '1px solid #E6E9F2'
+                      border: '2px solid var(--color-outline)'
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', flexWrap: 'wrap', gap: '8px' }}>
                       <label className="dayflow-form-label" style={{ margin: 0 }}>
-                        {b.name} ({b.startTime} - {b.endTime}) {isMandatory ? <span style={{ color: '#3A4EFB' }}>*</span> : null}
+                        {b.name} ({b.startTime} - {b.endTime}) {isMandatory ? <span style={{ color: 'var(--color-primary)' }}>*</span> : null}
                       </label>
                       <button
                         type="button"
@@ -302,7 +279,7 @@ export function ApplyTemplateModal({
                     </div>
 
                     {items.length === 0 ? (
-                      <p style={{ fontSize: '13px', color: 'rgba(37, 41, 67, 0.6)', margin: '4px 0' }}>
+                      <p style={{ fontSize: '13px', color: 'var(--color-ink-subtle)', margin: '4px 0' }}>
                         {isMandatory ? 'ℹ️ At least one task is required for this block.' : 'No tasks assigned yet (optional).'}
                       </p>
                     ) : (

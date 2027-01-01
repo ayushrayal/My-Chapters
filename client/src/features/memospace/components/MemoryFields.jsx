@@ -1,6 +1,6 @@
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { Input } from '../../../components/common/Input.jsx';
 import { Textarea } from '../../../components/common/Textarea.jsx';
-import { TravelDateField } from './TravelDateField.jsx';
 
 export const MAX_TITLE_LENGTH = 120;
 export const MAX_DESCRIPTION_LENGTH = 500;
@@ -20,7 +20,7 @@ export function MemoryFields({ values, errors, onChange, disabled }) {
         onChange={handleChange}
         disabled={disabled}
       />
-      <TravelDateField
+      <DateField
         label="Travel date (optional)"
         value={values.travelDate}
         error={errors.travelDate}

@@ -50,8 +50,7 @@
 .page-header,
 .gymflow-header,
 .dayflow-header,
-.someday-header,
-.dashboard-header {
+.someday-header {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -93,7 +92,7 @@
     font-family: $font-family-heading;
     font-size: 26px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.2;
     margin: 0;
     text-align: start;
@@ -108,15 +107,13 @@
   .dayflow-header__subtitle,
   .someday-header__subtitle {
     font-size: 14px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     line-height: 1.45;
     margin: 0;
     text-align: start;
   }
 
-  &__actions,
-  .gymflow-header__actions,
-  .someday-header__actions {
+  &__actions {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -148,8 +145,7 @@
 }
 
 // Section & Tab Headers
-.gymflow-tab-header,
-.section-header-block {
+.gymflow-tab-header {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -170,18 +166,11 @@
     gap: 12px; // 12px between title & subtitle
   }
 
-  &__left {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex: 1;
-  }
-
   .gymflow-tab-title {
     font-family: $font-family-heading;
     font-size: 20px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.25;
 
@@ -192,7 +181,7 @@
 
   .gymflow-tab-sub {
     font-size: 13.5px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     margin: 0;
     line-height: 1.4;
   }
@@ -212,12 +201,7 @@
 }
 
 // Card Padding Standards
-.card,
-.section-card,
-.gymflow-template-card,
-.gymflow-schedule-card,
-.gymflow-exercise-card,
-.timeline-node__card {
+.card {
   padding: 16px;
   border-radius: 16px;
   box-sizing: border-box;
@@ -228,20 +212,9 @@
 }
 
 // Consistent Card List Gap
-.cards-list,
-.gymflow-schedule-list,
 .timeline-stream,
 .gymflow-templates-grid {
   display: flex;
   flex-direction: column;
   gap: 16px !important;
-}
-
-// Side by side buttons default gap
-.btn-group-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  box-sizing: border-box;
 }

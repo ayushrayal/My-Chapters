@@ -63,10 +63,10 @@ export function TemplateList({
       {/* Header Row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: '#252943', letterSpacing: '-0.02em' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: 800, margin: 0, color: 'var(--color-ink)', letterSpacing: '-0.02em' }}>
             Day Templates
           </h2>
-          <p style={{ fontSize: '14px', color: 'rgba(37,41,67,0.7)', margin: '4px 0 0' }}>
+          <p style={{ fontSize: '14px', color: 'var(--color-ink-muted)', margin: '4px 0 0' }}>
             Create reusable templates for workdays, study routines, deep-focus sessions, and rest days.
           </p>
         </div>
@@ -127,7 +127,7 @@ export function TemplateList({
                     <p
                       style={{
                         fontSize: '13px',
-                        color: 'rgba(37,41,67,0.7)',
+                        color: 'var(--color-ink-muted)',
                         margin: 0,
                         lineHeight: 1.4,
                         display: '-webkit-box',
@@ -158,11 +158,11 @@ export function TemplateList({
                     <div
                       style={{
                         height: '14px',
-                        border: '2px solid #252943',
+                        border: '2px solid var(--color-outline)',
                         borderRadius: '4px',
                         display: 'flex',
                         overflow: 'hidden',
-                        backgroundColor: '#DEE0ED'
+                        backgroundColor: 'var(--color-fill)'
                       }}
                     >
                       {blocks.map((b, idx) => (
@@ -170,14 +170,14 @@ export function TemplateList({
                           key={idx}
                           style={{
                             flex: calculateBlockDuration(b.startTime, b.endTime) || 1,
-                            backgroundColor: idx % 2 === 0 ? '#3A4EFB' : '#33A4FA',
-                            borderRight: idx < blocks.length - 1 ? '1px solid #252943' : 'none'
+                            backgroundColor: idx % 2 === 0 ? 'var(--color-primary)' : 'var(--color-secondary)',
+                            borderRight: idx < blocks.length - 1 ? '2px solid var(--color-outline)' : 'none'
                           }}
                           title={`${b.name} (${b.startTime} - ${b.endTime})`}
                         />
                       ))}
                     </div>
-                    <span style={{ fontSize: '11px', fontWeight: 800, color: 'rgba(37,41,67,0.7)', textAlign: 'right' }}>
+                    <span style={{ fontSize: '11px', fontWeight: 800, color: 'var(--color-ink-muted)', textAlign: 'right' }}>
                       {formatMinutes(totalMinutes)} total
                     </span>
                   </div>
@@ -192,9 +192,9 @@ export function TemplateList({
                           alignItems: 'center',
                           gap: '8px',
                           padding: '6px 8px',
-                          border: '1.5px solid #252943',
+                          border: '2px solid var(--color-outline)',
                           borderRadius: '4px',
-                          backgroundColor: '#F5F7FB'
+                          backgroundColor: 'var(--color-canvas)'
                         }}
                       >
                         <span
@@ -208,7 +208,7 @@ export function TemplateList({
                         >
                           {b.startTime} – {b.endTime}
                         </span>
-                        <span style={{ fontSize: '13px', fontWeight: 800, color: '#252943', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {b.name}
                         </span>
                       </div>
@@ -228,7 +228,7 @@ export function TemplateList({
                   )}
 
                   {/* Actions: Apply to Day (primary), Edit (44px), Delete (44px Error Red) */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', paddingTop: '10px', borderTop: '2px solid #252943' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px', paddingTop: '10px', borderTop: '2px solid var(--color-outline)' }}>
                     <button
                       type="button"
                       className="btn btn--primary"

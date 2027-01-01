@@ -41,7 +41,7 @@
 }
 
 // Neo-Brutalist Card Mixin
-@mixin neo-card($bg: $color-white, $shadow: $shadow-md, $border: $border-navy, $radius: $radius-card) {
+@mixin neo-card($bg: $color-surface, $shadow: $shadow-md, $border: $border-navy, $radius: $radius-card) {
   background-color: $bg;
   border: $border;
   border-radius: $radius;
@@ -54,7 +54,7 @@
   
   &:hover:not(:disabled) {
     transform: translate(-2px, -2px);
-    box-shadow: calc(#{nth($shadow, 1)} + 2px) calc(#{nth($shadow, 2)} + 2px) 0 #{$color-deep-navy};
+    box-shadow: calc(#{nth($shadow, 1)} + 2px) calc(#{nth($shadow, 2)} + 2px) 0 $color-shadow;
   }
 
   &:active:not(:disabled) {
@@ -67,20 +67,112 @@
 @mixin focus-ring {
   outline: 3px solid $color-accent-lime;
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px $color-deep-navy;
+  box-shadow: 0 0 0 2px $palette-navy;
 }
 
-@mixin focus-ring-dark {
-  outline: 3px solid $color-accent-lime;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px $color-deep-navy;
-}
-
-// Canvas 6% Dot-Grid
+// Dot grid of the page background
 @mixin neo-dot-grid {
-  background-color: $color-canvas;
-  background-image: radial-gradient(#252943 1px, transparent 1px);
+  background-color: $color-bg-page;
+  background-image: radial-gradient($color-dots 1px, transparent 1px);
   background-size: 20px 20px;
+}
+
+// For anything filled with Lime or Secondary Blue: its text, and all text inside, is navy in both themes
+@mixin on-accent {
+  --color-ink: var(--color-on-accent);
+  --color-ink-muted: color-mix(in srgb, var(--color-on-accent) 80%, transparent);
+  --color-ink-subtle: color-mix(in srgb, var(--color-on-accent) 76%, transparent);
+  --color-ink-disabled: color-mix(in srgb, var(--color-on-accent) 60%, transparent);
+
+  color: $color-ink;
+}
+
+// For a surface that can sit on such a fill: back to the text colours of the theme
+@mixin on-surface {
+  --color-ink: var(--theme-ink);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-subtle: var(--theme-ink-subtle);
+  --color-ink-disabled: var(--theme-ink-disabled);
+
+  color: $color-ink;
+}
+
+// A large blue area: deeper than a button in Dark, with white text in both themes
+@mixin hero-fill {
+  --color-on-fill: #{$palette-white};
+
+  background-color: $color-hero;
+  color: $color-on-fill;
+}
+
+// The one look of every dialog: frame, header, title and close button
+@mixin dialog-frame {
+  border: $border-navy-thick;
+  border-radius: $radius-modal;
+  background-color: $color-surface;
+  box-shadow: $shadow-modal;
+  color: $color-ink;
+
+  @include mobile-only {
+    border-right: none;
+    border-bottom: none;
+    border-left: none;
+    border-radius: $radius-modal $radius-modal 0 0;
+    box-shadow: 0 -4px 0 $color-shadow;
+  }
+}
+
+@mixin dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: 14px $spacing-lg;
+  border-bottom: $border-navy;
+  background-color: $color-canvas;
+}
+
+@mixin dialog-title {
+  margin: 0;
+  font-family: $font-family-heading;
+  font-size: $font-size-18;
+  font-weight: $font-weight-extrabold;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $color-ink;
+}
+
+@mixin dialog-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: $border-navy;
+  border-radius: $radius-6;
+  background-color: $color-surface;
+  box-shadow: $shadow-xs;
+  color: $color-ink;
+  font-size: 20px;
+  font-weight: $font-weight-extrabold;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform $transition-fast, box-shadow $transition-fast;
+
+  &:hover:not(:disabled) {
+    background-color: $color-error-red;
+    color: $color-on-fill;
+  }
+
+  &:active:not(:disabled) {
+    transform: translate(1px, 1px);
+    box-shadow: none;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
 }
 
 // Text Ellipsis

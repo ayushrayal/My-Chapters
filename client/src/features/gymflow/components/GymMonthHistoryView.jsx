@@ -264,13 +264,13 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
               <span className="neo-tag neo-tag--secondary" style={{ fontSize: '11px', textTransform: 'uppercase' }}>
                 Selected Date
               </span>
-              <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '8px 0 0', color: '#252943', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+              <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '8px 0 0', color: 'var(--color-ink)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                 {selectedDisplayDate}
               </h3>
             </div>
 
             {isLoadingSession ? (
-              <div style={{ padding: '24px 0', textAlign: 'center', color: '#252943' }}>
+              <div style={{ padding: '24px 0', textAlign: 'center', color: 'var(--color-ink)' }}>
                 Loading workout details...
               </div>
             ) : selectedSession && !selectedSession.isRestDay ? (
@@ -282,18 +282,18 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    backgroundColor: '#F5F7FB',
-                    border: '2px solid #252943',
-                    borderRadius: '8px',
+                    backgroundColor: 'var(--color-canvas)',
+                    border: '2px solid var(--color-outline)',
+                    borderRadius: '6px',
                     padding: '12px 14px',
-                    boxShadow: '2px 2px 0 #252943'
+                    boxShadow: '2px 2px 0 var(--color-shadow)'
                   }}
                 >
                   <div>
-                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: '#252943' }}>
+                    <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 800, color: 'var(--color-ink)' }}>
                       {selectedSession.templateName || 'Custom Workout'}
                     </h4>
-                    <span style={{ fontSize: '12px', color: '#252943', fontWeight: 600 }}>
+                    <span style={{ fontSize: '12px', color: 'var(--color-ink)', fontWeight: 600 }}>
                       {selectedSession.isFinished ? '✓ Completed Workout' : 'In Progress'}
                     </span>
                   </div>
@@ -313,17 +313,17 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                     <div
                       key={bpIdx}
                       style={{
-                        border: '2px solid #252943',
-                        borderRadius: '8px',
+                        border: '2px solid var(--color-outline)',
+                        borderRadius: '6px',
                         padding: '12px',
-                        backgroundColor: '#FFFFFF',
-                        boxShadow: '1px 1px 0 #252943',
+                        backgroundColor: 'var(--color-surface)',
+                        boxShadow: '1px 1px 0 var(--color-shadow)',
                         display: 'flex',
                         flexDirection: 'column',
                         gap: '8px'
                       }}
                     >
-                      <span style={{ fontSize: '13px', fontWeight: 800, color: '#252943', textTransform: 'uppercase' }}>
+                      <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-ink)', textTransform: 'uppercase' }}>
                         {bp.name}
                       </span>
                       {(bp.exercises || []).map((ex, exIdx) => {
@@ -332,8 +332,8 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                           <div
                             key={exIdx}
                             style={{
-                              backgroundColor: '#F5F7FB',
-                              border: '1px solid #252943',
+                              backgroundColor: 'var(--color-canvas)',
+                              border: '2px solid var(--color-outline)',
                               borderRadius: '6px',
                               padding: '8px 10px',
                               display: 'flex',
@@ -342,7 +342,7 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                             }}
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                              <span style={{ fontSize: '13px', fontWeight: 700, color: '#252943' }}>
+                              <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink)' }}>
                                 {ex.name}
                               </span>
                               <span
@@ -374,9 +374,9 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                                       fontWeight: 700,
                                       padding: '2px 6px',
                                       borderRadius: '4px',
-                                      border: '1px solid #252943',
-                                      backgroundColor: isDone ? '#E3FF3B' : '#FFFFFF',
-                                      color: '#252943'
+                                      border: '2px solid var(--color-outline)',
+                                      backgroundColor: isDone ? 'var(--color-lime)' : 'var(--color-surface)',
+                                      color: 'var(--color-ink)'
                                     }}
                                   >
                                     S{s.setNumber}: {text}
@@ -408,10 +408,10 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
               /* REST DAY CARD */
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '2px dashed #252943',
+                  backgroundColor: 'var(--color-surface)',
+                  border: '2px dashed var(--color-outline)',
                   borderRadius: '10px',
-                  boxShadow: '2px 2px 0 #252943',
+                  boxShadow: '2px 2px 0 var(--color-shadow)',
                   padding: '24px 16px',
                   textAlign: 'center',
                   display: 'flex',
@@ -424,22 +424,22 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                   style={{
                     width: '48px',
                     height: '48px',
-                    backgroundColor: '#E3FF3B',
-                    border: '2px solid #252943',
-                    borderRadius: '8px',
-                    boxShadow: '2px 2px 0 #252943',
+                    backgroundColor: 'var(--color-lime)',
+                    border: '2px solid var(--color-outline)',
+                    borderRadius: '6px',
+                    boxShadow: '2px 2px 0 var(--color-shadow)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#252943'
+                    color: 'var(--color-ink)'
                   }}
                 >
                   <MoonIcon size={24} />
                 </div>
-                <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: '#252943', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+                <h4 style={{ margin: 0, fontSize: '16px', fontWeight: 800, color: 'var(--color-ink)', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
                   Rest Day
                 </h4>
-                <p style={{ margin: 0, fontSize: '13px', color: '#252943' }}>
+                <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-ink)' }}>
                   {selectedSession.restDayReason || 'Scheduled recovery day.'}
                 </p>
                 {onSelectDateAndTab && (
@@ -457,10 +457,10 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
               /* NO WORKOUT RECORDED */
               <div
                 style={{
-                  backgroundColor: '#FFFFFF',
-                  border: '2px dashed #252943',
+                  backgroundColor: 'var(--color-surface)',
+                  border: '2px dashed var(--color-outline)',
                   borderRadius: '10px',
-                  boxShadow: '2px 2px 0 #252943',
+                  boxShadow: '2px 2px 0 var(--color-shadow)',
                   padding: '28px 16px',
                   textAlign: 'center',
                   display: 'flex',
@@ -473,19 +473,19 @@ export function GymMonthHistoryView({ spaceId, currentDate, onSelectDateAndTab }
                   style={{
                     width: '48px',
                     height: '48px',
-                    backgroundColor: '#E3FF3B',
-                    border: '2px solid #252943',
-                    borderRadius: '8px',
-                    boxShadow: '2px 2px 0 #252943',
+                    backgroundColor: 'var(--color-lime)',
+                    border: '2px solid var(--color-outline)',
+                    borderRadius: '6px',
+                    boxShadow: '2px 2px 0 var(--color-shadow)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#252943'
+                    color: 'var(--color-ink)'
                   }}
                 >
                   <CalendarIcon size={24} />
                 </div>
-                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: '#252943' }}>
+                <p style={{ margin: 0, fontSize: '14px', fontWeight: 600, color: 'var(--color-ink)' }}>
                   No workout recorded on this date.
                 </p>
                 {onSelectDateAndTab && (

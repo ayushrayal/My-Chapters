@@ -147,12 +147,15 @@ describe('GymFlow analytics - filters', () => {
     expect(screen.getByText(/last 3 completed sessions/i).textContent).toMatch(/date range is not applied/i);
 
     fireEvent.click(screen.getByRole('radio', { name: 'Custom range' }));
-    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-01-05' } });
-    expect(onRefresh.mock.lastCall[0]).toMatchObject({ startDate: '2026-01-05', endDate: '2026-12-27' });
-    const calls = onRefresh.mock.calls.length;
-    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2025-12-31' } });
-    expect(onRefresh.mock.calls.length).toBe(calls);
-    expect(screen.getByRole('alert').textContent).toMatch(/start date/i);
+    fireEvent.click(screen.getByLabelText('From'));
+    fireEvent.click(screen.getByRole('button', { name: 'Thursday, November 5, 2026' }));
+    expect(onRefresh.mock.lastCall[0]).toMatchObject({ startDate: '2026-11-05', endDate: '2026-12-27' });
+    // The end cannot be before the start
+    fireEvent.click(screen.getByLabelText('To'));
+    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }));
+    expect(screen.getByRole('button', { name: 'Wednesday, November 4, 2026' }).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Friday, November 6, 2026' }));
+    expect(onRefresh.mock.lastCall[0]).toMatchObject({ startDate: '2026-11-05', endDate: '2026-11-06' });
   });
 
   it('a slow answer for earlier filters does not replace the current one', async () => {

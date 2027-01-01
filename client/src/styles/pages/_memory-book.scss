@@ -30,7 +30,7 @@ $font-journal: 'Young Serif', Georgia, 'Times New Roman', serif;
 $desk: #4a5580;
 $desk-shadow: #37406a;
 $print: #fffdf8;
-$line: rgba($color-deep-navy, 0.1);
+$line: rgba($palette-navy, 0.1);
 
 // Fine paper fibres. A small tile, drawn once and repeated.
 $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .16 0 0 0 0 .12 0 0 0 .3 -.09'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -72,7 +72,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   inset: 0;
   overflow: hidden;
   background-color: $desk;
-  color: $color-deep-navy;
+  color: $palette-navy;
 
   --board: #3f77ad;
   --cloth: #252943;
@@ -101,7 +101,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     left: 60px;
     right: 60px;
     padding-top: 13px;
-    color: $color-white;
+    color: $palette-white;
     text-align: center;
     opacity: 0; // the closed book has its title on the cover
     transition: opacity 0.4s;
@@ -120,7 +120,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   }
 
   &__when {
-    color: $color-text-on-dark-muted;
+    color: rgba($palette-white, 0.74);
     font-size: $font-size-12;
     font-weight: $font-weight-semibold;
   }
@@ -139,13 +139,13 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     @include flex-center;
     width: 44px;
     height: 44px;
-    border: $border-navy;
+    border: 2px solid $palette-navy;
     border-radius: $radius-10;
-    background-color: $color-white;
-    color: $color-deep-navy;
+    background-color: $palette-white;
+    color: $palette-navy;
 
     &:hover:not(:disabled) {
-      background-color: $color-accent-lime;
+      background-color: $palette-lime;
     }
 
     &:disabled {
@@ -160,7 +160,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
   &__count {
     min-width: 104px;
-    color: $color-white;
+    color: $palette-white;
     font-size: $font-size-14;
     font-weight: $font-weight-bold;
     font-variant-numeric: tabular-nums;
@@ -235,7 +235,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
   &__lining {
     background-color: var(--board);
-    box-shadow: inset 0 0 0 max(1.5px, #{u(0.5)}) $color-deep-navy;
+    box-shadow: inset 0 0 0 max(1.5px, #{u(0.5)}) $palette-navy;
 
     &--back {
       border-radius: u(5) 0 0 u(5);
@@ -255,7 +255,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     width: u(10); // SPINE_WIDTH
     height: calc(var(--page-height) + #{u(3.6)});
     background: linear-gradient(to right, rgba(#ffffff, 0.16), transparent 40%, rgba(#000000, 0.2)), var(--cloth);
-    border-block: max(1.5px, #{u(0.5)}) solid $color-deep-navy;
+    border-block: max(1.5px, #{u(0.5)}) solid $palette-navy;
     transform-origin: 0 50%;
   }
 
@@ -305,7 +305,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     @include papers;
     visibility: hidden;
     border-radius: 0 u(4) u(4) 0;
-    box-shadow: inset 0 0 0 max(1px, #{u(0.35)}) rgba(#ffffff, 0.6), inset 0 0 0 max(2px, #{u(0.6)}) rgba($color-deep-navy, 0.18);
+    box-shadow: inset 0 0 0 max(1px, #{u(0.35)}) rgba(#ffffff, 0.6), inset 0 0 0 max(2px, #{u(0.6)}) rgba($palette-navy, 0.18);
   }
 
   &__half--left &__sheet {
@@ -331,7 +331,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   &__shade {
     translate: 0 0 0.5px;
     border-radius: u(4);
-    background-color: $color-deep-navy;
+    background-color: $palette-navy;
     opacity: 0;
     pointer-events: none;
   }
@@ -377,20 +377,20 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   &__bend {
     position: absolute;
     inset: 0;
-    background: linear-gradient(to right, $color-deep-navy, transparent);
+    background: linear-gradient(to right, $palette-navy, transparent);
     opacity: 0;
 
     &--outer {
-      background: linear-gradient(to left, $color-deep-navy, transparent);
+      background: linear-gradient(to left, $palette-navy, transparent);
     }
   }
 
   &__slice--back &__bend--inner {
-    background: linear-gradient(to left, $color-deep-navy, transparent);
+    background: linear-gradient(to left, $palette-navy, transparent);
   }
 
   &__slice--back &__bend--outer {
-    background: linear-gradient(to right, $color-deep-navy, transparent);
+    background: linear-gradient(to right, $palette-navy, transparent);
   }
 
   // --- An opened photo ---
@@ -435,7 +435,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
 
   &__scrap {
     position: absolute;
-    box-shadow: 0 u(0.3) u(0.8) rgba($color-deep-navy, 0.2);
+    box-shadow: 0 u(0.3) u(0.8) rgba($palette-navy, 0.2);
 
     &[data-scrap='kraft'] {
       background-color: #c19a6b;
@@ -443,7 +443,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     }
 
     &[data-scrap='ruled'] {
-      background: linear-gradient(to right, transparent u(6), rgba($color-error-red, 0.45) u(6) u(6.4), transparent u(6.4)), repeating-linear-gradient(#ffffff 0 u(3.6), rgba($color-secondary-blue, 0.5) u(3.6) u(3.9));
+      background: linear-gradient(to right, transparent u(6), rgba($palette-red, 0.45) u(6) u(6.4), transparent u(6.4)), repeating-linear-gradient(#ffffff 0 u(3.6), rgba($palette-sky, 0.5) u(3.6) u(3.9));
     }
 
     &[data-scrap='gingham'] {
@@ -483,14 +483,14 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   // The pages sink towards the spine. Their cut edge catches the light.
   &::after {
     left: u(-1); // no light edge in the fold
-    background: linear-gradient(to right, rgba($color-deep-navy, 0.34) u(1), rgba($color-deep-navy, 0.12) 6%, transparent 16%);
+    background: linear-gradient(to right, rgba($palette-navy, 0.34) u(1), rgba($palette-navy, 0.12) 6%, transparent 16%);
     box-shadow: inset 0 0 0 max(1px, #{u(0.35)}) rgba(#ffffff, 0.6);
   }
 
   &--left::after {
     right: u(-1);
     left: 0;
-    background: linear-gradient(to left, rgba($color-deep-navy, 0.34) u(1), rgba($color-deep-navy, 0.12) 6%, transparent 16%);
+    background: linear-gradient(to left, rgba($palette-navy, 0.34) u(1), rgba($palette-navy, 0.12) 6%, transparent 16%);
   }
 
   &__number {
@@ -512,8 +512,8 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   display: block;
   padding: u(2.3); // BORDER
   background-color: $print;
-  box-shadow: u(0.3) u(0.6) u(1.4) rgba($color-deep-navy, 0.34);
-  color: $color-deep-navy;
+  box-shadow: u(0.3) u(0.6) u(1.4) rgba($palette-navy, 0.34);
+  color: $palette-navy;
   text-align: left;
   pointer-events: auto;
   transition: scale 0.18s;
@@ -525,9 +525,9 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   }
 
   &:focus-visible {
-    outline: 3px solid $color-accent-lime;
+    outline: 3px solid $palette-lime;
     outline-offset: 0;
-    box-shadow: 0 0 0 6px $color-deep-navy;
+    box-shadow: 0 0 0 6px $palette-navy;
   }
 
   &__picture {
@@ -560,9 +560,9 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     align-items: center;
     gap: 4px;
     padding: 3px 7px;
-    border: 1.5px solid $color-deep-navy;
+    border: 1.5px solid $palette-navy;
     border-radius: $radius-6;
-    background-color: $color-white;
+    background-color: $palette-white;
     font-size: min(12px, #{u(5.4)});
     font-weight: $font-weight-bold;
     line-height: 1.2;
@@ -591,9 +591,9 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     flex-shrink: 0;
     width: u(5.8);
     height: u(5.8);
-    border: max(1px, #{u(0.4)}) solid $color-deep-navy;
+    border: max(1px, #{u(0.4)}) solid $palette-navy;
     border-radius: $radius-full;
-    background-color: $color-accent-lime;
+    background-color: $palette-lime;
 
     svg {
       width: 60%;
@@ -633,8 +633,8 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     inset: 0;
     @include flex-center;
     padding: 6px;
-    background-color: $color-white;
-    color: $color-deep-navy;
+    background-color: $palette-white;
+    color: $palette-navy;
     font-size: $font-size-12;
     font-weight: $font-weight-semibold;
     line-height: 1.25;
@@ -663,8 +663,8 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
   }
 
   &::after {
-    background: linear-gradient(to right, transparent u(11), rgba($color-deep-navy, 0.32) u(11), transparent u(14.5));
-    box-shadow: inset 0 0 0 max(1.5px, #{u(0.5)}) $color-deep-navy;
+    background: linear-gradient(to right, transparent u(11), rgba($palette-navy, 0.32) u(11), transparent u(14.5));
+    box-shadow: inset 0 0 0 max(1.5px, #{u(0.5)}) $palette-navy;
   }
 
   // The bookbinder's cloth, with its stitches
@@ -718,7 +718,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     margin: u(2) 0 u(1);
     border: u(2.6) solid $print;
     background-color: #d9d3c5;
-    box-shadow: u(0.5) u(0.9) u(1.8) rgba($color-deep-navy, 0.4);
+    box-shadow: u(0.5) u(0.9) u(1.8) rgba($palette-navy, 0.4);
     rotate: -2.5deg;
 
     img {
@@ -768,7 +768,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     }
 
     &::after {
-      background: linear-gradient(to left, transparent u(11), rgba($color-deep-navy, 0.32) u(11), transparent u(14.5));
+      background: linear-gradient(to left, transparent u(11), rgba($palette-navy, 0.32) u(11), transparent u(14.5));
     }
   }
 
@@ -849,7 +849,7 @@ $grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width=
     padding: u(4) u(5);
     border-top: u(3) solid #d2694a;
     background-color: $print;
-    box-shadow: u(0.3) u(0.6) u(1.4) rgba($color-deep-navy, 0.28);
+    box-shadow: u(0.3) u(0.6) u(1.4) rgba($palette-navy, 0.28);
     font-family: $font-hand;
     line-height: 1.28;
     white-space: pre-line;

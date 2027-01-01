@@ -139,7 +139,9 @@ export function MemoryGallery() {
     : !renderer && 'The template of this memory is not available, so it is shown as a list.';
 
   return (
-    <main className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${isGallery && renderer.isDark && !isEmpty ? 'memory-gallery--dark' : ''}`}>
+    <main
+      className={`memory-gallery ${isGallery ? '' : 'memory-gallery--list'} ${isGallery && !isEmpty ? 'memory-gallery--scene' : ''} ${isGallery && renderer.isDark && !isEmpty ? 'memory-gallery--dark' : ''}`}
+    >
       <h1 className="sr-only">{memory.title}</h1>
       {!openMedia && <GalleryBar backLabel="Back to MemoSpace" backTo="/memospace" music={music.hasStarted ? music : undefined} />}
 

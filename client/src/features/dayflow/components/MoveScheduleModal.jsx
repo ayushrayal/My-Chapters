@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { CloseIcon } from '../../../components/common/Icons.jsx';
 
 export function MoveScheduleModal({
@@ -79,22 +80,17 @@ export function MoveScheduleModal({
         )}
 
         <form onSubmit={handleSubmit} className="dayflow-modal-form">
-          <div className="dayflow-form-group">
-            <label className="dayflow-form-label" htmlFor="move-target-date">
-              New Target Date *
-            </label>
-            <input
-              id="move-target-date"
-              type="date"
-              className="dayflow-input"
-              value={targetDate}
-              onChange={(e) => {
-                setTargetDate(e.target.value);
-                setConfirmReplace(false);
-              }}
-              required
-            />
-          </div>
+          <DateField
+            label="New Target Date"
+            value={targetDate}
+            onChange={(date) => {
+              setTargetDate(date);
+              setConfirmReplace(false);
+            }}
+            required
+            isClearable={false}
+            isInline
+          />
 
           <div className="dayflow-modal-card__warning-note" role={confirmReplace ? 'alert' : undefined}>
             {confirmReplace

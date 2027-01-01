@@ -122,12 +122,13 @@ describe('TimeField', () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     const { rerender } = render(<TimeField label="At" value="00:05" onChange={onChange} />);
-    expect([screen.getByLabelText('Hour').value, screen.getByLabelText('Minute').value]).toEqual(['12', '5']);
+    expect([screen.getByLabelText('Hour').textContent, screen.getByLabelText('Minute').textContent]).toEqual(['12', '05']);
     expect(button('AM').getAttribute('aria-pressed')).toBe('true');
     await user.click(button('PM'));
     expect(onChange).toHaveBeenLastCalledWith('12:05');
     rerender(<TimeField label="At" value="13:30" onChange={onChange} />);
-    await user.selectOptions(screen.getByLabelText('Hour'), '11');
+    await user.click(screen.getByLabelText('Hour'));
+    await user.click(screen.getByRole('option', { name: '11' }));
     expect(onChange).toHaveBeenLastCalledWith('23:30');
     await user.click(button('AM'));
     expect(onChange).toHaveBeenLastCalledWith('01:30');

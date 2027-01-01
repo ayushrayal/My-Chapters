@@ -26,7 +26,7 @@ export function DeleteGoodBitModal({
         </div>
 
         <div className="modal-body">
-          <p style={{ color: '#252943', lineHeight: '1.5', margin: 0 }}>
+          <p style={{ color: 'var(--color-ink)', lineHeight: '1.5', margin: 0 }}>
             Are you sure you want to delete this memory?
             {entry.title && (
               <span style={{ display: 'block', fontWeight: 700, marginTop: '8px' }}>
@@ -34,7 +34,7 @@ export function DeleteGoodBitModal({
               </span>
             )}
           </p>
-          <p style={{ color: '#64748B', fontSize: '13px', marginTop: '8px', marginBottom: 0 }}>
+          <p style={{ color: 'var(--color-ink-muted)', fontSize: '13px', marginTop: '8px', marginBottom: 0 }}>
             This action cannot be undone.
           </p>
         </div>

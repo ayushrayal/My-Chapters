@@ -17,7 +17,7 @@
   font-weight: $font-weight-extrabold;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: $color-deep-navy;
+  color: $color-ink;
 
   &__required {
     color: $color-error-red;
@@ -26,13 +26,13 @@
 
   &__optional {
     font-size: $font-size-11;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     font-weight: $font-weight-medium;
   }
 
   &__counter {
     font-size: $font-size-11;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     font-weight: $font-weight-medium;
   }
 }
@@ -42,7 +42,7 @@
   display: flex;
   align-items: stretch;
   width: 100%;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-input;
   box-shadow: $shadow-xs;
@@ -60,7 +60,7 @@
 
     &:focus-within {
       outline: 3px solid $color-error-red;
-      box-shadow: 0 0 0 2px $color-deep-navy;
+      box-shadow: 0 0 0 2px $color-shadow;
     }
   }
 }
@@ -73,7 +73,7 @@
   min-width: 48px;
   background-color: $color-canvas;
   border-right: $border-navy;
-  color: $color-deep-navy;
+  color: $color-ink;
   pointer-events: none;
   flex-shrink: 0;
 
@@ -92,14 +92,14 @@
   padding: 0 14px;
   font-family: $font-family-body;
   font-size: $font-size-16; // Prevent mobile iOS zoom on input
-  color: $color-deep-navy;
+  color: $color-ink;
   background-color: transparent;
   border: none;
   border-radius: 0;
   outline: none;
 
   &::placeholder {
-    color: rgba(37, 41, 67, 0.45);
+    color: $color-ink-subtle;
     font-size: $font-size-14;
   }
 
@@ -116,9 +116,9 @@
   }
 
   &:disabled {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
     cursor: not-allowed;
-    color: rgba(37, 41, 67, 0.4);
+    color: $color-ink-disabled;
   }
 }
 
@@ -137,7 +137,7 @@
   border-top: none;
   border-right: none;
   border-bottom: none;
-  color: $color-deep-navy;
+  color: $color-ink;
   cursor: pointer;
   z-index: 2;
   transition: background-color $transition-fast;
@@ -152,7 +152,7 @@
   }
 
   &:hover {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &:focus-visible {
@@ -171,14 +171,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background-color: $color-white;
+  background-color: $color-surface;
   color: $color-error-red;
   border: 2px solid $color-error-red;
   border-radius: $radius-6;
   padding: 4px 8px;
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
-  box-shadow: 1px 1px 0 $color-deep-navy;
+  box-shadow: 1px 1px 0 $color-shadow;
   margin-top: 4px;
 
   &__icon {
@@ -189,61 +189,282 @@
 
 .form-hint {
   font-size: $font-size-12;
-  color: $color-text-muted;
+  color: $color-ink-muted;
   line-height: 1.35;
   margin-top: 2px;
 }
 
-// Textarea Component
+// Textarea: a field of its own, as it has no wrapper around it
 .form-textarea {
   min-height: 100px;
   padding: 12px 14px;
-  line-height: $line-height-normal;
-  resize: vertical;
-}
-
-// Select Component
-.select-wrapper {
-  position: relative;
-  width: 100%;
-  background-color: $color-white;
   border: $border-navy;
   border-radius: $radius-input;
+  background-color: $color-surface;
   box-shadow: $shadow-xs;
-  overflow: hidden;
+  line-height: $line-height-normal;
+  resize: vertical;
 
-  &::after {
-    content: '';
-    position: absolute;
-    right: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 0;
-    height: 0;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 5px solid $color-deep-navy;
-    pointer-events: none;
+  &:focus-visible {
+    @include focus-ring;
   }
 
-  &:focus-within {
-    transform: translate(-1px, -1px);
-    box-shadow: $shadow-sm;
-    @include focus-ring;
+  &.form-input--error {
+    border-color: $color-error-red;
+  }
+
+  // Inside a wrapper that already draws the field
+  .input-wrapper & {
+    border: none;
+    box-shadow: none;
+
+    &:focus-visible {
+      outline: none;
+    }
   }
 }
 
-.form-select {
-  appearance: none;
-  -webkit-appearance: none;
+// ==============================================================================
+// DROPDOWN — the app's own, instead of the browser's
+// ==============================================================================
+
+.select-box {
   width: 100%;
-  height: 48px;
-  padding: 0 40px 0 14px;
+  min-width: 0;
+
+  &__button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    padding: 0 12px 0 14px;
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+    @include on-surface;
+
+    &:hover:not(:disabled) {
+      background-color: $color-canvas;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      background-color: $color-fill;
+      color: $color-ink-disabled;
+      cursor: not-allowed;
+    }
+  }
+
+  &--error &__button {
+    border-color: $color-error-red;
+  }
+
+  &__value {
+    font-size: $font-size-14;
+    font-weight: $font-weight-semibold;
+    @include truncate;
+
+    &--empty {
+      color: $color-ink-muted;
+    }
+  }
+
+  &__chevron {
+    transition: transform $transition-fast;
+  }
+
+  &--open &__chevron {
+    transform: rotate(180deg);
+  }
+
+  // Placed by the component next to its button
+  &__list {
+    position: fixed;
+    z-index: 1100;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-surface;
+    box-shadow: $shadow-md;
+    @include on-surface;
+  }
+
+  &__option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: $font-size-14;
+    font-weight: $font-weight-semibold;
+    line-height: 1.3;
+    cursor: pointer;
+
+    & + & {
+      border-top: $border-subtle;
+    }
+
+    &--active {
+      background-color: $color-fill;
+    }
+
+    &--selected {
+      background-color: $color-accent-lime;
+      font-weight: $font-weight-extrabold;
+      @include on-accent;
+    }
+
+    &--selected#{&}--active {
+      box-shadow: inset 0 0 0 2px $color-on-accent;
+    }
+
+    &[aria-disabled] {
+      color: $color-ink-disabled;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// ==============================================================================
+// CHECKBOX, RADIO AND SLIDER — native elements, drawn in the app's style
+// ==============================================================================
+
+// `:where` keeps these weak, so a component can still give its control another look
+input:where([type='checkbox'], [type='radio']) {
+  appearance: none;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-surface;
+  color: $color-on-fill;
   cursor: pointer;
-  background-color: transparent;
-  border: none;
-  outline: none;
-  font-size: $font-size-14;
-  font-weight: $font-weight-medium;
-  color: $color-deep-navy;
+
+  &:checked {
+    background-color: $color-primary-blue;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+input:where([type='checkbox']):checked::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  clip-path: polygon(14% 44%, 0 62%, 42% 98%, 100% 18%, 82% 4%, 40% 66%);
+}
+
+input:where([type='radio']) {
+  border-radius: $radius-full;
+
+  &:checked::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: $radius-full;
+    background-color: currentColor;
+  }
+}
+
+@mixin slider-track {
+  height: 8px;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-fill;
+}
+
+@mixin slider-thumb {
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: $border-navy;
+  border-radius: $radius-4;
+  background-color: $color-accent-lime;
+  cursor: grab;
+}
+
+input:where([type='range']) {
+  appearance: none;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track {
+    @include slider-track;
+  }
+
+  &::-moz-range-track {
+    @include slider-track;
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -8px;
+    @include slider-thumb;
+  }
+
+  &::-moz-range-thumb {
+    @include slider-thumb;
+  }
+
+  &:focus-visible {
+    outline: 3px solid $color-accent-lime;
+    outline-offset: 2px;
+  }
+}
+
+// Numbers have their own steppers or are typed
+input:where([type='number']) {
+  appearance: textfield;
+
+  &::-webkit-inner-spin-button,
+  &::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+}
+
+// ==============================================================================
+// TOOLTIP
+// ==============================================================================
+
+.tooltip {
+  position: fixed;
+  z-index: 1200;
+  width: max-content;
+  max-width: 240px;
+  padding: 6px 10px;
+  border-radius: $radius-6;
+  background-color: $color-inverse;
+  color: $color-on-fill;
+  font-size: $font-size-12;
+  font-weight: $font-weight-semibold;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  transform: translate(-50%, -100%) !important; // its place, so also without motion
+
+  &--below {
+    transform: translate(-50%, 0) !important;
+  }
 }

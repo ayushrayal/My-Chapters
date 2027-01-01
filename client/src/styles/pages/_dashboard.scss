@@ -36,59 +36,20 @@
 }
 
 // ==============================================================================
-// 1. HERO CARD IN PRIMARY GRADIENT (With Time-Based Greeting & Pattern)
+// 1. HERO CARD
 // ==============================================================================
 
 .dashboard-hero {
   position: relative;
   overflow: hidden;
-  background: $color-primary-gradient;
-  border-radius: $radius-16;
+  @include hero-fill;
+  border-radius: $radius-card;
   padding: $spacing-xl $spacing-lg;
-  color: $color-white;
-  border: $border-navy-thick; box-shadow: $shadow-lg;
+  border: $border-navy-thick;
+  box-shadow: $shadow-lg;
 
   @include respond-to('tablet') {
     padding: $spacing-2xl $spacing-xl;
-  }
-
-  &__pattern {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    overflow: hidden;
-    z-index: 1;
-  }
-
-  &__svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0.85;
-  }
-
-  &__glow {
-    position: absolute;
-    border-radius: 50%;
-    display: none;
-    opacity: 0.35;
-
-    &--one {
-      width: 260px;
-      height: 260px;
-      top: -60px;
-      right: -40px;
-      background: radial-gradient(circle, rgba(227, 255, 59, 0.45) 0%, rgba(51, 164, 250, 0.1) 70%, transparent 100%);
-    }
-
-    &--two {
-      width: 320px;
-      height: 320px;
-      bottom: -100px;
-      left: 20%;
-      background: radial-gradient(circle, rgba(58, 78, 251, 0.6) 0%, rgba(51, 164, 250, 0.2) 60%, transparent 100%);
-    }
   }
 
   &__content {
@@ -99,40 +60,12 @@
     align-items: flex-start;
   }
 
-  &__tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 3px 12px;
-    background-color: $color-lime;
-    color: $color-deep-navy;
-    font-size: 11px;
-    font-weight: $font-weight-bold;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    border-radius: $radius-full;
-    margin-bottom: $spacing-sm;
-    box-shadow: $shadow-sm;
-
-    &-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background-color: $color-deep-navy;
-    }
-
-    &-text {
-      @include truncate;
-      max-width: 220px;
-    }
-  }
-
   &__greeting {
     font-family: $font-family-heading;
     font-size: clamp(1.5rem, 3.2vw, 2.2rem);
     font-weight: $font-weight-extrabold;
     letter-spacing: -0.03em;
-    color: $color-white;
+    color: $palette-white;
     margin: 0 0 $spacing-xs 0;
     line-height: 1.15;
   }
@@ -140,7 +73,7 @@
   &__subtitle {
     font-family: $font-family-body;
     font-size: $font-size-14;
-    color: rgba(255, 255, 255, 0.92);
+    color: rgba($palette-white, 0.85);
     margin: 0;
     max-width: 620px;
     line-height: 1.5;
@@ -190,37 +123,15 @@
     font-weight: $font-weight-extrabold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__custom {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    max-width: 100%;
-  }
-
-  &__date {
-    flex: 1 1 130px;
-    min-width: 0;
-    height: 40px;
-    padding: 0 8px;
-    border: $border-navy;
-    border-radius: $radius-input;
-    background-color: $color-white;
-    color: $color-deep-navy;
-    font-family: $font-family-body;
-    font-size: $font-size-14;
-    font-weight: $font-weight-semibold;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__to {
-    font-size: $font-size-12;
-    font-weight: $font-weight-extrabold;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 480px;
   }
 }
 
@@ -261,7 +172,7 @@
   align-items: center;
   gap: 12px 14px;
   padding: 16px;
-  color: $color-deep-navy;
+  color: $color-ink;
   text-decoration: none;
   transition: transform $transition-fast, box-shadow $transition-fast;
   @include neo-card;
@@ -280,6 +191,7 @@
     width: 40px;
     height: 40px;
     background-color: $color-accent-lime;
+    @include on-accent;
     border: $border-navy;
     border-radius: $radius-6;
     box-shadow: $shadow-xs;
@@ -349,7 +261,7 @@
   gap: 8px;
   min-width: 0;
   padding: 12px;
-  color: $color-deep-navy;
+  color: $color-ink;
   @include neo-card($shadow: $shadow-xs, $radius: $radius-6);
 
   &__label {
@@ -373,20 +285,22 @@
   }
 
   &--muted {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &--lime {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--secondary {
     background-color: $color-secondary-blue;
+    @include on-accent;
   }
 
   &--green {
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 }
 
@@ -401,7 +315,7 @@
   margin: 14px 0 0;
   font-size: $font-size-12;
   line-height: $line-height-normal;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 // 4 GymFlow tiles and 3 Someday tiles: a 4:3 split keeps every tile the same width
@@ -431,7 +345,7 @@
 
   &__banner {
     height: 88px;
-    background-color: $color-primary-blue;
+    background-color: $color-hero;
     border-bottom: $border-navy-thick;
 
     @include respond-to('tablet') {
@@ -458,13 +372,13 @@
     height: 88px;
     margin-top: -40px;
     background-color: $color-accent-lime;
+    @include on-accent;
     border: $border-navy-thick;
     border-radius: $radius-card;
     box-shadow: $shadow-md;
     font-family: $font-family-heading;
     font-size: 38px;
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
   }
 
   &__name {
@@ -474,7 +388,7 @@
     font-weight: $font-weight-extrabold;
     line-height: $line-height-tight;
     letter-spacing: -0.02em;
-    color: $color-deep-navy;
+    color: $color-ink;
     overflow-wrap: anywhere;
   }
 }
@@ -506,18 +420,20 @@
     height: 44px;
     border: $border-navy;
     border-radius: $radius-6;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     &--lime {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     &--blue {
       background-color: $color-secondary-blue;
+      @include on-accent;
     }
 
     &--muted {
-      background-color: $color-subtle-border;
+      background-color: $color-fill;
     }
   }
 
@@ -531,7 +447,7 @@
     font-weight: $font-weight-extrabold;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__value {
@@ -539,7 +455,117 @@
     font-size: $font-size-16;
     font-weight: $font-weight-extrabold;
     line-height: $line-height-snug;
-    color: $color-deep-navy;
+    color: $color-ink;
     overflow-wrap: anywhere;
+  }
+}
+
+// --- Light or Dark ---
+.theme-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  max-width: 560px;
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+    border: $border-navy;
+    border-radius: $radius-card;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+    transition: transform $transition-fast, box-shadow $transition-fast;
+
+    &:hover:not(&--on) {
+      transform: translate(-1px, -1px);
+      box-shadow: $shadow-sm;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--on {
+      background-color: $color-accent-lime;
+      @include on-accent;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 14px;
+    font-weight: $font-weight-bold;
+
+    > :last-child:not(:first-child) {
+      margin-left: auto;
+    }
+  }
+
+  // A tiny page. It carries its own data-theme, so it shows the real colours of each theme.
+  &__preview {
+    display: grid;
+    gap: 7px;
+    padding: 14px;
+    border-bottom: $border-navy;
+    background-color: $color-bg-page;
+  }
+
+  &__card {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: center;
+    gap: 5px 8px;
+    padding: 9px;
+    border: $border-navy;
+    border-radius: $radius-6;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+
+    i {
+      height: 6px;
+      border-radius: 3px;
+      background-color: $color-ink;
+    }
+
+    i:nth-child(1) {
+      grid-row: span 2;
+      height: 22px;
+      border-radius: $radius-4;
+      background-color: $color-primary-blue;
+    }
+
+    i:nth-child(3) {
+      width: 60%;
+      background-color: $color-ink-subtle;
+    }
+  }
+
+  &__swatches {
+    display: flex;
+    gap: 5px;
+
+    i {
+      flex: 1;
+      height: 10px;
+      border-radius: 3px;
+      background-color: $color-accent-lime;
+    }
+
+    i:nth-child(2) {
+      background-color: $color-secondary-blue;
+    }
+
+    i:nth-child(3) {
+      background-color: $color-fresh-green;
+    }
+
+    i:nth-child(4) {
+      background-color: $color-error-red;
+    }
   }
 }

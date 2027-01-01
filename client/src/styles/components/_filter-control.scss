@@ -44,8 +44,8 @@
   padding: 0 14px;
   border-radius: $radius-chip;
   border: $border-navy;
-  background-color: $color-white;
-  color: $color-deep-navy;
+  background-color: $color-surface;
+  color: $color-ink;
   font-family: $font-family-body;
   font-size: $font-size-13;
   font-weight: $font-weight-bold;
@@ -57,7 +57,7 @@
 
   &:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 $color-deep-navy;
+    box-shadow: 3px 3px 0 $color-shadow;
   }
 
   &:active {
@@ -71,13 +71,13 @@
 
   &--active {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
     border: $border-navy;
     box-shadow: $shadow-xs;
 
     .filter-chip__badge {
-      background-color: $color-deep-navy;
-      color: $color-white;
+      background-color: $color-inverse;
+      color: $color-on-fill;
     }
   }
 
@@ -100,8 +100,8 @@
     padding: 2px 6px;
     border-radius: 4px;
     background-color: $color-canvas;
-    color: $color-deep-navy;
-    border: 1px solid $color-deep-navy;
+    color: $color-ink;
+    border: 1px solid $color-outline;
     line-height: 1;
   }
 }
@@ -129,21 +129,21 @@
     font-weight: $font-weight-extrabold;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: $color-deep-navy;
+    color: $color-ink;
     background: transparent;
     border: none;
     cursor: pointer;
     transition: background-color $transition-fast;
 
     &:hover:not(&--active) {
-      background-color: $color-subtle-border;
+      background-color: $color-fill;
     }
 
     &--active {
       background-color: $color-accent-lime;
-      color: $color-deep-navy;
-      border: 1.5px solid $color-deep-navy;
-      box-shadow: 1px 1px 0 $color-deep-navy;
+      @include on-accent;
+      border: 1.5px solid $color-outline;
+      box-shadow: 1px 1px 0 $color-shadow;
     }
   }
 }
@@ -161,19 +161,19 @@
     padding: 0 14px;
     border-radius: $radius-6;
     border: $border-navy;
-    background-color: $color-white;
+    background-color: $color-surface;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
     cursor: pointer;
     box-sizing: border-box;
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
     transition: transform $transition-fast, box-shadow $transition-fast;
 
     &:hover:not(:disabled) {
       transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0 $color-deep-navy;
+      box-shadow: 3px 3px 0 $color-shadow;
     }
 
     &:focus-visible {
@@ -202,20 +202,20 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: $color-deep-navy;
+    color: $color-ink;
     flex-shrink: 0;
   }
 
   &__value-text {
     font-size: 13.5px;
     font-weight: 700;
-    color: $color-deep-navy;
+    color: $color-ink;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 
     &--placeholder {
-      color: rgba(37, 41, 67, 0.6);
+      color: $color-ink-subtle;
       font-weight: 600;
     }
   }
@@ -231,7 +231,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    color: $color-deep-navy;
+    color: $color-ink;
     transition: transform $transition-fast;
 
     &--open {
@@ -241,10 +241,10 @@
 
   // OPTIONS PANEL: absolute popover on desktop, in-flow on mobile
   &__panel {
-    background-color: $color-white;
+    background-color: $color-surface;
     border: $border-navy;
     border-radius: $radius-6;
-    box-shadow: 4px 4px 0 $color-deep-navy;
+    box-shadow: 4px 4px 0 $color-shadow;
     max-height: 280px;
     overflow-y: auto;
     z-index: 100;
@@ -278,7 +278,7 @@
   }
 
   &__search-icon {
-    color: $color-deep-navy;
+    color: $color-ink;
     flex-shrink: 0;
   }
 
@@ -289,10 +289,10 @@
     outline: none;
     font-size: 13px;
     font-weight: 700;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     &::placeholder {
-      color: rgba(37, 41, 67, 0.5);
+      color: $color-ink-subtle;
       font-weight: 500;
     }
   }
@@ -313,11 +313,11 @@
     min-height: 48px;
     padding: 10px 14px;
     border: none;
-    border-bottom: 2px solid $color-subtle-border;
-    background: $color-white;
+    border-bottom: 2px solid $color-line;
+    background: $color-surface;
     font-size: 13.5px;
     font-weight: 600;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: left;
     cursor: pointer;
     box-sizing: border-box;
@@ -328,12 +328,13 @@
     }
 
     &:hover:not(:disabled) {
-      background-color: $color-subtle-border;
+      background-color: $color-fill;
     }
 
     &--selected {
       background-color: $color-accent-lime !important;
-      color: $color-deep-navy !important;
+      @include on-accent;
+      color: $color-ink !important;
       font-weight: 800;
 
       .filter-select__option-label {
@@ -359,7 +360,7 @@
   }
 
   &__option-check {
-    color: $color-deep-navy;
+    color: $color-ink;
     flex-shrink: 0;
   }
 
@@ -367,18 +368,18 @@
     width: 20px;
     height: 20px;
     min-width: 20px;
-    border: 2px solid $color-deep-navy;
+    border: 2px solid $color-outline;
     border-radius: 4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background-color: $color-white;
+    background-color: $color-surface;
     flex-shrink: 0;
     margin-right: 6px;
 
     &--checked {
       background-color: $color-fresh-green;
-      color: $color-white;
+      color: $color-on-fill;
     }
   }
 
@@ -393,7 +394,7 @@
     text-align: center;
     font-size: 13px;
     font-weight: 600;
-    color: rgba(37, 41, 67, 0.6);
+    color: $color-ink-subtle;
   }
 }
 
@@ -414,8 +415,7 @@
   width: 100%;
   box-sizing: border-box;
 
-  &__controls,
-  &__desktop-row {
+  &__controls {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -436,55 +436,13 @@
     }
   }
 
-  &__mobile-trigger {
-    display: none;
-  }
-
-  &__mobile-btn {
-    width: 100%;
-    height: 48px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: $font-weight-extrabold;
-    background-color: $color-white;
-    color: $color-deep-navy;
-    border: $border-navy;
-    border-radius: $radius-10;
-    box-shadow: $shadow-xs;
-    cursor: pointer;
-
-    &:hover {
-      background-color: $color-canvas;
-      transform: translate(-1px, -1px);
-      box-shadow: 2px 2px 0 $color-deep-navy;
-    }
-  }
-
-  &__active-badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background-color: $color-accent-lime;
-    color: $color-deep-navy;
-    border: 1.5px solid $color-deep-navy;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 0 6px;
-  }
-
   &__applied-chips {
     display: flex;
     align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     padding: 8px 12px;
-    background-color: $color-white;
+    background-color: $color-surface;
     border: $border-navy;
     border-radius: $radius-10;
     box-shadow: $shadow-xs;
@@ -496,7 +454,7 @@
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: rgba(37, 41, 67, 0.65);
+    color: $color-ink-subtle;
   }
 
   &__clear-all-btn {
@@ -510,18 +468,9 @@
     border-radius: 4px;
 
     &:hover {
-      background-color: rgba(58, 78, 251, 0.08);
+      background-color: alpha($color-primary-blue, 8%);
       text-decoration: underline;
     }
-  }
-
-  &__sheet-body {
-    padding: 12px 0;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    overflow-y: auto;
   }
 }
 
@@ -534,10 +483,10 @@
   border-radius: $radius-6;
   font-size: 12px;
   font-weight: $font-weight-bold;
-  background-color: $color-white;
-  color: $color-deep-navy;
+  background-color: $color-surface;
+  color: $color-ink;
   border: $border-navy;
-  box-shadow: 1px 1px 0 $color-deep-navy;
+  box-shadow: 1px 1px 0 $color-shadow;
 
   &__text {
     line-height: 1;
@@ -547,7 +496,7 @@
     background: none;
     border: none;
     padding: 0;
-    color: $color-deep-navy;
+    color: $color-ink;
     display: inline-flex;
     align-items: center;
     cursor: pointer;
@@ -578,7 +527,7 @@
     font-weight: $font-weight-extrabold;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: start;
     margin: 0;
   }

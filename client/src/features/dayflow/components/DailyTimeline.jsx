@@ -26,7 +26,7 @@ export function DailyTimeline({
     return (
       <div className="empty-state" style={{ padding: '36px 20px' }}>
         <div className="empty-state__icon">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#252943" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-ink)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
             <line x1="16" y1="2" x2="16" y2="6" />
             <line x1="8" y1="2" x2="8" y2="6" />
@@ -130,7 +130,7 @@ export function DailyTimeline({
               key={bId}
               tabLabel={`${block.startTime} – ${block.endTime}`}
               tabColor={isCurrent ? 'lime' : 'blue'}
-              style={isCurrent ? { borderLeft: '6px solid #3A4EFB' } : undefined}
+              style={isCurrent ? { borderLeft: '6px solid var(--color-primary)' } : undefined}
             >
               <div className="dayflow-block">
                 <div className="dayflow-block__header">

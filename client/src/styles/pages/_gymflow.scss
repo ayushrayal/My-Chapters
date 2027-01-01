@@ -5,11 +5,8 @@
 // GYMFLOW REVISED DESIGN SYSTEM
 // Mobile-First Architecture (360px - 430px primary, 1024px - 1440px desktop)
 // Uses existing My Chapters tokens:
-// Primary Gradient: #3A4EFB to #33A4FA
-// Accent Lime: #E3FF3B (with #252943 ink text)
-// Ink: #252943
-// Soft Surface: #DEE0ED
-// Page Background: #F4F5FA
+// Flat colour roles only, from the theme tokens (see styles/tokens.css)
+// Lime, navy ink, soft surface and canvas all follow the theme
 // ==============================================================================
 
 // --- GLOBAL PAGE & CONTAINER ---
@@ -62,7 +59,7 @@
     font-family: $font-family-heading;
     font-size: 26px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.2;
     text-align: start;
@@ -74,7 +71,7 @@
 
   &__subtitle {
     font-size: 14px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     margin: 0;
     line-height: 1.45;
     max-width: 560px;
@@ -125,7 +122,7 @@
     font-family: $font-family-body;
     font-size: 11px;
     font-weight: $font-weight-extrabold;
-    color: rgba(37, 41, 67, 0.75);
+    color: $color-ink-muted;
     cursor: pointer;
     white-space: nowrap;
     text-decoration: none;
@@ -142,8 +139,8 @@
     }
 
     &:hover:not(&--active) {
-      color: $color-deep-navy;
-      background-color: rgba(255, 255, 255, 0.6);
+      color: $color-ink;
+      background-color: alpha($color-surface, 60%);
     }
 
     &:focus-visible {
@@ -152,7 +149,7 @@
 
     &--active {
       background-color: $color-accent-lime;
-      color: $color-deep-navy;
+      @include on-accent;
       border: $border-navy;
       box-shadow: $shadow-xs;
     }
@@ -163,30 +160,30 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+
+    // The count hangs over the corner of the icon, clear of the label
+    &:has(.gymflow-tabs__dot-badge) {
+      margin-right: 10px;
+    }
   }
 
   &__dot-badge {
     position: absolute;
-    top: -6px;
-    right: -10px;
-    min-width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    background-color: $color-primary-blue;
-    color: #ffffff;
-    border: 1.5px solid $color-deep-navy;
-    font-size: 10px;
-    font-weight: 800;
+    top: -8px;
+    right: -12px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: 0 3px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: $border-navy;
+    border-radius: $radius-4;
+    background-color: $color-primary-blue;
+    color: $color-on-fill;
+    font-size: 10px;
+    font-weight: $font-weight-extrabold;
     line-height: 1;
-
-    &--active {
-      background-color: $color-deep-navy;
-      color: $color-accent-lime;
-    }
   }
 
   &__label {
@@ -209,25 +206,6 @@
       display: none !important;
     }
   }
-
-  &__badge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    font-size: 11px;
-    font-weight: 700;
-    background-color: rgba(37, 41, 67, 0.12);
-    color: $color-deep-navy;
-
-    &--active {
-      background-color: rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-    }
-  }
 }
 
 // --- DATE NAVIGATOR (DateNavigator) ---
@@ -235,9 +213,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  background-color: #ffffff;
+  background-color: $color-surface;
   padding: 16px;
-  border-radius: 16px;
+  border-radius: $radius-card;
   border: $border-navy;
   box-shadow: $shadow-xs;
   width: 100%;
@@ -288,7 +266,7 @@
     font-family: $font-family-heading;
     font-size: 18px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -339,15 +317,16 @@
   height: 44px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 12px;
-  border: 1px solid transparent;
-  background-color: #F4F5FA;
-  color: $color-deep-navy;
+  border-radius: $radius-card;
+  border: $border-navy;
+  background-color: $color-surface;
+  box-shadow: $shadow-xs;
+  color: $color-ink;
   cursor: pointer;
   transition: all 0.15s ease;
 
   &:hover {
-    background-color: #E2E4EF;
+    background-color: $color-fill;
   }
 
   &:focus-visible {
@@ -355,33 +334,20 @@
   }
 
   &--more {
-    border: 1px solid #E2E4EF;
-    background-color: #ffffff;
+    border: $border-navy;
+    background-color: $color-surface;
 
     &:hover {
-      background-color: #F4F5FA;
+      background-color: $color-canvas;
     }
   }
-}
-
-.gymflow-today-chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 3px 10px;
-  border-radius: 6px;
-  background-color: $color-lime;
-  color: $color-deep-navy;
-  font-weight: 800;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
 }
 
 .gymflow-jump-today-btn {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: rgba(58, 78, 251, 0.08);
+  background-color: alpha($color-primary-blue, 8%);
   border: none;
   color: $color-primary-blue;
   font-size: 12px;
@@ -393,7 +359,7 @@
   transition: all 0.15s ease;
 
   &:hover {
-    background-color: rgba(58, 78, 251, 0.14);
+    background-color: alpha($color-primary-blue, 14%);
   }
 }
 
@@ -403,9 +369,9 @@
   right: 0;
   z-index: 100;
   min-width: 180px;
-  background-color: #ffffff;
+  background-color: $color-surface;
   border: $border-navy;
-  border-radius: 12px;
+  border-radius: $radius-card;
   box-shadow: $shadow-xs;
   padding: 6px;
   display: flex;
@@ -423,29 +389,29 @@
   min-height: 44px;
   border: none;
   background: transparent;
-  border-radius: 8px;
+  border-radius: $radius-6;
   font-size: 13px;
   font-weight: 600;
-  color: $color-deep-navy;
+  color: $color-ink;
   cursor: pointer;
   text-align: left;
   transition: background-color 0.12s ease;
 
   &:hover {
-    background-color: #F4F5FA;
+    background-color: $color-canvas;
   }
 
   &__icon {
     display: inline-flex;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
   }
 }
 
 // --- SECTION CARDS (SectionCard) ---
 .gymflow-section-card {
-  background-color: #ffffff;
+  background-color: $color-surface;
   border: $border-navy;
-  border-radius: 16px;
+  border-radius: $radius-card;
   padding: 16px;
   box-shadow: $shadow-xs;
   width: 100%;
@@ -481,7 +447,7 @@
     font-family: $font-family-heading;
     font-size: 17px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.25;
 
@@ -492,7 +458,7 @@
 
   &__subtitle {
     font-size: 13px;
-    color: rgba(37, 41, 67, 0.65);
+    color: $color-ink-subtle;
     margin: 0;
   }
 
@@ -516,7 +482,7 @@
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 8px;
+  border-radius: $radius-6;
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
@@ -524,35 +490,35 @@
   box-sizing: border-box;
 
   &--lime {
-    background-color: $color-lime;
-    color: $color-deep-navy;
+    background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--gradient {
-    background: $color-primary-gradient;
-    color: #ffffff;
+    background: $color-primary-blue;
+    color: $color-on-fill;
   }
 
   &--gradient-tint {
-    background-color: rgba(58, 78, 251, 0.1);
+    background-color: alpha($color-primary-blue, 10%);
     color: $color-primary-blue;
   }
 
   &--muted {
-    background-color: #F4F5FA;
-    color: rgba(37, 41, 67, 0.75);
-    border: 1px solid #E2E4EF;
+    background-color: $color-canvas;
+    color: $color-ink-muted;
+    border: $border-navy;
   }
 
   &--outline {
     background-color: transparent;
-    border: 1px solid $color-deep-navy;
-    color: $color-deep-navy;
+    border: $border-navy;
+    color: $color-ink;
   }
 
   &--danger {
-    background-color: rgba(239, 68, 68, 0.1);
-    color: #DC2626;
+    background-color: alpha($color-error-red, 10%);
+    color: $color-error-red;
   }
 
   &--interactive {
@@ -577,58 +543,6 @@
   }
 }
 
-// --- STYLED SELECT (StyledSelect) ---
-.gymflow-select-wrapper {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  width: 100%;
-
-  &--disabled {
-    opacity: 0.6;
-    pointer-events: none;
-  }
-}
-
-.gymflow-select {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 100%;
-  min-height: 48px; // 48px height on mobile
-  padding: 10px 38px 10px 14px;
-  border-radius: 12px;
-  border: 1px solid #DEE0ED;
-  background-color: #ffffff;
-  color: $color-deep-navy;
-  font-family: $font-family-body;
-  font-size: 16px; // 16px prevents iOS zoom on focus
-  font-weight: 600;
-  cursor: pointer;
-  box-sizing: border-box;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-
-  @include respond-to('tablet') {
-    font-size: 14px;
-    min-height: 42px;
-    padding: 8px 36px 8px 12px;
-  }
-
-  &:focus {
-    outline: none;
-    border-color: $color-primary-blue;
-    box-shadow: $shadow-xs;
-  }
-
-  &__chevron {
-    position: absolute;
-    right: 12px;
-    pointer-events: none;
-    display: inline-flex;
-    align-items: center;
-    color: rgba(37, 41, 67, 0.6);
-  }
-}
-
 // --- NUMBER STEPPER INPUT (NumberStepperInput) ---
 .number-stepper-control {
   display: inline-flex;
@@ -639,7 +553,7 @@
   &__label {
     font-size: 12px;
     font-weight: 700;
-    color: rgba(37, 41, 67, 0.65);
+    color: $color-ink-subtle;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     white-space: nowrap;
@@ -649,9 +563,9 @@
 .gymflow-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1px solid #DEE0ED;
-  border-radius: 10px;
-  background-color: #ffffff;
+  border: $border-navy;
+  border-radius: $radius-card;
+  background-color: $color-surface;
   overflow: hidden;
   height: 40px;
   width: auto;
@@ -659,8 +573,7 @@
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-within {
-    border-color: $color-primary-blue;
-    box-shadow: $shadow-xs;
+    @include focus-ring;
   }
 
   &--disabled {
@@ -676,13 +589,13 @@
     height: 40px;
     min-width: 40px;
     border: none;
-    background-color: #F8FAFD;
-    color: $color-deep-navy;
+    background-color: $color-canvas;
+    color: $color-ink;
     cursor: pointer;
     transition: background-color 0.12s ease;
 
     &:hover:not(:disabled) {
-      background-color: #E2E4EF;
+      background-color: $color-fill;
     }
 
     &:disabled {
@@ -698,8 +611,8 @@
     align-items: center;
     justify-content: center;
     height: 100%;
-    border-left: 1px solid #DEE0ED;
-    border-right: 1px solid #DEE0ED;
+    border-left: $border-subtle;
+    border-right: $border-subtle;
   }
 
   &__input {
@@ -712,7 +625,7 @@
     font-size: 15px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: $color-deep-navy;
+    color: $color-ink;
     padding: 0;
     box-sizing: border-box;
 
@@ -739,9 +652,9 @@
   height: 44px;
   min-width: 44px;
   min-height: 44px;
-  border-radius: 50%;
-  border: 2px solid #DEE0ED;
-  background-color: #ffffff;
+  border-radius: $radius-6;
+  border: $border-navy;
+  background-color: $color-surface;
   cursor: pointer;
   transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
@@ -751,33 +664,32 @@
   }
 
   &--incomplete {
-    border-color: #DEE0ED;
-    background-color: #F8FAFD;
+    background-color: $color-canvas;
 
     &:hover {
       border-color: $color-primary-blue;
-      background-color: rgba(58, 78, 251, 0.06);
+      background-color: alpha($color-primary-blue, 6%);
     }
   }
 
   &--completed {
-    border-color: $color-lime;
-    background-color: $color-lime;
+    border-color: $color-accent-lime;
+    background-color: $color-accent-lime;
+    @include on-accent;
     box-shadow: $shadow-xs;
 
     .gymflow-set-status-toggle__check {
-      color: $color-deep-navy;
+      color: $color-ink;
       stroke-width: 3;
     }
   }
 
   &--skipped {
-    border-color: #DEE0ED;
-    background-color: #E2E4EF;
+    background-color: $color-fill;
     opacity: 0.7;
 
     .gymflow-set-status-toggle__skip {
-      color: rgba(37, 41, 67, 0.7);
+      color: $color-ink-muted;
     }
   }
 
@@ -785,7 +697,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: #DEE0ED;
+    background-color: $color-fill;
   }
 }
 
@@ -829,7 +741,7 @@
 
 .gymflow-stat-card {
   min-width: 0;
-  background-color: #ffffff;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-card;
   padding: 16px;
@@ -850,7 +762,7 @@
     border: $border-navy;
     border-radius: $radius-6;
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
     margin-bottom: 8px;
   }
 
@@ -858,7 +770,7 @@
     font-family: $font-family-heading;
     font-size: clamp(20px, 4.5vw, 28px);
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.15;
     display: flex;
     align-items: baseline;
@@ -871,23 +783,10 @@
     }
   }
 
-  &__number {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    min-width: 0;
-  }
-
-  &__unit {
-    font-size: 13px;
-    font-weight: 700;
-    color: rgba(37, 41, 67, 0.6);
-  }
-
   &__label {
     font-size: 12.5px;
     font-weight: 700;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin-top: 4px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -898,16 +797,15 @@
 
   &__subtext {
     font-size: 11.5px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     margin-top: 2px;
     line-height: 1.35;
   }
 
   // Hero Card Variant (Workout Score) — NEO-BRUTALIST
   &--hero {
-    background-color: $color-primary-blue;
+    @include hero-fill;
     border: $border-navy;
-    color: #ffffff;
     box-shadow: $shadow-card;
 
     .gymflow-stat-card__hero-content {
@@ -930,7 +828,7 @@
       font-family: $font-family-heading;
       font-size: 11px;
       font-weight: 800;
-      color: rgba(255, 255, 255, 0.9);
+      color: $color-on-fill-muted;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       white-space: normal;
@@ -941,7 +839,7 @@
       font-family: $font-family-heading;
       font-size: 32px;
       font-weight: 800;
-      color: #ffffff;
+      color: $color-on-fill;
       line-height: 1.1;
       letter-spacing: -0.02em;
     }
@@ -960,7 +858,7 @@
     }
 
     .gymflow-stat-card__ring-track {
-      stroke: rgba(255, 255, 255, 0.25);
+      stroke: $color-on-fill-muted;
     }
 
     .gymflow-stat-card__ring-fill {
@@ -970,7 +868,7 @@
 
     .gymflow-stat-card__hero-subtext {
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.85);
+      color: $color-on-fill-muted;
       margin-top: 10px;
       white-space: normal;
       line-height: 1.35;
@@ -986,8 +884,8 @@
   justify-content: center;
   text-align: center;
   padding: 32px 20px;
-  background-color: #ffffff;
-  border-radius: 16px;
+  background-color: $color-surface;
+  border-radius: $radius-card;
   border: $border-navy;
   box-shadow: $shadow-xs;
   width: 100%;
@@ -1004,7 +902,7 @@
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    background: rgba(58, 78, 251, 0.08);
+    background: alpha($color-primary-blue, 8%);
     color: $color-primary-blue;
     margin-bottom: 16px;
   }
@@ -1013,13 +911,13 @@
     font-family: $font-family-heading;
     font-size: 19px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0 0 8px;
   }
 
   &__desc {
     font-size: 14px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     max-width: 420px;
     margin: 0 0 20px;
     line-height: 1.45;
@@ -1054,343 +952,18 @@
   // Hero Before Start Card Variant
   &--hero {
     border: $border-navy;
-    background-color: $color-white;
+    background-color: $color-surface;
   }
 
   &--rest {
-    border: 2px dashed $color-deep-navy;
-    background-color: $color-white;
+    border: 2px dashed $color-outline;
+    background-color: $color-surface;
 
     .gymflow-empty-state__icon-box {
       background-color: $color-secondary-blue;
-      color: $color-deep-navy;
-      border: 2px solid $color-deep-navy;
+      @include on-accent;
+      border: 2px solid $color-outline;
     }
-  }
-}
-
-// --- WORKOUT TAB (Active Logger & Pre-start) ---
-.gymflow-start-card {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  background-color: #ffffff;
-  border: $border-navy;
-  border-radius: 16px;
-  padding: 20px;
-  box-shadow: $shadow-xs;
-
-  @include respond-to('tablet') {
-    padding: 28px;
-  }
-
-  &__header {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  &__badge-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-
-  &__title {
-    font-family: $font-family-heading;
-    font-size: 20px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    margin: 0;
-  }
-
-  &__desc {
-    font-size: 14px;
-    color: rgba(37, 41, 67, 0.7);
-    margin: 0;
-    line-height: 1.45;
-  }
-
-  &__form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: 100%;
-    margin-top: 8px;
-
-    @include respond-to('tablet') {
-      flex-direction: row;
-      align-items: center;
-      max-width: 560px;
-    }
-  }
-
-  &__btn {
-    width: 100%;
-    height: 48px;
-    font-size: 15px;
-    font-weight: 700;
-
-    @include respond-to('tablet') {
-      width: auto;
-      min-width: 160px;
-    }
-  }
-}
-
-// --- FINISHED WORKOUT STATUS CARD ---
-.gymflow-finished-status-card {
-  background-color: #ffffff;
-  border: 1px solid #DEE0ED;
-  border-left: 4.5px solid $color-lime;
-  border-radius: 16px;
-  padding: 16px 18px;
-  box-shadow: $shadow-xs;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  width: 100%;
-  box-sizing: border-box;
-
-  @include respond-to('tablet') {
-    padding: 20px 24px;
-  }
-
-  &__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-
-  &__routine-group {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-
-  &__routine-title {
-    font-family: $font-family-heading;
-    font-size: 18px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    margin: 0;
-  }
-
-  &__score-box {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    background-color: #FAFDF5;
-    border: 1px solid rgba(227, 255, 59, 0.5);
-    padding: 4px 10px;
-    border-radius: 10px;
-  }
-
-  &__score-val {
-    font-family: $font-family-heading;
-    font-size: 20px;
-    font-weight: 800;
-    color: $color-deep-navy;
-  }
-
-  &__score-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: rgba(37, 41, 67, 0.65);
-    text-transform: uppercase;
-  }
-
-  &__progress-row {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: 100%;
-  }
-
-  &__stats-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(37, 41, 67, 0.7);
-  }
-
-  &__reopen-row {
-    margin-top: 2px;
-    display: flex;
-    justify-content: flex-end;
-
-    @media (max-width: 767px) {
-      .btn {
-        width: 100%;
-        min-height: 44px;
-        height: 44px;
-        justify-content: center;
-      }
-    }
-  }
-}
-
-// --- COMPACT STICKY PROGRESS CARD ---
-.gymflow-sticky-progress {
-  position: sticky;
-  top: 12px;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  background-color: #ffffff;
-  border: 1px solid rgba(58, 78, 251, 0.2);
-  border-radius: 14px;
-  box-shadow: $shadow-xs;
-
-  &__left {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  &__routine {
-    font-size: 14px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__stats {
-    font-size: 12px;
-    color: rgba(37, 41, 67, 0.7);
-  }
-
-  &__bar-box {
-    flex: 1;
-    max-width: 180px;
-    height: 8px;
-    background-color: #E2E4EF;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-
-  &__bar-fill {
-    height: 100%;
-    background-color: $color-lime;
-    transition: width 0.3s ease;
-  }
-
-  &__pct {
-    font-family: $font-family-heading;
-    font-size: 14px;
-    font-weight: 800;
-    color: $color-primary-blue;
-    min-width: 36px;
-    text-align: right;
-  }
-}
-
-// --- CARDIO / TREADMILL SECTION ---
-.gymflow-cardio-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-
-  @include respond-to('tablet') {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-  }
-
-  &__field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-
-    label {
-      font-size: 12px;
-      font-weight: 700;
-      color: rgba(37, 41, 67, 0.75);
-    }
-  }
-}
-
-.gymflow-status-chips-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  width: 100%;
-}
-
-.gymflow-status-chip-btn {
-  flex: 1;
-  height: 40px;
-  border: 1px solid #DEE0ED;
-  background-color: #F8FAFD;
-  border-radius: 8px;
-  font-size: 12px;
-  font-weight: 700;
-  color: rgba(37, 41, 67, 0.75);
-  cursor: pointer;
-  transition: all 0.15s ease;
-
-  &:hover {
-    background-color: #E2E4EF;
-  }
-
-  &--active {
-    background: $color-primary-gradient;
-    color: #ffffff;
-    border-color: transparent;
-    box-shadow: $shadow-xs;
-  }
-}
-
-// --- EXERCISE CARD & SET ROWS (CRITICAL MOBILE FIX) ---
-.gymflow-exercise-card {
-  background-color: #F9FAFD;
-  border: 1px solid #E4E7F2;
-  border-radius: 14px;
-  padding: 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  box-sizing: border-box;
-
-  @include respond-to('tablet') {
-    padding: 18px;
-  }
-
-  &__header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  &__title {
-    font-family: $font-family-heading;
-    font-size: 16px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    margin: 0;
-  }
-
-  &__prev-pill {
-    display: inline-flex;
-    align-items: center;
-    font-size: 11.5px;
-    font-weight: 600;
-    color: $color-primary-blue;
-    background-color: rgba(58, 78, 251, 0.08);
-    padding: 3px 8px;
-    border-radius: 6px;
-    margin-top: 4px;
   }
 }
 
@@ -1404,7 +977,7 @@
   align-items: center;
   font-size: 11px;
   font-weight: 800;
-  color: rgba(37, 41, 67, 0.6);
+  color: $color-ink-subtle;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   padding: 0 4px;
@@ -1429,9 +1002,9 @@
   grid-template-columns: 32px 1fr 1fr 44px;
   gap: 8px;
   align-items: center;
-  background-color: #ffffff;
-  border: 1px solid #DEE0ED;
-  border-radius: 12px;
+  background-color: $color-surface;
+  border: $border-navy;
+  border-radius: $radius-card;
   padding: 6px 8px;
   box-sizing: border-box;
   transition: all 0.15s ease;
@@ -1443,20 +1016,37 @@
   }
 
   &--completed {
-    background-color: #FAFDF5;
-    border-left: 3.5px solid $color-lime;
+    background-color: $color-canvas;
+    border-left: 3.5px solid $color-accent-lime;
   }
 
   &--skipped {
-    background-color: #F4F5FA;
+    background-color: $color-canvas;
     opacity: 0.65;
   }
 
   &__num {
     font-size: 13px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: center;
+  }
+
+  // Two values and the BW tag share a phone row: the column titles already name the units
+  &--bodyweight &__suffix {
+    display: none;
+
+    @include respond-to('tablet') {
+      display: inline;
+    }
+  }
+
+  &--bodyweight &__input {
+    padding: 8px 4px;
+
+    @include respond-to('tablet') {
+      padding: 8px 34px 8px 8px;
+    }
   }
 
   &__input-cell {
@@ -1475,10 +1065,10 @@
     font-family: $font-family-body;
     font-size: 16px; // 16px prevents iOS zoom
     font-weight: 700;
-    color: $color-deep-navy;
-    background-color: #F8FAFD;
-    border: 1px solid #DEE0ED;
-    border-radius: 10px;
+    color: $color-ink;
+    background-color: $color-canvas;
+    border: $border-navy;
+    border-radius: $radius-card;
     text-align: center;
     box-sizing: border-box;
     transition: border-color 0.15s ease;
@@ -1486,7 +1076,7 @@
     &:focus {
       outline: none;
       border-color: $color-primary-blue;
-      background-color: #ffffff;
+      background-color: $color-surface;
       box-shadow: $shadow-xs;
     }
 
@@ -1504,31 +1094,9 @@
     right: 7px;
     font-size: 11px;
     font-weight: 700;
-    color: rgba(37, 41, 67, 0.45);
+    color: $color-ink-subtle;
     pointer-events: none;
     text-transform: uppercase;
-  }
-
-  &__delete-btn {
-    display: none; // On mobile, moved to secondary options or only on desktop
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    border: none;
-    background: transparent;
-    color: rgba(37, 41, 67, 0.5);
-    cursor: pointer;
-
-    @include respond-to('tablet') {
-      display: inline-flex;
-    }
-
-    &:hover {
-      background-color: rgba(239, 68, 68, 0.1);
-      color: #DC2626;
-    }
   }
 }
 
@@ -1536,10 +1104,10 @@
 .gymflow-add-set-btn {
   width: 100%;
   height: 44px;
-  border: 1.5px dashed #C8CCD9;
+  border: $border-navy-dashed;
   background-color: transparent;
   color: $color-primary-blue;
-  border-radius: 10px;
+  border-radius: $radius-card;
   font-size: 13px;
   font-weight: 700;
   display: inline-flex;
@@ -1550,7 +1118,7 @@
   transition: all 0.15s ease;
 
   &:hover {
-    background-color: rgba(58, 78, 251, 0.05);
+    background-color: alpha($color-primary-blue, 5%);
     border-color: $color-primary-blue;
   }
 }
@@ -1563,16 +1131,17 @@
 
   input {
     flex: 1;
+    min-width: 0;
     height: 46px;
-    border-radius: 10px;
-    border: 1px solid #DEE0ED;
     padding: 0 14px;
-    font-size: 14px;
-    box-sizing: border-box;
+    border: $border-navy;
+    border-radius: $radius-input;
+    background-color: $color-surface;
+    box-shadow: $shadow-xs;
+    font-size: $font-size-16;
 
-    &:focus {
-      outline: none;
-      border-color: $color-primary-blue;
+    &:focus-visible {
+      @include focus-ring;
     }
   }
 
@@ -1590,9 +1159,9 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background-color: #ffffff;
-  border: 1px dashed #C8CCD9;
-  border-radius: 16px;
+  background-color: $color-surface;
+  border: $border-navy-dashed;
+  border-radius: $radius-card;
   padding: 16px;
   width: 100%;
   box-sizing: border-box;
@@ -1605,8 +1174,8 @@
   input {
     flex: 1;
     height: 48px;
-    border-radius: 12px;
-    border: 1px solid #DEE0ED;
+    border-radius: $radius-card;
+    border: $border-navy;
     padding: 0 14px;
     font-size: 16px; // 16px prevents iOS zoom
     box-sizing: border-box;
@@ -1646,95 +1215,7 @@
   }
 }
 
-.gymflow-template-card {
-  background-color: #ffffff;
-  border: $border-navy;
-  border-radius: 16px;
-  padding: 18px;
-  box-shadow: $shadow-xs;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  box-sizing: border-box;
-
-  &__top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  &__title {
-    font-family: $font-family-heading;
-    font-size: 18px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    margin: 0;
-  }
-
-  &__tools {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-
-  &__desc {
-    font-size: 13px;
-    color: rgba(37, 41, 67, 0.7);
-    margin: 0;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  &__meta-chips {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  &__body-parts {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    background-color: #F8FAFD;
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-  }
-
-  &__bp-row {
-    color: $color-deep-navy;
-    line-height: 1.35;
-
-    strong {
-      font-weight: 700;
-    }
-
-    em {
-      color: rgba(37, 41, 67, 0.5);
-      font-style: italic;
-    }
-  }
-
-  &__start-btn {
-    width: 100%;
-    height: 48px;
-    font-size: 14px;
-    font-weight: 700;
-  }
-}
-
 // --- SCHEDULE TAB — NEO-BRUTALIST ---
-.gymflow-schedule-list {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  width: 100%;
-}
 
 .gymflow-schedule-row {
   display: flex;
@@ -1742,7 +1223,7 @@
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-10;
   box-shadow: $shadow-xs;
@@ -1758,7 +1239,7 @@
 
   &--today {
     border-left: 6px solid $color-primary-blue;
-    background-color: #FAFBFF;
+    background-color: $color-canvas;
   }
 
   // LEFT COLUMN: Tall/Square Day Tile (THU, MON, etc.)
@@ -1776,10 +1257,10 @@
     font-family: $font-family-heading;
     font-weight: 800;
     font-size: 13px;
-    color: $color-deep-navy;
+    color: $color-ink;
     flex-shrink: 0;
     text-transform: uppercase;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 
   // RIGHT COLUMN: 2 vertical lines
@@ -1806,20 +1287,20 @@
     font-family: $font-family-heading;
     font-size: 16px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.2;
     white-space: nowrap;
   }
 
   &__today-sticker {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
     font-size: 10px;
     font-weight: 800;
     padding: 2px 7px;
-    border: 1.5px solid $color-deep-navy;
+    border: $border-navy;
     border-radius: $radius-6;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
     letter-spacing: 0.04em;
     flex-shrink: 0;
   }
@@ -1840,16 +1321,16 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-8;
-  box-shadow: 1px 1px 0 $color-deep-navy;
+  box-shadow: 1px 1px 0 $color-shadow;
   box-sizing: border-box;
   width: 100%;
 
   &--today {
     border-left: 5px solid $color-primary-blue;
-    background-color: #FAFBFF;
+    background-color: $color-canvas;
   }
 
   &__header {
@@ -1881,7 +1362,7 @@
     font-family: $font-family-heading;
     font-weight: 800;
     font-size: 11px;
-    color: $color-deep-navy;
+    color: $color-ink;
     flex-shrink: 0;
     text-transform: uppercase;
   }
@@ -1897,7 +1378,7 @@
     font-family: $font-family-heading;
     font-size: 15px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__select-wrap {
@@ -1922,50 +1403,27 @@
 
   &--lime {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
-    border: 1.5px solid $color-deep-navy;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    @include on-accent;
+    border: $border-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 
   &--primary {
     background-color: $color-primary-blue;
-    color: #FFFFFF;
-    border: 1.5px solid $color-deep-navy;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    color: $color-on-fill;
+    border: $border-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 
   &--dashed {
     background-color: $color-canvas;
-    color: rgba(37, 41, 67, 0.7);
-    border: 1.5px dashed $color-deep-navy;
+    color: $color-ink-muted;
+    border: $border-navy-dashed;
     padding: 3px 9px;
   }
 }
 
 // Workout Action Buttons (Header and Bottom responsive layouts)
-.gymflow-workout-header-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-
-  @media (max-width: 600px) {
-    width: 100%;
-    display: flex;
-    gap: 8px;
-    margin-top: 6px;
-
-    .btn {
-      flex: 1 1 0%;
-      min-width: 0;
-      font-size: 13px;
-      padding: 0 10px;
-      height: 42px;
-      white-space: nowrap;
-      justify-content: center;
-    }
-  }
-}
 
 .gymflow-active-workout-bottom-actions {
   display: flex;
@@ -1978,20 +1436,20 @@
 
   .gymflow-btn-discard {
     background-color: transparent;
-    color: #D32F2F;
-    border: 1.5px solid #FFCDD2;
+    color: $color-error-red;
+    border: 2px solid $color-error-red;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     min-height: 44px;
     padding: 0 18px;
     font-weight: 700;
-    border-radius: 10px;
+    border-radius: $radius-card;
     transition: all 0.15s ease;
 
     &:hover {
-      background-color: #FFF5F5;
-      border-color: #EF9A9A;
+      background-color: alpha($color-error-red, 8%);
+      border-color: $color-error-red;
     }
   }
 
@@ -1999,7 +1457,7 @@
     min-height: 44px;
     padding: 0 24px;
     font-weight: 700;
-    border-radius: 10px;
+    border-radius: $radius-card;
     margin-left: auto;
   }
 
@@ -2015,15 +1473,6 @@
       height: 46px;
     }
   }
-}
-
-.gymflow-skip-reason-wrap {
-  word-break: normal;
-  overflow-wrap: break-word;
-  white-space: normal;
-  max-width: 100%;
-  font-size: 13px;
-  line-height: 1.4;
 }
 
 // --- ANALYTICS TAB ---
@@ -2061,104 +1510,10 @@
       width: 100%;
     }
 
-    .filter-bar__controls,
-    .filter-bar__desktop-row {
+    .filter-bar__controls {
       width: 100%;
       min-width: 0;
     }
-  }
-}
-
-.gymflow-range-selector {
-  display: flex;
-  background-color: #E2E4EF;
-  padding: 4px;
-  border-radius: 12px;
-  width: 100%;
-
-  @include respond-to('tablet') {
-    width: auto;
-  }
-
-  &__pill {
-    flex: 1;
-    min-width: 0;
-    height: 40px;
-    border: none;
-    background: transparent;
-    border-radius: 9px;
-    font-size: 13px;
-    font-weight: 600;
-    color: rgba(37, 41, 67, 0.75);
-    cursor: pointer;
-    transition: all 0.2s ease;
-
-    @include respond-to('tablet') {
-      padding: 0 16px;
-      flex: initial;
-    }
-
-    &--active {
-      background: $color-primary-gradient;
-      color: #ffffff;
-      font-weight: 700;
-      box-shadow: $shadow-xs;
-    }
-  }
-}
-
-.gymflow-applied-filters {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 8px 12px;
-  background-color: #F8FAFD;
-  border: 1px solid #E6E9F2;
-  border-radius: 12px;
-  box-sizing: border-box;
-
-  &__label {
-    font-size: 12px;
-    font-weight: 700;
-    color: rgba(37, 41, 67, 0.6);
-  }
-
-  &__clear-btn {
-    background: none;
-    border: none;
-    color: $color-primary-blue;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    padding: 4px 8px;
-    border-radius: 6px;
-    transition: background-color 0.15s ease;
-
-    &:hover {
-      background-color: rgba(58, 78, 251, 0.08);
-    }
-  }
-}
-
-.gymflow-desktop-filters {
-  display: none;
-
-  @include respond-to('tablet') {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    max-width: 520px;
-  }
-}
-
-.gymflow-mobile-filter-trigger {
-  display: block;
-  width: 100%;
-
-  @include respond-to('tablet') {
-    display: none;
   }
 }
 
@@ -2195,7 +1550,7 @@
     right: 0;
     height: 2px;
     margin-top: -1px;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &__label {
@@ -2206,7 +1561,7 @@
     font-size: 11px;
     font-weight: 700;
     font-variant-numeric: tabular-nums;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -2264,20 +1619,21 @@
   max-width: 32px;
   border-radius: $radius-6 $radius-6 0 0;
   background-color: $color-primary-blue;
-  border: 2px solid $color-deep-navy;
+  border: 2px solid $color-outline;
   border-bottom: none;
-  box-shadow: 2px 0 0 $color-deep-navy;
+  box-shadow: 2px 0 0 $color-shadow;
   transition: transform $transition-fast, background-color $transition-fast, box-shadow $transition-fast;
   position: relative;
 
   &--best {
-    background-color: $color-lime;
+    background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--selected {
     transform: scaleX(1.08);
-    box-shadow: 3px 0 0 $color-deep-navy;
-    outline: 2.5px solid $color-deep-navy;
+    box-shadow: 3px 0 0 $color-shadow;
+    outline: 2.5px solid $color-outline;
     outline-offset: 1px;
     z-index: 3;
   }
@@ -2288,7 +1644,7 @@
   line-height: 26px;
   font-size: $font-size-11;
   font-weight: $font-weight-extrabold;
-  color: $color-deep-navy;
+  color: $color-ink;
   white-space: nowrap;
   text-align: center;
   padding: 0 4px;
@@ -2297,9 +1653,10 @@
   transition: background-color $transition-fast, color $transition-fast;
 
   &--active {
-    background-color: $color-lime;
-    border: 1.5px solid $color-deep-navy;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    background-color: $color-accent-lime;
+    @include on-accent;
+    border: $border-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 }
 
@@ -2308,16 +1665,16 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  background-color: $color-white;
-  color: $color-deep-navy;
-  border: 2px solid $color-deep-navy;
+  background-color: $color-surface;
+  color: $color-ink;
+  border: 2px solid $color-outline;
   border-radius: $radius-6;
   padding: 4px 8px;
   font-size: $font-size-11;
   font-weight: $font-weight-extrabold;
   white-space: nowrap;
   z-index: 10;
-  box-shadow: 2px 2px 0 $color-deep-navy;
+  box-shadow: 2px 2px 0 $color-shadow;
   pointer-events: none;
   display: flex;
   flex-direction: column;
@@ -2326,14 +1683,14 @@
   gap: 1px;
 
   &__val {
-    color: $color-deep-navy;
+    color: $color-ink;
     font-size: $font-size-12;
     font-weight: $font-weight-extrabold;
   }
 
   &__tag {
     font-size: 10px;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     font-weight: $font-weight-bold;
   }
 }
@@ -2342,7 +1699,7 @@
 .gymflow-chart-active-detail {
   margin-top: 16px;
   padding: 14px 16px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-10;
   box-shadow: $shadow-xs;
@@ -2356,7 +1713,7 @@
     align-items: center;
     justify-content: space-between;
     padding-bottom: 10px;
-    border-bottom: 2px solid $color-deep-navy;
+    border-bottom: 2px solid $color-outline;
     gap: 8px;
     flex-wrap: wrap;
   }
@@ -2372,24 +1729,24 @@
     font-family: $font-family-heading;
     font-size: 14px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__badge {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
     font-size: 11px;
     font-weight: 800;
     padding: 2px 8px;
-    border: 2px solid $color-deep-navy;
+    border: 2px solid $color-outline;
     border-radius: $radius-6;
     letter-spacing: 0.04em;
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
   }
 
   &__hint {
     font-size: 12px;
-    color: rgba(37, 41, 67, 0.65);
+    color: $color-ink-subtle;
     font-weight: 600;
   }
 
@@ -2405,19 +1762,20 @@
   }
 
   &__item {
-    background-color: $color-white;
-    border: 2px solid $color-deep-navy;
+    background-color: $color-surface;
+    border: 2px solid $color-outline;
     border-radius: $radius-6;
     padding: 10px 14px;
     display: flex;
     flex-direction: column;
     gap: 4px;
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
     box-sizing: border-box;
 
     &--volume {
       background-color: $color-accent-lime;
-      border-color: $color-deep-navy;
+      @include on-accent;
+      border-color: $color-outline;
     }
   }
 
@@ -2426,7 +1784,7 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__val-row {
@@ -2439,26 +1797,26 @@
     font-family: $font-family-heading;
     font-size: 24px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.1;
   }
 
   &__unit {
     font-size: 12px;
     font-weight: 700;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
   }
 }
 
 // Helper note box in dashed 2px Navy
 .gymflow-chart-note-box {
-  border: 2px dashed $color-deep-navy;
+  border: 2px dashed $color-outline;
   background-color: $color-canvas;
   border-radius: $radius-6;
   padding: 10px 14px;
   font-size: 12px;
   font-weight: 600;
-  color: $color-deep-navy;
+  color: $color-ink;
   text-align: left;
   margin-top: 12px;
   width: 100%;
@@ -2479,9 +1837,9 @@
   }
 
   &__tile {
-    border: 2px solid $color-deep-navy;
+    border: 2px solid $color-outline;
     border-radius: $radius-6;
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
@@ -2489,30 +1847,30 @@
     box-sizing: border-box;
 
     &--sessions {
-      background-color: $color-white;
-      color: $color-deep-navy;
+      background-color: $color-surface;
+      color: $color-ink;
     }
 
     &--time {
       background-color: $color-secondary-blue;
-      color: $color-deep-navy;
+      @include on-accent;
     }
 
     &--calories {
       background-color: $color-accent-lime;
-      color: $color-deep-navy;
+      @include on-accent;
     }
 
     &--status {
-      background-color: $color-white;
-      color: $color-deep-navy;
+      background-color: $color-surface;
+      color: $color-ink;
     }
   }
 
   &__label {
     font-size: 12px;
     font-weight: 700;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-transform: uppercase;
     letter-spacing: 0.02em;
     line-height: 1.25;
@@ -2523,7 +1881,7 @@
     font-family: $font-family-heading;
     font-size: 22px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -2535,10 +1893,10 @@
   flex-direction: column;
   gap: 8px;
   padding: 12px 14px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border-radius: $radius-6;
-  border: 2px solid $color-deep-navy;
-  box-shadow: 2px 2px 0 $color-deep-navy;
+  border: 2px solid $color-outline;
+  box-shadow: 2px 2px 0 $color-shadow;
   box-sizing: border-box;
   width: 100%;
 
@@ -2554,7 +1912,7 @@
     font-family: $font-family-heading;
     font-size: 15px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.2;
     display: block;
   }
@@ -2562,7 +1920,7 @@
   &__subtext {
     font-size: 12px;
     font-weight: 500;
-    color: rgba(37, 41, 67, 0.6);
+    color: $color-ink-subtle;
     margin-top: 2px;
     display: block;
   }
@@ -2571,7 +1929,7 @@
     font-family: $font-family-heading;
     font-size: 15px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     white-space: nowrap;
     text-align: right;
   }
@@ -2586,13 +1944,13 @@
     display: inline-flex;
     align-items: center;
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
-    border: 2px solid $color-deep-navy;
+    @include on-accent;
+    border: 2px solid $color-outline;
     border-radius: 4px;
     font-size: 11px;
     font-weight: 800;
     padding: 2px 8px;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
     white-space: nowrap;
     margin-top: 4px;
   }
@@ -2600,8 +1958,8 @@
   &__bar-track {
     width: 100%;
     height: 14px;
-    background-color: $color-subtle-border;
-    border: 2px solid $color-deep-navy;
+    background-color: $color-fill;
+    border: 2px solid $color-outline;
     border-radius: 4px;
     overflow: hidden;
     box-sizing: border-box;
@@ -2664,7 +2022,7 @@
     display: flex;
     flex-direction: column;
     flex: 1;
-    background-color: $color-white;
+    background-color: $color-surface;
     border-radius: 0 8px 8px 8px; // inside the card's own rounded outline
   }
 }
@@ -2698,7 +2056,7 @@
     font-family: $font-family-heading;
     font-size: 14px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.25;
     overflow-wrap: normal;
@@ -2710,20 +2068,20 @@
   &__sessions {
     font-size: 12px;
     font-weight: 500;
-    color: rgba(37, 41, 67, 0.6);
+    color: $color-ink-subtle;
   }
 
   &__modality-chip {
     display: inline-flex;
     align-items: center;
-    background-color: $color-subtle-border;
-    color: $color-deep-navy;
-    border: 2px solid $color-deep-navy;
+    background-color: $color-fill;
+    color: $color-ink;
+    border: 2px solid $color-outline;
     border-radius: 4px;
     font-size: 11px;
     font-weight: 800;
     padding: 3px 8px;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -2746,23 +2104,23 @@
   }
 
   &__stat-tile {
-    border: 2px solid $color-deep-navy;
+    border: 2px solid $color-outline;
     border-radius: $radius-6;
     padding: 8px 12px;
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
     display: flex;
     flex-direction: column;
     gap: 2px;
     box-sizing: border-box;
 
     &--white {
-      background-color: $color-white;
-      color: $color-deep-navy;
+      background-color: $color-surface;
+      color: $color-ink;
     }
 
     &--lime {
       background-color: $color-accent-lime;
-      color: $color-deep-navy;
+      @include on-accent;
     }
   }
 
@@ -2772,7 +2130,7 @@
     text-transform: uppercase;
     letter-spacing: 0.02em;
     line-height: 1.25;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__stat-val {
@@ -2780,7 +2138,7 @@
     font-family: $font-family-heading;
     font-size: 18px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.1;
     white-space: nowrap;
   }
@@ -2802,7 +2160,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 .gymflow-analytics-loading,
@@ -2813,7 +2171,7 @@
   gap: 12px;
   padding: 20px;
   font-weight: 700;
-  color: $color-deep-navy;
+  color: $color-ink;
   @include neo-card($shadow: $shadow-sm);
 }
 
@@ -2823,41 +2181,11 @@
 }
 
 .gymflow-custom-range {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  align-items: end;
   gap: 10px 14px;
-
-  &__field {
-    display: flex;
-    align-items: center;
-    flex: 1 1 140px;
-    gap: 8px;
-    max-width: 240px;
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: $color-deep-navy;
-
-    input {
-      flex: 1;
-      min-width: 0;
-      height: 40px;
-      padding: 0 10px;
-      background-color: $color-white;
-      border: $border-navy;
-      border-radius: $radius-input;
-      box-shadow: $shadow-xs;
-      font-family: $font-family-body;
-      font-size: 14px;
-      font-weight: 600;
-      color: $color-deep-navy;
-
-      &:focus-visible {
-        @include focus-ring;
-      }
-    }
-  }
+  max-width: 480px;
 
   &__error {
     font-size: 13px;
@@ -2913,55 +2241,8 @@
 }
 
 .gymflow-modal-card.gymflow-detail-modal {
-  background-color: $color-canvas;
-  border: $border-navy-thick;
-  border-bottom: none;
-  border-radius: $radius-modal $radius-modal 0 0;
-
-  .gymflow-modal-card__drag-handle {
-    background-color: $color-deep-navy;
-  }
-
-  .gymflow-modal-card__body {
-    background-color: $color-white;
-  }
-
-  @include respond-to('tablet') {
-    border: $border-navy-thick;
-    border-radius: $radius-modal;
-    box-shadow: $shadow-modal;
-  }
-
-  .gymflow-modal-card__header {
-    gap: 12px;
-    background-color: $color-canvas;
-    border-bottom: $border-navy;
-  }
-
   .gymflow-modal-card__titles {
     min-width: 0;
-  }
-
-  .gymflow-modal-card__title {
-    overflow-wrap: anywhere;
-  }
-
-  .gymflow-modal-card__close-btn {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    background-color: $color-white;
-    border: $border-navy;
-    border-radius: $radius-6;
-    box-shadow: $shadow-xs;
-
-    &:hover {
-      background-color: $color-accent-lime;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 
   // Keep blocks at their own height; the body scrolls
@@ -3006,6 +2287,7 @@
 
     &:first-child {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
@@ -3014,7 +2296,7 @@
     font-weight: 800;
     line-height: 1.3;
     text-transform: uppercase;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__value {
@@ -3022,7 +2304,7 @@
     font-size: 20px;
     font-weight: 800;
     line-height: 1.1;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
@@ -3033,7 +2315,7 @@
   gap: 4px 6px;
   margin: 0;
   font-size: 13px;
-  color: $color-deep-navy;
+  color: $color-ink;
 
   .neo-tag {
     margin-left: 4px;
@@ -3053,7 +2335,7 @@
     margin: 0;
     font-size: 16px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
@@ -3097,13 +2379,13 @@
     font-weight: 800;
     letter-spacing: 0;
     text-transform: none;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &__routine {
     font-size: 12px;
     font-weight: 600;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     overflow-wrap: anywhere;
   }
 }
@@ -3113,7 +2395,7 @@
   border-collapse: collapse;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
-  color: $color-deep-navy;
+  color: $color-ink;
 
   th,
   td {
@@ -3130,7 +2412,7 @@
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   tbody tr {
@@ -3150,7 +2432,7 @@
     font-size: 12px;
     font-weight: 600;
     line-height: 1.35;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &--cardio {
@@ -3201,7 +2483,7 @@
     gap: 12px;
     width: 100%;
     padding: 12px 14px;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: left;
     cursor: pointer;
     transition: background-color $transition-fast;
@@ -3238,7 +2520,7 @@
   &__best-label {
     font-size: 12px;
     font-weight: 600;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__best {
@@ -3264,7 +2546,7 @@
   margin: 0;
   font-size: 13px;
   line-height: 1.5;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 // --- MODAL / BOTTOM SHEET SYSTEM (BottomSheetModal) ---
@@ -3272,7 +2554,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(37, 41, 67, 0.5);
+  background-color: $color-overlay;
   
     display: flex;
   align-items: flex-end; // Bottom sheet on mobile
@@ -3287,28 +2569,22 @@
 }
 
 .gymflow-modal-card {
-  background-color: #ffffff;
-  color: $color-deep-navy;
-  border-radius: 20px 20px 0 0;
+  @include dialog-frame;
   width: 100%;
   max-height: 90vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  box-shadow: $shadow-xs;
   animation: gymflowSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 
   @include respond-to('tablet') {
-    border-radius: 20px;
-    box-shadow: $shadow-xs;
-    border: $border-navy;
     animation: modalEnter 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   &__drag-handle {
     width: 36px;
     height: 4px;
-    background-color: #DEE0ED;
+    background-color: $color-fill;
     border-radius: 2px;
     margin: 10px auto 4px;
 
@@ -3318,19 +2594,7 @@
   }
 
   &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 14px 18px;
-    border-bottom: 1px solid #F0F2F8;
-    background-color: #ffffff;
-    position: sticky;
-    top: 0;
-    z-index: 2;
-
-    @include respond-to('tablet') {
-      padding: 18px 24px;
-    }
+    @include dialog-header;
   }
 
   &__titles {
@@ -3340,38 +2604,18 @@
   }
 
   &__title {
-    font-family: $font-family-heading;
-    font-size: 18px;
-    font-weight: 800;
-    color: $color-deep-navy;
-    margin: 0;
-
-    @include respond-to('tablet') {
-      font-size: 20px;
-    }
+    @include dialog-title;
+    overflow-wrap: anywhere;
   }
 
   &__subtitle {
-    font-size: 12.5px;
-    color: rgba(37, 41, 67, 0.65);
     margin: 0;
+    font-size: $font-size-12;
+    color: $color-ink-muted;
   }
 
   &__close-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    border: none;
-    background-color: #F4F5FA;
-    color: $color-deep-navy;
-    cursor: pointer;
-
-    &:hover {
-      background-color: #E2E4EF;
-    }
+    @include dialog-close;
   }
 
   &__body {
@@ -3394,8 +2638,8 @@
     justify-content: flex-end;
     gap: 10px;
     padding: 14px 18px;
-    border-top: 1px solid #F0F2F8;
-    background-color: #ffffff;
+    border-top: 2px solid $color-line;
+    background-color: $color-surface;
     position: sticky;
     bottom: 0;
     z-index: 2;
@@ -3444,7 +2688,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-card;
   box-shadow: $shadow-xs;
@@ -3460,7 +2704,7 @@
     font-family: $font-family-heading;
     font-size: 16px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     min-width: 150px;
     text-align: center;
@@ -3506,11 +2750,11 @@
   font-family: $font-family-heading;
   font-weight: 800;
   font-size: 11px;
-  color: $color-deep-navy;
+  color: $color-ink;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding-bottom: 8px;
-  border-bottom: 2px solid $color-deep-navy;
+  border-bottom: 2px solid $color-outline;
 
   .weekday-mobile {
     display: inline;
@@ -3550,10 +2794,10 @@
   position: relative;
   min-height: 48px;
   padding: 6px 4px;
-  background-color: $color-white;
-  border: 2px solid $color-deep-navy;
+  background-color: $color-surface;
+  border: 2px solid $color-outline;
   border-radius: $radius-input;
-  box-shadow: 1px 1px 0 $color-deep-navy;
+  box-shadow: 1px 1px 0 $color-shadow;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -3587,30 +2831,31 @@
   }
 
   &--selected {
-    background-color: $color-lime !important;
-    border-color: $color-deep-navy !important;
+    background-color: $color-accent-lime !important;
+    @include on-accent;
+    border-color: $color-outline !important;
     box-shadow: $shadow-xs !important;
     transform: translate(-1px, -1px);
 
     .gym-history-day-cell__num {
-      color: $color-deep-navy !important;
+      color: $color-ink !important;
       font-weight: 800;
     }
   }
 
   &--workout {
-    background-color: #F5F7FB;
+    background-color: $color-canvas;
   }
 
   &--rest {
-    background-color: rgba(51, 164, 250, 0.1);
+    background-color: alpha($color-secondary-blue, 10%);
   }
 
   &__num {
     font-family: $font-family-heading;
     font-size: 12px;
     font-weight: 700;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1;
 
     @include respond-to('tablet') {
@@ -3631,6 +2876,7 @@
 
     &--rest {
       background-color: $color-secondary-blue;
+      @include on-accent;
     }
 
     @include respond-to('tablet') {
@@ -3651,7 +2897,7 @@
       display: block;
       font-size: 10px;
       font-weight: 800;
-      color: $color-primary-blue;
+      color: inherit;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -3660,18 +2906,18 @@
     .info-sets {
       font-size: 10px;
       font-weight: 600;
-      color: rgba(37, 41, 67, 0.7);
+      color: $color-ink-muted;
     }
 
     .info-rest {
       display: inline-block;
       font-size: 9px;
       font-weight: 800;
-      color: $color-deep-navy;
       background-color: $color-secondary-blue;
+      @include on-accent;
       padding: 1px 4px;
       border-radius: 4px;
-      border: 1px solid $color-deep-navy;
+      border: $border-navy;
     }
   }
 }
@@ -3681,7 +2927,4 @@
   flex-direction: column;
   gap: 16px;
 }
-
-
-
 

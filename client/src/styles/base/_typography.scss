@@ -1,4 +1,5 @@
 @use '../abstracts/variables' as *;
+@use '../abstracts/mixins' as *;
 
 // ==============================================================================
 // TYPOGRAPHY SYSTEM — NEO-BRUTALIST
@@ -53,13 +54,13 @@ body, input, button, textarea, select {
   font-family: $font-family-body;
   font-size: $font-size-16;
   line-height: $line-height-normal;
-  color: $color-deep-navy;
+  color: $color-ink;
 }
 
 // Headings with Display Font
 h1, h2, h3, h4, h5, h6 {
   font-family: $font-family-heading;
-  color: $color-deep-navy;
+  color: $color-ink;
   line-height: $line-height-tight;
   letter-spacing: -0.03em;
 }
@@ -108,8 +109,8 @@ p {
   align-items: center;
   gap: 6px;
   background-color: $color-accent-lime;
-  color: $color-deep-navy;
-  border: 2px solid $color-deep-navy;
+  @include on-accent;
+  border: 2px solid $color-outline;
   border-radius: $radius-6;
   padding: 4px 10px;
   font-family: $font-family-heading;
@@ -124,41 +125,46 @@ p {
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border: 2px solid $color-deep-navy;
+  border: 2px solid $color-outline;
   border-radius: $radius-6;
   font-size: $font-size-12;
   font-weight: $font-weight-bold;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  box-shadow: 1px 1px 0 $color-deep-navy;
+  box-shadow: 1px 1px 0 $color-shadow;
 
   &--primary {
     background-color: $color-primary-blue;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &--secondary {
     background-color: $color-secondary-blue;
-    color: $color-deep-navy;
+    @include on-accent;
   }
 
   &--success {
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &--lime {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
   }
 
   &--canvas {
     background-color: $color-canvas;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   &--error {
     background-color: $color-error-red;
-    color: $color-white;
+    color: $color-on-fill;
   }
+}
+
+// For an element that gets its Lime fill in the component
+.on-accent {
+  @include on-accent;
 }

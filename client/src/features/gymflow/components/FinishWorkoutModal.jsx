@@ -71,7 +71,7 @@ export function FinishWorkoutModal({ isOpen, session, onClose, onConfirm }) {
       }
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <p style={{ fontSize: '13.5px', color: 'rgba(37,41,67,0.7)', margin: 0, lineHeight: 1.45 }}>
+        <p style={{ fontSize: '13.5px', color: 'var(--color-ink-muted)', margin: 0, lineHeight: 1.45 }}>
           Your performance metrics, total volume, and set achievements will be calculated and attributed to your weekly progress. (You can still reopen historical sessions whenever needed).
         </p>
 
@@ -81,44 +81,44 @@ export function FinishWorkoutModal({ isOpen, session, onClose, onConfirm }) {
             display: 'grid',
             gridTemplateColumns: 'repeat(2, 1fr)',
             gap: '10px',
-            backgroundColor: '#F8FAFD',
-            border: '1px solid #E6E9F2',
-            borderRadius: '14px',
+            backgroundColor: 'var(--color-canvas)',
+            border: '2px solid var(--color-outline)',
+            borderRadius: '10px',
             padding: '14px'
           }}
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(37,41,67,0.6)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-ink-subtle)', textTransform: 'uppercase' }}>
               Completed Sets
             </span>
-            <span style={{ fontSize: '20px', fontWeight: 800, color: '#252943' }}>
+            <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-ink)' }}>
               {completedSets}
             </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(37,41,67,0.6)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-ink-subtle)', textTransform: 'uppercase' }}>
               Total Volume Lifted
             </span>
-            <span style={{ fontSize: '20px', fontWeight: 800, color: '#252943' }}>
+            <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-ink)' }}>
               {totalVolume.toLocaleString()} kg
             </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(37,41,67,0.6)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-ink-subtle)', textTransform: 'uppercase' }}>
               Total Repetitions
             </span>
-            <span style={{ fontSize: '20px', fontWeight: 800, color: '#252943' }}>
+            <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-ink)' }}>
               {totalReps}
             </span>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 700, color: 'rgba(37,41,67,0.6)', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-ink-subtle)', textTransform: 'uppercase' }}>
               Exercises Covered
             </span>
-            <span style={{ fontSize: '20px', fontWeight: 800, color: '#252943' }}>
+            <span style={{ fontSize: '20px', fontWeight: 800, color: 'var(--color-ink)' }}>
               {exercisesCount}
             </span>
           </div>
@@ -129,8 +129,8 @@ export function FinishWorkoutModal({ isOpen, session, onClose, onConfirm }) {
           <div
             style={{
               padding: '12px 14px',
-              backgroundColor: '#ffffff',
-              border: '1px solid #DEE0ED',
+              backgroundColor: 'var(--color-surface)',
+              border: '2px solid var(--color-outline)',
               borderRadius: '10px',
               display: 'flex',
               justifyContent: 'space-between',
@@ -138,8 +138,8 @@ export function FinishWorkoutModal({ isOpen, session, onClose, onConfirm }) {
               fontSize: '13px'
             }}
           >
-            <span style={{ fontWeight: 700, color: '#252943' }}>Cardio & Treadmill</span>
-            <span style={{ fontWeight: 800, color: '#3A4EFB' }}>
+            <span style={{ fontWeight: 700, color: 'var(--color-ink)' }}>Cardio & Treadmill</span>
+            <span style={{ fontWeight: 800, color: 'var(--color-primary)' }}>
               {session.treadmill.status === 'SKIPPED'
                 ? 'Skipped'
                 : `${session.treadmill.actualMinutes || 0} mins · ${session.treadmill.caloriesBurned || 0} kcal`}

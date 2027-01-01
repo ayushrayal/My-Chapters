@@ -68,7 +68,13 @@ describe('Dayflow - Move Schedule', () => {
     render(<Dayflow />, { wrapper });
     await screen.findAllByText('Deep Work');
     fireEvent.click(screen.getAllByText('Move Schedule')[0]);
-    fireEvent.change(await screen.findByLabelText(/New Target Date/), { target: { value: '2031-05-06' } });
+    // The 6th of next month, chosen in the calendar
+    const now = new Date();
+    const target = new Date(now.getFullYear(), now.getMonth() + 1, 6);
+    const targetDate = getLocalDateString(target);
+    fireEvent.click(await screen.findByLabelText(/New Target Date/));
+    fireEvent.click(screen.getByRole('button', { name: 'Next month' }));
+    fireEvent.click(screen.getByRole('button', { name: target.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) }));
     const form = document.querySelector('form.dayflow-modal-form');
 
     fireEvent.submit(form);
@@ -76,10 +82,10 @@ describe('Dayflow - Move Schedule', () => {
     await waitFor(() => expect(posts).toHaveLength(2));
 
     const sourceDate = getLocalDateString();
-    expect(posts[0]).toEqual(['/dayflow/schedule/move', { sourceDate, targetDate: '2031-05-06', overwrite: false }]);
-    expect(posts[1]).toEqual(['/dayflow/schedule/move', { sourceDate, targetDate: '2031-05-06', overwrite: true }]);
+    expect(posts[0]).toEqual(['/dayflow/schedule/move', { sourceDate, targetDate, overwrite: false }]);
+    expect(posts[1]).toEqual(['/dayflow/schedule/move', { sourceDate, targetDate, overwrite: true }]);
     await waitFor(() => expect(screen.queryByLabelText(/New Target Date/)).toBeNull());
-    expect((await screen.findAllByText('task of 2031-05-06')).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(`task of ${targetDate}`)).length).toBeGreaterThan(0);
   });
 });
 

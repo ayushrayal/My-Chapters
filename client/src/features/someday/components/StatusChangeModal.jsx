@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 
 export function StatusChangeModal({
   isOpen,
@@ -87,21 +88,13 @@ export function StatusChangeModal({
               </div>
             )}
 
-            <div className="form-group">
-              <label htmlFor="modal-purchase-date" className="form-label">
-                <span>Purchase Date <span className="form-label__optional">(Optional)</span></span>
-              </label>
-              <input
-                id="modal-purchase-date"
-                type="date"
-                className="form-input"
-                value={purchaseDate}
-                onChange={(e) => setPurchaseDate(e.target.value)}
-              />
-              <span className="form-hint">
-                Defaults to today. Clear the field if you prefer not to store a date.
-              </span>
-            </div>
+            <DateField
+              label="Purchase Date (Optional)"
+              value={purchaseDate}
+              onChange={setPurchaseDate}
+              hint="Defaults to today. Clear the field if you prefer not to store a date."
+              isInline
+            />
           </div>
 
           <div className="modal-footer">

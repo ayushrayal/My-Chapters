@@ -2,9 +2,8 @@
 @use '../abstracts/mixins' as *;
 
 // ==============================================================================
-// SOMEDAY FEATURE STYLING — FINTECH/SAAS PRODUCT DESIGN
-// Pure White Dominant Surface (#FFFFFF), Secondary Canvas (#F5F7FB),
-// Primary Blue (#3A4EFB), Secondary Blue (#33A4FA), Fresh Green (#168B68).
+// SOMEDAY
+// Colours come from the theme tokens (see styles/tokens.css).
 // ==============================================================================
 
 .someday-page {
@@ -47,7 +46,7 @@
     font-family: $font-family-heading;
     font-size: clamp(1.8rem, 4vw, 2.4rem);
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: $line-height-tight;
     letter-spacing: -0.025em;
@@ -56,22 +55,9 @@
 
   &__subtitle {
     font-size: $font-size-base;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     margin: 0;
     text-align: start;
-  }
-
-  &__actions {
-    display: flex;
-    align-items: center;
-    gap: $spacing-sm;
-    width: 100%;
-    margin-top: 16px;
-
-    @include respond-to('tablet') {
-      width: auto;
-      margin-top: 0;
-    }
   }
 }
 
@@ -95,38 +81,6 @@
   }
 }
 
-// Mobile Floating Action Button (FAB) at Bottom-Right above the tab bar
-.someday-mobile-fab {
-  display: none;
-
-  @include mobile-only {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: fixed;
-    bottom: calc(74px + env(safe-area-inset-bottom, 0px));
-    right: 18px;
-    z-index: 850;
-    width: 56px;
-    height: 56px;
-    border-radius: $radius-full;
-    background: $color-primary-gradient;
-    color: $color-white;
-    border: none;
-    box-shadow: $shadow-xs;
-    cursor: pointer;
-    transition: transform $transition-fast, box-shadow $transition-fast;
-
-    &:active {
-      transform: scale(0.94);
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-}
-
 // --- Real Statistics Cards with Icons & Accent Bars ---
 .someday-stats {
   display: grid;
@@ -145,7 +99,7 @@
     gap: 8px;
     min-width: 0;
     padding: 12px 10px;
-    color: $color-white;
+    color: $color-on-fill;
     @include neo-card($bg: $color-primary-blue, $shadow: $shadow-sm);
 
     @include respond-to('tablet') {
@@ -154,7 +108,7 @@
 
     &--planned {
       background-color: $color-secondary-blue;
-      color: $color-deep-navy;
+      @include on-accent;
     }
 
     &--purchased {
@@ -179,32 +133,6 @@
     font-size: $font-size-28;
     font-weight: $font-weight-extrabold;
     line-height: 1;
-  }
-}
-
-// --- Global Page Alert ---
-.someday-alert {
-  margin-bottom: $spacing-md;
-
-  .alert {
-    position: relative;
-  }
-
-  .alert-dismiss-btn {
-    position: absolute;
-    top: 10px;
-    right: 12px;
-    background: transparent;
-    border: none;
-    color: currentColor;
-    font-size: 20px;
-    cursor: pointer;
-    line-height: 1;
-    opacity: 0.7;
-
-    &:hover {
-      opacity: 1;
-    }
   }
 }
 
@@ -253,8 +181,8 @@
     flex-shrink: 0;
     border: $border-navy;
     border-radius: $radius-6;
-    background-color: $color-white;
-    color: $color-deep-navy;
+    background-color: $color-surface;
+    color: $color-ink;
     box-shadow: $shadow-xs;
     cursor: pointer;
     box-sizing: border-box;
@@ -262,6 +190,7 @@
 
     &:hover {
       background-color: $color-accent-lime;
+      @include on-accent;
       transform: translate(-1px, -1px);
       box-shadow: $shadow-sm;
     }
@@ -287,7 +216,6 @@
   }
 
   &__status-segmented {
-
     @include mobile-only {
       width: 100%;
 
@@ -297,246 +225,6 @@
         font-size: 11px;
       }
     }
-  }
-}
-
-.someday-controls {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: $spacing-md;
-  margin-bottom: $spacing-lg;
-  flex-wrap: wrap;
-  background-color: $color-white;
-  padding: $spacing-md $spacing-lg;
-  border-radius: $radius-16;
-  border: $border-navy;
-  box-shadow: $shadow-sm;
-
-  &__label {
-    display: block;
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    color: $color-text-subtle;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 6px;
-  }
-
-  &__category-group {
-    flex: 1;
-    min-width: 240px;
-  }
-
-  &__desktop-category {
-    display: block;
-
-    @include mobile-only {
-      display: none;
-    }
-  }
-
-  &__select-wrapper {
-    display: flex;
-    align-items: center;
-    gap: $spacing-xs;
-  }
-
-  &__select {
-    flex: 1;
-    height: 44px;
-    min-height: 44px;
-    background-color: $color-bg-page;
-    border: $border-navy;
-    color: $color-deep-navy;
-    font-weight: $font-weight-medium;
-    border-radius: $radius-10;
-
-    &:focus {
-      background-color: $color-white;
-      border-color: $color-primary-blue;
-    }
-  }
-
-  &__manage-btn {
-    height: 44px;
-    min-height: 44px;
-    padding: 0 $spacing-md;
-    border-radius: $radius-10;
-    background-color: $color-bg-page;
-    color: $color-deep-navy;
-    border: $border-navy;
-    font-size: $font-size-14;
-    font-weight: $font-weight-semibold;
-    cursor: pointer;
-    white-space: nowrap;
-    transition: all $transition-fast;
-
-    &:hover {
-      background-color: $color-white;
-      border-color: $color-primary-blue;
-      color: $color-primary-blue;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  // Mobile Horizontally Scrollable Category Chips
-  &__mobile-chips {
-    display: none;
-
-    @include mobile-only {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 4px 2px 6px;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-
-      &::-webkit-scrollbar {
-        display: none;
-      }
-    }
-  }
-
-  &__status-group {
-    display: flex;
-    flex-direction: column;
-  }
-}
-
-.category-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border-radius: $radius-full;
-  font-size: 13px;
-  font-weight: $font-weight-medium;
-  color: $color-text-muted;
-  background-color: $color-bg-page;
-  border: $border-navy;
-  white-space: nowrap;
-  cursor: pointer;
-  min-height: 38px;
-  transition: all $transition-fast;
-
-  @include mobile-only {
-    min-height: 44px;
-    padding: 8px 16px;
-  }
-
-  &:hover {
-    color: $color-deep-navy;
-    border-color: $color-border-light-hover;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--active {
-    background: $color-primary-gradient;
-    color: $color-white;
-    border-color: $color-primary-blue;
-    font-weight: $font-weight-bold;
-    box-shadow: $shadow-xs;
-  }
-
-  &__count {
-    font-size: 11px;
-    opacity: 0.85;
-  }
-
-  &--manage {
-    color: $color-primary-blue;
-    background-color: rgba(58, 78, 251, 0.08);
-    border-color: rgba(58, 78, 251, 0.2);
-
-    svg {
-      color: $color-primary-blue;
-    }
-  }
-}
-
-// Status Segmented Control with Active Pill and Badges
-.status-segmented-control {
-  display: flex;
-  background-color: rgba(222, 224, 237, 0.5);
-  padding: 4px;
-  border-radius: $radius-full;
-  border: $border-navy;
-  gap: 4px;
-  min-height: 44px;
-  align-items: center;
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-.status-segmented-btn {
-  border: none;
-  background: transparent;
-  color: $color-text-muted;
-  font-family: $font-family-body;
-  font-size: $font-size-13;
-  font-weight: $font-weight-medium;
-  padding: 8px 16px;
-  min-height: 38px;
-  border-radius: $radius-full;
-  cursor: pointer;
-  transition: all $transition-fast;
-  white-space: nowrap;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-
-  @include mobile-only {
-    min-height: 44px;
-    padding: 10px 14px;
-  }
-
-  &:hover {
-    color: $color-deep-navy;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-
-  &:active {
-    transform: scale(0.96);
-  }
-
-  &--active {
-    background: $color-primary-gradient;
-    color: $color-white;
-    font-weight: $font-weight-bold;
-    box-shadow: $shadow-xs;
-
-    &:hover {
-      color: $color-white;
-    }
-  }
-
-  &__badge {
-    font-size: 11px;
-    font-weight: $font-weight-semibold;
-    opacity: 0.85;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
   }
 }
 
@@ -574,63 +262,6 @@
   @include respond-to('laptop') {
     grid-template-columns: repeat(3, 1fr);
   }
-}
-
-.someday-skeleton-card {
-  background-color: $color-white;
-  border: $border-navy;
-  border-radius: $radius-16;
-  padding: $spacing-lg;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.someday-skeleton-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.skeleton-box {
-  background: linear-gradient(90deg, $color-shimmer-base 25%, $color-shimmer-highlight 50%, $color-shimmer-base 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 6px;
-
-  &--badge {
-    width: 68px;
-    height: 22px;
-    border-radius: $radius-full;
-  }
-
-  &--title {
-    width: 75%;
-    height: 22px;
-  }
-
-  &--text {
-    width: 100%;
-    height: 14px;
-  }
-
-  &--short {
-    width: 55%;
-  }
-
-  &--btn {
-    width: 36px;
-    height: 36px;
-    border-radius: $radius-8;
-  }
-}
-
-.someday-skeleton-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 8px;
-  padding-top: 12px;
-  border-top: $border-navy;
 }
 
 @keyframes shimmer {
@@ -673,7 +304,7 @@
     font-weight: $font-weight-extrabold;
     line-height: $line-height-snug;
     letter-spacing: -0.01em;
-    color: $color-deep-navy;
+    color: $color-ink;
     overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -685,7 +316,7 @@
     margin: 0;
     font-size: 13px;
     line-height: 1.45;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     overflow-wrap: anywhere;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -726,84 +357,9 @@
   }
 }
 
-// --- Designed Empty State with Illustration-Style Icon ---
-.someday-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  padding: $spacing-3xl $spacing-lg;
-  background-color: $color-white;
-  border-radius: $radius-16;
-  border: $border-navy;
-  box-shadow: $shadow-sm;
-
-  &__icon-box {
-    width: 80px;
-    height: 80px;
-    border-radius: $radius-20;
-    background: radial-gradient(circle, rgba(58, 78, 251, 0.12) 0%, rgba(51, 164, 250, 0.06) 70%, transparent 100%);
-    border: 1.5px solid rgba(58, 78, 251, 0.15);
-    color: $color-primary-blue;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: $spacing-md;
-  }
-
-  &__title {
-    font-family: $font-family-heading;
-    font-size: $font-size-20;
-    font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
-    margin: 0 0 $spacing-xs 0;
-    letter-spacing: -0.02em;
-  }
-
-  &__subtitle {
-    font-size: $font-size-14;
-    color: $color-text-muted;
-    max-width: 440px;
-    margin: 0 0 $spacing-lg 0;
-    line-height: $line-height-relaxed;
-  }
-
-  &__action-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 24px;
-    border-radius: $radius-full;
-    background: $color-primary-gradient;
-    color: $color-white;
-    font-family: $font-family-body;
-    font-size: 14px;
-    font-weight: $font-weight-semibold;
-    border: none;
-    cursor: pointer;
-    box-shadow: $shadow-xs;
-    transition: transform $transition-fast, box-shadow $transition-fast;
-
-    &:hover {
-      transform: translateY(-1px);
-      box-shadow: $shadow-xs;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-}
-
 // ==============================================================================
 // ADD ITEM / EDIT MODAL (Flex Column, Sticky Footer, Mobile Bottom Sheet)
 // ==============================================================================
-
-.modal-overlay--glass {
-  background-color: rgba(37, 41, 67, 0.45);
-  
-  }
 
 .item-form-modal {
   display: flex;
@@ -818,7 +374,7 @@
     align-self: flex-end;
     width: 100%;
     max-height: 90dvh;
-    border-radius: 20px 20px 0 0;
+    border-radius: $radius-card $radius-card 0 0;
     animation: bottomSheetSlideUp 250ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
@@ -847,7 +403,7 @@
     position: sticky;
     bottom: 0;
     z-index: 10;
-    background-color: $color-white;
+    background-color: $color-surface;
     border-top: $border-navy;
     padding: $spacing-md $spacing-xl;
     display: flex;
@@ -883,112 +439,18 @@
   }
 }
 
-// Modal Header Subtitle
-.modal-header__title-group {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.modal-header__subtitle {
-  font-size: 13px;
-  color: $color-text-subtle;
-  margin: 0;
-}
-
-// Small Ghost Action Buttons with Plus Icon
-.ghost-action-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  border-radius: $radius-full;
-  background-color: rgba(58, 78, 251, 0.08);
-  color: $color-primary-blue;
-  font-family: $font-family-body;
-  font-size: 12px;
-  font-weight: $font-weight-semibold;
-  border: none;
-  cursor: pointer;
-  transition: all $transition-fast;
-
-  &:hover {
-    background-color: rgba(58, 78, 251, 0.16);
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
-// Segmented Status Toggle (Planned / Purchased)
-.segmented-status-toggle {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-  background-color: rgba(222, 224, 237, 0.5);
-  padding: 4px;
-  border-radius: $radius-12;
-  border: $border-navy;
-}
-
-.segmented-status-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 42px;
-  border-radius: $radius-8;
-  border: none;
-  background: transparent;
-  color: $color-deep-navy;
-  font-family: $font-family-body;
-  font-size: 13px;
-  font-weight: $font-weight-semibold;
-  cursor: pointer;
-  transition: all $transition-fast;
-
-  svg {
-    color: $color-text-subtle;
-    transition: color $transition-fast;
-  }
-
-  &:hover:not(&--active) {
-    background-color: rgba(255, 255, 255, 0.6);
-  }
-
-  &--active {
-    background: $color-primary-gradient;
-    color: $color-white;
-    box-shadow: $shadow-xs;
-
-    svg {
-      color: $color-white;
-    }
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
-}
-
 // External Links Rows
-.counter-badge {
-  font-size: 12px;
-  font-weight: $font-weight-regular;
-  color: $color-text-subtle;
-}
 
 .links-empty-hint {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  background-color: $color-bg-page;
-  border: 1px dashed $color-subtle-border;
+  background-color: $color-canvas;
+  border: $border-navy-dashed;
   border-radius: $radius-10;
   font-size: 13px;
-  color: $color-text-subtle;
+  color: $color-ink-subtle;
 
   svg {
     flex-shrink: 0;
@@ -1000,7 +462,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background-color: $color-surface-tint;
+  background-color: $color-canvas;
   border: $border-navy;
   border-radius: $radius-10;
   position: relative;
@@ -1040,9 +502,9 @@
     width: 32px;
     height: 32px;
     border-radius: 6px;
-    border: 1px solid transparent;
+    border: 2px solid transparent;
     background: transparent;
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1051,9 +513,9 @@
     flex-shrink: 0;
 
     &:hover {
-      background-color: rgba(220, 38, 38, 0.08);
+      background-color: alpha($color-error-red, 8%);
       color: $color-error-red;
-      border-color: rgba(220, 38, 38, 0.2);
+      border-color: alpha($color-error-red, 20%);
     }
 
     &:focus-visible {
@@ -1067,42 +529,18 @@
   }
 }
 
-// Textarea Character Counter with Warning Limits
-.textarea-footer {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
-}
-
-.char-counter {
-  font-size: 12px;
-  color: $color-text-subtle;
-  transition: color $transition-fast;
-
-  &--warn {
-    color: $color-warning-amber;
-    font-weight: $font-weight-semibold;
-  }
-
-  &--limit {
-    color: $color-error-red;
-    font-weight: $font-weight-bold;
-  }
-}
-
 // --- Item Details Modal Content ---
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 4px 12px;
-  border-radius: $radius-pill;
+  padding: 3px 10px;
+  border: $border-navy;
+  border-radius: $radius-chip;
   font-size: 12px;
-  font-weight: $font-weight-semibold;
+  font-weight: $font-weight-extrabold;
 
   &--category {
-    background-color: $color-surface-secondary;
-    border: $border-navy;
-    color: $color-text-muted;
+    background-color: $color-canvas;
   }
 
   &--status {
@@ -1110,15 +548,13 @@
   }
 
   &--planned {
-    background-color: rgba(51, 164, 250, 0.1);
-    color: $color-secondary-blue;
-    border: 1px solid rgba(51, 164, 250, 0.3);
+    background-color: $color-secondary-blue;
+    @include on-accent;
   }
 
   &--purchased {
-    background-color: rgba(22, 139, 104, 0.1);
-    color: $color-fresh-green;
-    border: 1px solid rgba(22, 139, 104, 0.3);
+    background-color: $color-fresh-green;
+    color: $color-on-fill;
   }
 }
 
@@ -1127,7 +563,7 @@
     font-family: $font-family-base;
     font-size: clamp(1.4rem, 3vw, 1.8rem);
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0 0 $spacing-sm 0;
     line-height: $line-height-tight;
     letter-spacing: -0.015em;
@@ -1140,7 +576,7 @@
     &-title {
       font-size: 11px;
       font-weight: $font-weight-semibold;
-      color: $color-text-subtle;
+      color: $color-ink-subtle;
       text-transform: uppercase;
       letter-spacing: 0.05em;
       margin: 0 0 6px 0;
@@ -1148,7 +584,7 @@
 
     &-text {
       font-size: $font-size-base;
-      color: $color-deep-navy;
+      color: $color-ink;
       margin: 0;
       line-height: $line-height-relaxed;
       white-space: pre-wrap;
@@ -1177,7 +613,7 @@
       transition: color $transition-fast;
 
       &:hover {
-        color: $color-action-primary-hover;
+        color: $color-primary-blue;
         text-decoration: underline;
       }
     }
@@ -1204,7 +640,7 @@
   &__meta-label {
     font-size: 11px;
     font-weight: $font-weight-semibold;
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
@@ -1212,7 +648,7 @@
   &__meta-value {
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
@@ -1230,7 +666,7 @@
 
   &__count {
     font-size: $font-size-xs;
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
   }
 
   &__row {
@@ -1247,7 +683,7 @@
     justify-content: center;
     border-radius: $radius-md;
     border: $border-navy;
-    background-color: $color-surface-secondary;
+    background-color: $color-canvas;
     color: $color-error-red;
     cursor: pointer;
     font-size: 20px;
@@ -1255,7 +691,7 @@
     transition: all $transition-fast;
 
     &:hover {
-      background-color: rgba(220, 38, 38, 0.1);
+      background-color: alpha($color-error-red, 10%);
       border-color: $color-error-red;
     }
 
@@ -1269,125 +705,6 @@
   }
 }
 
-// --- Category Management Modal Content ---
-.category-manager {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-md;
-
-  &__create-form {
-    display: flex;
-    gap: $spacing-xs;
-    align-items: flex-start;
-
-    @include mobile-only {
-      flex-direction: column;
-
-      button {
-        width: 100%;
-      }
-    }
-  }
-
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: $spacing-xs;
-    max-height: 280px;
-    overflow-y: auto;
-    padding-right: 4px;
-  }
-
-  &__item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: $spacing-sm;
-    padding: $spacing-sm $spacing-md;
-    background-color: $color-surface-secondary;
-    border: $border-navy;
-    border-radius: $radius-md;
-    transition: border-color $transition-fast;
-
-    &:hover {
-      border-color: $color-border-light-hover;
-    }
-  }
-
-  &__item-info {
-    display: flex;
-    align-items: center;
-    gap: $spacing-xs;
-    flex: 1;
-    min-width: 0;
-  }
-
-  &__item-name {
-    font-size: $font-size-sm;
-    font-weight: $font-weight-semibold;
-    color: $color-deep-navy;
-    @include truncate;
-  }
-
-  &__item-badge {
-    font-size: 10px;
-    font-weight: $font-weight-semibold;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    padding: 2px 6px;
-    border-radius: $radius-pill;
-    background-color: rgba(58, 78, 251, 0.08);
-    color: $color-primary-blue;
-    border: 1px solid rgba(58, 78, 251, 0.2);
-    flex-shrink: 0;
-  }
-
-  &__item-count {
-    font-size: $font-size-xs;
-    color: $color-text-subtle;
-    flex-shrink: 0;
-  }
-
-  &__item-actions {
-    display: flex;
-    align-items: center;
-    gap: $spacing-2xs;
-  }
-
-  &__item-btn {
-    min-height: 36px;
-    padding: 0 $spacing-sm;
-    border-radius: $radius-sm;
-    font-size: 12px;
-    font-weight: $font-weight-semibold;
-    cursor: pointer;
-    border: 1px solid transparent;
-    transition: all $transition-fast;
-
-    &--edit {
-      color: $color-primary-blue;
-      background-color: transparent;
-
-      &:hover {
-        background-color: rgba(58, 78, 251, 0.08);
-      }
-    }
-
-    &--delete {
-      color: $color-error-red;
-      background-color: transparent;
-
-      &:hover {
-        background-color: rgba(220, 38, 38, 0.1);
-      }
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-}
-
 // --- Category Management Modal Detailed Styles ---
 .category-add-form {
   margin-bottom: $spacing-lg;
@@ -1396,7 +713,7 @@
 .category-section-subtitle {
   font-size: 11px;
   font-weight: $font-weight-semibold;
-  color: $color-text-subtle;
+  color: $color-ink-subtle;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   margin: 0 0 $spacing-xs 0;
@@ -1453,13 +770,13 @@
   justify-content: space-between;
   gap: $spacing-sm;
   padding: $spacing-sm $spacing-md;
-  background-color: $color-surface-secondary;
+  background-color: $color-canvas;
   border: $border-navy;
   border-radius: $radius-md;
   transition: border-color $transition-fast;
 
   &:hover {
-    border-color: $color-border-light-hover;
+    border-color: $color-outline;
   }
 
   &__info {
@@ -1473,26 +790,26 @@
   &__name {
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: $color-deep-navy;
+    color: $color-ink;
     @include truncate;
   }
 
   &__system-badge {
     font-size: 10px;
-    font-weight: $font-weight-semibold;
+    font-weight: $font-weight-extrabold;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     padding: 2px 8px;
-    border-radius: $radius-pill;
-    background-color: rgba(58, 78, 251, 0.08);
-    color: $color-primary-blue;
-    border: 1px solid rgba(58, 78, 251, 0.2);
+    border: $border-navy;
+    border-radius: $radius-chip;
+    background-color: $color-canvas;
+    color: $color-ink;
     flex-shrink: 0;
   }
 
   &__count {
     font-size: $font-size-xs;
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
     flex-shrink: 0;
   }
 
@@ -1515,14 +832,14 @@
   transition: all $transition-fast;
 
   &:hover {
-    background-color: rgba(58, 78, 251, 0.08);
+    background-color: alpha($color-primary-blue, 8%);
   }
 
   &--delete {
     color: $color-error-red;
 
     &:hover {
-      background-color: rgba(220, 38, 38, 0.08);
+      background-color: alpha($color-error-red, 8%);
     }
   }
 
@@ -1553,25 +870,25 @@
 .delete-modal {
   &__message {
     font-size: $font-size-base;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0 0 $spacing-sm 0;
     line-height: $line-height-normal;
   }
 
   &__item-preview {
     padding: $spacing-sm $spacing-md;
-    background-color: $color-surface-secondary;
+    background-color: $color-canvas;
     border: $border-navy;
     border-radius: $radius-md;
     font-weight: $font-weight-semibold;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
 .status-modal {
   &__desc {
     font-size: $font-size-sm;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     margin-bottom: $spacing-md;
     line-height: 1.5;
   }
@@ -1581,7 +898,7 @@
 .item-details {
   &__note {
     font-size: $font-size-base;
-    color: $color-deep-navy;
+    color: $color-ink;
     line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-word;
@@ -1590,7 +907,7 @@
 
   &__empty-note {
     font-size: $font-size-sm;
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
     font-style: italic;
     margin: 0;
   }
@@ -1602,14 +919,14 @@
     padding: $spacing-sm $spacing-md;
     border: $border-navy;
     border-radius: $radius-md;
-    background-color: $color-surface-secondary;
+    background-color: $color-canvas;
     text-decoration: none;
     transition: all $transition-fast;
     width: 100%;
 
     &:hover {
       border-color: $color-primary-blue;
-      background-color: $color-white;
+      background-color: $color-surface;
       box-shadow: $shadow-xs;
     }
   }
@@ -1621,7 +938,7 @@
   }
 
   &__link-url {
-    color: $color-text-subtle;
+    color: $color-ink-subtle;
     font-size: $font-size-xs;
     flex: 1;
     @include truncate;
@@ -1641,9 +958,7 @@
   &__meta-val {
     font-size: $font-size-sm;
     font-weight: $font-weight-semibold;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
-
-
 

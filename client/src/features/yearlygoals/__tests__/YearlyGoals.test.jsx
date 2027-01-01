@@ -179,8 +179,10 @@ describe('Yearly Goals page', () => {
     await user.click(screen.getByRole('button', { name: 'Expand all' }));
     await user.click(screen.getByRole('checkbox', { name: 'City limits, mini-task' }));
     await user.click(within(dialog()).getByRole('radio', { name: /Choose date/ }));
-    await user.selectOptions(within(dialog()).getByLabelText('Hour'), '12');
-    await user.selectOptions(within(dialog()).getByLabelText('Minute'), '0');
+    for (const [field, option] of [['Hour', '12'], ['Minute', '00']]) {
+      await user.click(within(dialog()).getByLabelText(field));
+      await user.click(screen.getByRole('option', { name: option }));
+    }
     await user.click(dialogButton('AM'));
     await user.click(within(dialog()).getByLabelText('Completed on'));
     // January 1 is always in the current year and never in the future

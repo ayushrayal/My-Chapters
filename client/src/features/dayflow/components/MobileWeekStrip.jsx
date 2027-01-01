@@ -44,13 +44,13 @@ export function MobileWeekStrip({
   const getMarkerStyle = (status) => {
     switch (status) {
       case 'FINISHED':
-        return { backgroundColor: '#168B68' }; // Fresh Green
+        return { backgroundColor: 'var(--color-success)' }; // Fresh Green
       case 'REST_DAY':
-        return { backgroundColor: '#33A4FA' }; // Secondary Blue
+        return { backgroundColor: 'var(--color-secondary)' }; // Secondary Blue
       case 'SCHEDULED':
-        return { backgroundColor: '#3A4EFB' }; // Primary Blue
+        return { backgroundColor: 'var(--color-primary)' }; // Primary Blue
       default:
-        return { backgroundColor: 'transparent', border: '1px dashed #252943' };
+        return { backgroundColor: 'transparent', border: '2px dashed var(--color-outline)' };
     }
   };
 
@@ -75,7 +75,7 @@ export function MobileWeekStrip({
             fontWeight: 800,
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
-            color: '#252943'
+            color: 'var(--color-ink)'
           }}
         >
           Week Overview
@@ -125,6 +125,7 @@ export function MobileWeekStrip({
               onClick={() => onSelectDate(item.dateStr)}
               role="tab"
               aria-selected={isSelected}
+              className={isSelected ? 'on-accent' : undefined}
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -135,13 +136,13 @@ export function MobileWeekStrip({
                 minHeight: '52px',
                 borderRadius: '6px',
                 border: isSelected
-                  ? '2px solid #252943'
+                  ? '2px solid var(--color-outline)'
                   : isToday
-                  ? '2px solid #3A4EFB'
-                  : '2px solid #252943',
-                backgroundColor: isSelected ? '#E3FF3B' : '#FFFFFF',
-                color: '#252943',
-                boxShadow: isSelected ? '2px 2px 0 #252943' : '1px 1px 0 #252943',
+                  ? '2px solid var(--color-primary)'
+                  : '2px solid var(--color-outline)',
+                backgroundColor: isSelected ? 'var(--color-lime)' : 'var(--color-surface)',
+                color: 'var(--color-ink)',
+                boxShadow: isSelected ? '2px 2px 0 var(--color-shadow)' : '1px 1px 0 var(--color-shadow)',
                 cursor: 'pointer',
                 transition: 'transform 0.12s ease, box-shadow 0.12s ease',
                 width: '100%',

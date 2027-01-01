@@ -318,11 +318,11 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: '13px', fontWeight: 700, color: '#252943' }}>
+            <span style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink)' }}>
               {completedSets} of {totalSets} sets done
               {totalVolume > 0 && ` (${completedReps} reps · ${totalVolume.toLocaleString()} kg)`}
             </span>
-            <span style={{ fontSize: '13px', fontWeight: 800, color: '#168B68' }}>
+            <span style={{ fontSize: '13px', fontWeight: 800, color: 'var(--color-success)' }}>
               {progressPct}%
             </span>
           </div>
@@ -332,8 +332,8 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
             style={{
               width: '100%',
               height: '14px',
-              backgroundColor: '#DEE0ED',
-              border: '2px solid #252943',
+              backgroundColor: 'var(--color-fill)',
+              border: '2px solid var(--color-outline)',
               borderRadius: '6px',
               overflow: 'hidden'
             }}
@@ -342,7 +342,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
               style={{
                 width: `${progressPct}%`,
                 height: '100%',
-                backgroundColor: '#168B68',
+                backgroundColor: 'var(--color-success)',
                 transition: 'width 0.3s ease'
               }}
             />
@@ -388,12 +388,12 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                 type="text"
                 className="form-input"
                 style={{
-                  border: '2px solid #252943',
+                  border: '2px solid var(--color-outline)',
                   borderRadius: '6px',
                   padding: '10px 12px',
                   width: '100%',
-                  backgroundColor: '#FFFFFF',
-                  color: '#252943',
+                  backgroundColor: 'var(--color-surface)',
+                  color: 'var(--color-ink)',
                   fontSize: '14px'
                 }}
                 placeholder="Reason for skipping (optional)..."
@@ -541,8 +541,8 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                       {prev && (prev.hasRecord || prev.previousTotalReps || prev.previousMaxWeight) ? (
                         <div
                           style={{
-                            backgroundColor: '#F5F7FB',
-                            border: '1.5px solid #252943',
+                            backgroundColor: 'var(--color-canvas)',
+                            border: '2px solid var(--color-outline)',
                             borderRadius: '6px',
                             padding: '8px 12px',
                             display: 'flex',
@@ -551,7 +551,7 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px' }}>
-                            <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: '#252943' }}>
+                            <span style={{ fontSize: '11px', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--color-ink)' }}>
                               Previous Record ({prev.previousDate || 'Last Session'}{prev.previousTemplateName ? ` · ${prev.previousTemplateName}` : ''})
                             </span>
                             {prev.previousMaxWeight ? (
@@ -565,9 +565,9 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                             ) : null}
                           </div>
                           {Array.isArray(prev.sets) && prev.sets.length > 0 && (
-                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '11px', color: '#252943', marginTop: '2px' }}>
+                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', fontSize: '11px', color: 'var(--color-ink)', marginTop: '2px' }}>
                               {prev.sets.map((ps, sidx) => (
-                                <span key={sidx} style={{ backgroundColor: '#FFFFFF', border: '1px solid #DEE0ED', borderRadius: '4px', padding: '2px 6px', fontWeight: 600 }}>
+                                <span key={sidx} style={{ backgroundColor: 'var(--color-surface)', border: '2px solid var(--color-outline)', borderRadius: '4px', padding: '2px 6px', fontWeight: 600 }}>
                                   S{ps.setNumber || sidx + 1}: {ps.weightKg ? `${ps.weightKg}kg × ` : ''}{ps.reps ? `${ps.reps}r` : `${ps.durationMinutes}m`}{ps.extraWeightKg ? ` +${ps.extraWeightKg}kg` : ''}
                                 </span>
                               ))}
@@ -577,12 +577,12 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                       ) : (
                         <div
                           style={{
-                            backgroundColor: '#FFFFFF',
-                            border: '1.5px dashed #252943',
+                            backgroundColor: 'var(--color-surface)',
+                            border: '2px dashed var(--color-outline)',
                             borderRadius: '6px',
                             padding: '6px 12px',
                             fontSize: '11px',
-                            color: 'rgba(37, 41, 67, 0.7)',
+                            color: 'var(--color-ink-muted)',
                             fontWeight: 600
                           }}
                         >
@@ -601,11 +601,11 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                       )}
 
                       {isBodyweightType(mType) && (
-                        <div className="gymflow-sets-header gymflow-sets-header--bodyweight" aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: '32px 50px 1fr 1fr 44px', gap: '8px' }}>
+                        <div className="gymflow-sets-header gymflow-sets-header--bodyweight" aria-hidden="true" style={{ display: 'grid', gridTemplateColumns: 'minmax(16px, 32px) 40px minmax(0, 1fr) minmax(0, 1fr) 44px', gap: '8px' }}>
                           <span className="gymflow-sets-header__item">SET</span>
                           <span className="gymflow-sets-header__item">TYPE</span>
                           <span className="gymflow-sets-header__item gymflow-sets-header__item--left">REPS</span>
-                          <span className="gymflow-sets-header__item gymflow-sets-header__item--left">EXTRA WT</span>
+                          <span className="gymflow-sets-header__item gymflow-sets-header__item--left">+KG</span>
                           <span className="gymflow-sets-header__item">DONE</span>
                         </div>
                       )}
@@ -629,10 +629,10 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                                 : s.status === 'SKIPPED'
                                 ? 'gymflow-set-row--skipped'
                                 : ''
-                            }`}
+                            } ${isBodyweightType(mType) ? 'gymflow-set-row--bodyweight' : ''}`}
                             style={
                               isBodyweightType(mType)
-                                ? { display: 'grid', gridTemplateColumns: '32px 50px 1fr 1fr 44px', gap: '8px', alignItems: 'center' }
+                                ? { display: 'grid', gridTemplateColumns: 'minmax(16px, 32px) 40px minmax(0, 1fr) minmax(0, 1fr) 44px', gap: '8px', alignItems: 'center' }
                                 : mType === 'DURATION'
                                 ? { display: 'grid', gridTemplateColumns: '32px 1fr 44px', gap: '8px', alignItems: 'center' }
                                 : undefined
@@ -811,10 +811,10 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                           className="gymflow-add-set-btn"
                           onClick={() => handleAddSet(bpIdx, exIdx)}
                           style={{
-                            border: '2px dashed #252943',
+                            border: '2px dashed var(--color-outline)',
                             borderRadius: '6px',
                             backgroundColor: 'transparent',
-                            color: '#252943',
+                            color: 'var(--color-ink)',
                             height: '42px',
                             minHeight: '42px',
                             fontWeight: 800,
@@ -856,10 +856,10 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
                     flex: 1,
                     minWidth: '200px',
                     height: '48px',
-                    border: '2px solid #252943',
+                    border: '2px solid var(--color-outline)',
                     borderRadius: '6px',
                     padding: '0 12px',
-                    backgroundColor: '#FFFFFF',
+                    backgroundColor: 'var(--color-surface)',
                     fontSize: '14px'
                   }}
                   placeholder={`+ Add exercise to ${bp.name}...`}
@@ -896,11 +896,11 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
           style={{
             display: 'flex',
             gap: '8px',
-            backgroundColor: '#FFFFFF',
-            border: '2px solid #252943',
+            backgroundColor: 'var(--color-surface)',
+            border: '2px solid var(--color-outline)',
             borderRadius: '10px',
             padding: '12px',
-            boxShadow: '3px 3px 0 #252943',
+            boxShadow: '3px 3px 0 var(--color-shadow)',
             flexWrap: 'wrap'
           }}
         >
@@ -911,10 +911,10 @@ export function ActiveWorkoutView({ session, comparisons = {}, onSave, onFinish,
               flex: 1,
               minWidth: '220px',
               height: '48px',
-              border: '2px solid #252943',
+              border: '2px solid var(--color-outline)',
               borderRadius: '6px',
               padding: '0 12px',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: 'var(--color-surface)',
               fontSize: '14px'
             }}
             placeholder="Add another body part (e.g. Abs, Forearms)..."

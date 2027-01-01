@@ -36,7 +36,7 @@
   &__subtitle {
     margin-top: 8px;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -45,7 +45,7 @@
   align-items: center;
   border: $border-navy;
   border-radius: $radius-6;
-  background-color: $color-white;
+  background-color: $color-surface;
   box-shadow: $shadow-xs;
 
   &__value {
@@ -56,6 +56,7 @@
     border-right: $border-navy;
     border-left: $border-navy;
     background-color: $color-accent-lime;
+    @include on-accent;
     font-family: $font-family-heading;
     font-size: $font-size-18;
     font-weight: $font-weight-extrabold;
@@ -76,7 +77,7 @@
   }
 
   &:hover:not(:disabled) {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &:focus-visible {
@@ -137,25 +138,26 @@
   padding: 0 7px;
   border: $border-navy;
   border-radius: $radius-4;
-  background-color: $color-white;
+  background-color: $color-surface;
   font-size: $font-size-11;
   font-weight: $font-weight-extrabold;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  color: $color-deep-navy;
+  color: $color-ink;
 
   &--pending {
     background-color: $color-secondary-blue;
+    @include on-accent;
   }
 
   &--incomplete {
     background-color: $color-error-red;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &--completed {
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 }
 
@@ -163,7 +165,7 @@
   font-weight: $font-weight-semibold;
 
   &--soon {
-    color: $color-deep-navy;
+    color: $color-ink;
     font-weight: $font-weight-bold;
   }
 
@@ -260,7 +262,7 @@
     dt {
       font-size: $font-size-12;
       line-height: 1.3;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     dd {
@@ -279,6 +281,7 @@
   border: $border-navy;
   border-radius: $radius-card;
   background-color: $color-accent-lime;
+  @include on-accent;
   font-size: $font-size-14;
 
   svg {
@@ -442,7 +445,7 @@
     gap: 4px 10px;
     margin-top: 6px;
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__percent {
@@ -482,7 +485,7 @@
   &__empty {
     padding: 12px 6px;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -523,27 +526,28 @@
     height: 24px;
     border: $border-navy;
     border-radius: $radius-4;
-    background-color: $color-white;
+    background-color: $color-surface;
   }
 
   &__arrow {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &__lead:hover:not(:disabled) &__box {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &__lead:disabled &__box {
-    border-color: rgba(37, 41, 67, 0.4);
+    border-color: $color-outline;
   }
 
   &--done > &__row &__box,
   &--done > &__row &__arrow,
   &--done > &__row &__lead:hover:not(:disabled) &__box {
-    border-color: $color-deep-navy;
+    border-color: $color-outline;
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &--done > &__row &__box {
@@ -563,7 +567,7 @@
   }
 
   &--done > &__row &__title {
-    color: $color-text-muted;
+    color: $color-ink-muted;
     text-decoration: line-through;
   }
 
@@ -574,7 +578,7 @@
     gap: 4px 10px;
     margin-top: 2px;
     font-size: $font-size-12;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__progress {
@@ -584,7 +588,7 @@
     white-space: nowrap;
 
     strong {
-      color: $color-deep-navy;
+      color: $color-ink;
     }
   }
 
@@ -662,7 +666,7 @@
 .goal-note {
   margin-top: 4px;
   font-size: $font-size-13;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 
   &__text {
     white-space: pre-line;
@@ -756,6 +760,7 @@
     &:focus-visible {
       outline: none;
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     &--danger {
@@ -801,7 +806,7 @@
 
     span {
       font-size: $font-size-13;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     &:hover {
@@ -815,6 +820,7 @@
     &--active,
     &--active:hover {
       background-color: $color-accent-lime;
+      @include on-accent;
       box-shadow: $shadow-xs;
     }
   }
@@ -830,7 +836,7 @@
   gap: 4px 14px;
   margin-bottom: 12px;
   font-size: $font-size-13;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 .goal-party {
@@ -843,6 +849,7 @@
   border: $border-navy;
   border-radius: $radius-card;
   background-color: $color-accent-lime;
+  @include on-accent;
   text-align: center;
 
   &__check {
@@ -854,7 +861,7 @@
     border-radius: $radius-10;
     background-color: $color-fresh-green;
     box-shadow: $shadow-sm;
-    color: $color-white;
+    color: $color-on-fill;
     animation: goalCheck 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
@@ -886,7 +893,7 @@
     width: 14px;
     height: 14px;
     border: $border-navy;
-    background-color: $color-white;
+    background-color: $color-surface;
     animation: goalPiece 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 
     &:nth-child(3n) {
@@ -895,6 +902,7 @@
 
     &:nth-child(3n + 1) {
       background-color: $color-secondary-blue;
+      @include on-accent;
     }
 
     $spots: (6% 14%, 17% 36%, 5% 48%, 24% 8%, 28% 30%, 7% 82%, 94% 14%, 83% 34%, 95% 50%, 76% 8%, 72% 28%, 93% 84%);

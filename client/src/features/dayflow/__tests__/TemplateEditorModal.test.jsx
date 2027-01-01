@@ -24,8 +24,9 @@ describe('TemplateEditorModal Component', () => {
     const addBlockBtn = screen.getByRole('button', { name: /\+ add block/i });
     fireEvent.click(addBlockBtn);
 
-    // Get time inputs and set overlap
-    const timeInputs = screen.getAllByDisplayValue(/^(09:00|10:00|11:00|12:00)/);
+    // Every block has its own start and end time
+    expect(screen.getAllByRole('group', { name: 'Starts' })).toHaveLength(2);
+    expect(screen.getAllByRole('group', { name: 'Ends' })).toHaveLength(2);
     // Submit form
     const submitBtn = screen.getByRole('button', { name: /create template/i });
     fireEvent.click(submitBtn);

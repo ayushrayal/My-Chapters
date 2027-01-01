@@ -16,9 +16,9 @@
 
   // Error Alert
   &--error {
-    background-color: $color-white;
+    background-color: $color-surface;
     border-left: 6px solid $color-error-red;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     .alert__title {
       color: $color-error-red;
@@ -31,9 +31,9 @@
 
   // Success Alert
   &--success {
-    background-color: $color-white;
+    background-color: $color-surface;
     border-left: 6px solid $color-fresh-green;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     .alert__title {
       color: $color-fresh-green;
@@ -46,9 +46,9 @@
 
   // Warning / Notice Alert
   &--warning {
-    background-color: $color-white;
+    background-color: $color-surface;
     border-left: 6px solid $color-primary-blue;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     .alert__title {
       color: $color-primary-blue;
@@ -65,11 +65,5 @@
 
   &__title {
     margin-bottom: 2px;
-  }
-
-  &__list {
-    margin-top: 4px;
-    padding-left: $spacing-md;
-    list-style: disc;
   }
 }

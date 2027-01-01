@@ -97,20 +97,20 @@ export function DeleteGymTemplateModal({
 
         <div
           style={{
-            backgroundColor: '#FFF5F5',
-            border: '1px solid #FFE3E3',
-            borderRadius: '12px',
+            backgroundColor: 'color-mix(in srgb, var(--color-danger) 8%, transparent)',
+            border: '2px solid var(--color-danger)',
+            borderRadius: '10px',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#D32F2F', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-danger)', fontWeight: 800 }}>
             <TrashIcon size={18} />
             <span>This action is permanent and cannot be undone.</span>
           </div>
-          <p style={{ margin: 0, fontSize: '13.5px', color: '#252943', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--color-ink)', lineHeight: 1.5 }}>
             Deleting this template will not alter your past workout history or finished sessions, but it will be permanently removed from your reusable templates.
           </p>
         </div>
@@ -118,9 +118,9 @@ export function DeleteGymTemplateModal({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           <label
             htmlFor="type-to-confirm-gym-input"
-            style={{ fontSize: '13.5px', fontWeight: 700, color: '#252943', lineHeight: 1.4 }}
+            style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--color-ink)', lineHeight: 1.4 }}
           >
-            To confirm, type <strong style={{ color: '#D32F2F' }}>{templateName}</strong> in the box below:
+            To confirm, type <strong style={{ color: 'var(--color-danger)' }}>{templateName}</strong> in the box below:
           </label>
           <input
             ref={inputRef}

@@ -265,7 +265,7 @@ export function PerformanceAnalytics({
                   cx="32"
                   cy="32"
                   r={ringRadius}
-                  stroke="#252943"
+                  stroke="color-mix(in srgb, var(--color-on-fill) 30%, transparent)"
                   strokeWidth="6"
                   fill="transparent"
                 />
@@ -273,7 +273,7 @@ export function PerformanceAnalytics({
                   cx="32"
                   cy="32"
                   r={ringRadius}
-                  stroke="#E3FF3B"
+                  stroke="var(--color-lime)"
                   strokeWidth="6"
                   strokeDasharray={ringCircumference}
                   strokeDashoffset={strokeDashoffset}
@@ -467,7 +467,7 @@ export function PerformanceAnalytics({
                         y1={y}
                         x2={svgWidth - chartPadRight}
                         y2={y}
-                        stroke="#DEE0ED"
+                        stroke="var(--color-line)"
                         strokeWidth="1"
                         strokeDasharray={pct === 0 ? 'none' : '3 3'}
                       />
@@ -477,7 +477,7 @@ export function PerformanceAnalytics({
                         textAnchor="end"
                         fontSize="11"
                         fontWeight="700"
-                        fill="#252943"
+                        fill="var(--color-ink)"
                       >
                         {pct}%
                       </text>
@@ -531,12 +531,12 @@ export function PerformanceAnalytics({
                         rx="1.5"
                         fill={
                           isRest
-                            ? '#DEE0ED'
+                            ? 'var(--color-fill)'
                             : isBest
-                            ? '#E3FF3B'
-                            : '#3A4EFB'
+                            ? 'var(--color-lime)'
+                            : 'var(--color-primary)'
                         }
-                        stroke="#252943"
+                        stroke="var(--color-ink)"
                         strokeWidth="1.25"
                         className="chart-bar-rect"
                       />
@@ -547,8 +547,8 @@ export function PerformanceAnalytics({
                           cx={barCenter}
                           cy={barY - 8}
                           r="3.5"
-                          fill="#E3FF3B"
-                          stroke="#252943"
+                          fill="var(--color-lime)"
+                          stroke="var(--color-ink)"
                           strokeWidth="1.5"
                         />
                       )}
@@ -561,7 +561,7 @@ export function PerformanceAnalytics({
                           textAnchor="middle"
                           fontSize="11"
                           fontWeight="600"
-                          fill="#252943"
+                          fill="var(--color-ink)"
                         >
                           {formatDateLabel(d.date)}
                         </text>

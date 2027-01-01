@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { CloseIcon } from '../../../components/common/Icons.jsx';
-import { GoodBitDateField } from './GoodBitDateField.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 
 const MAX_DESCRIPTION = 5000;
 
@@ -94,21 +94,16 @@ export function GoodBitModal({
               </div>
             )}
 
-            <div className="form-group">
-              <label htmlFor="goodbit-date" className="form-label">
-                Date
-              </label>
-              <GoodBitDateField
-                id="goodbit-date"
-                value={date}
-                todayStr={todayStr}
-                onChange={setDate}
-                disabled={isEdit}
-              />
-              {isEdit && (
-                <span className="form-hint">The date of an existing Good Bit cannot be changed.</span>
-              )}
-            </div>
+            <DateField
+              label="Date"
+              value={date}
+              max={todayStr}
+              onChange={setDate}
+              disabled={isEdit}
+              isClearable={false}
+              isInline
+              hint={isEdit ? 'The date of an existing Good Bit cannot be changed.' : undefined}
+            />
 
             <div className="form-group">
               <label htmlFor="goodbit-title" className="form-label">

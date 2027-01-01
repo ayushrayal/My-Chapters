@@ -14,7 +14,7 @@
     overflow: hidden;
     border: $border-navy;
     border-radius: $radius-input;
-    background-color: $color-white;
+    background-color: $color-surface;
     box-shadow: $shadow-xs;
 
     &:focus-within {
@@ -41,7 +41,7 @@
     }
 
     &:disabled {
-      background-color: $color-subtle-border;
+      background-color: $color-fill;
       cursor: not-allowed;
     }
   }
@@ -53,7 +53,7 @@
 
     &--empty {
       font-weight: $font-weight-medium;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
   }
 
@@ -66,6 +66,7 @@
     &:focus-visible {
       outline: none;
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
@@ -100,7 +101,7 @@
   }
 
   &:hover:not(:disabled) {
-    border-color: $color-deep-navy;
+    border-color: $color-outline;
   }
 
   &:focus-visible {
@@ -128,7 +129,7 @@
     @extend %date-button;
     flex-shrink: 0;
     width: 40px;
-    border-color: $color-deep-navy;
+    border-color: $color-outline;
 
     @include mobile-only {
       width: 44px;
@@ -136,6 +137,7 @@
 
     &:hover:not(:disabled) {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
@@ -170,7 +172,7 @@
     margin: 8px 0 2px;
     font-size: $font-size-12;
     font-weight: $font-weight-bold;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     text-align: center;
   }
 
@@ -190,20 +192,21 @@
   &__option {
     @extend %date-button;
     min-height: 48px;
-    border-color: $color-subtle-border;
+    border-color: $color-line;
     font-size: $font-size-14;
   }
 
   &__day--today,
   &__option--today {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &__day--selected,
   &__option--selected {
-    border-color: $color-deep-navy;
+    border-color: $color-outline;
     background-color: $color-primary-blue;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &__footer {
@@ -242,12 +245,13 @@
     }
 
     &:focus-visible {
-      outline: 3px solid $color-deep-navy;
+      outline: 3px solid $color-outline;
       outline-offset: -5px;
     }
 
     &--active {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 }

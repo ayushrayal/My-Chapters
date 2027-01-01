@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { Input } from '../../../components/common/Input.jsx';
+import { SelectBox } from '../../../components/common/Select.jsx';
 import { FilterSelect } from '../../../components/common/FilterControl/FilterSelect.jsx';
 import { SegmentedFilter } from '../../../components/common/FilterControl/SegmentedFilter.jsx';
 
@@ -137,9 +139,9 @@ export function ItemFormModal({
         {/* Window Header */}
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '8px', height: '8px', backgroundColor: '#252943', display: 'inline-block' }} />
-            <span style={{ width: '8px', height: '8px', backgroundColor: '#252943', display: 'inline-block' }} />
-            <span style={{ width: '8px', height: '8px', backgroundColor: '#252943', display: 'inline-block' }} />
+            <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--color-inverse)', display: 'inline-block' }} />
+            <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--color-inverse)', display: 'inline-block' }} />
+            <span style={{ width: '8px', height: '8px', backgroundColor: 'var(--color-inverse)', display: 'inline-block' }} />
             <h2 className="modal-title" style={{ marginLeft: '4px' }}>
               {isEditing ? 'Edit Item' : 'Add Item to Someday'}
             </h2>
@@ -192,21 +194,12 @@ export function ItemFormModal({
                   </button>
                 )}
               </div>
-              <div className="select-wrapper">
-                <select
-                  id="item-category"
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="form-select"
-                  required
-                >
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <SelectBox
+                id="item-category"
+                value={categoryId}
+                options={categories.map((category) => ({ value: category.id, label: category.name }))}
+                onSelect={setCategoryId}
+              />
             </div>
 
             {/* Collection Status: SegmentedFilter */}
@@ -224,23 +217,7 @@ export function ItemFormModal({
 
             {/* Purchase Date (if purchased) */}
             {status === 'PURCHASED' && (
-              <div className="form-group">
-                <label className="form-label">PURCHASE DATE</label>
-                <input
-                  type="date"
-                  value={purchaseDate}
-                  onChange={(e) => setPurchaseDate(e.target.value)}
-                  className="form-input"
-                  style={{
-                    border: '2px solid #252943',
-                    borderRadius: '6px',
-                    height: '48px',
-                    padding: '0 12px',
-                    backgroundColor: '#FFFFFF',
-                    color: '#252943'
-                  }}
-                />
-              </div>
+              <DateField label="Purchase date" value={purchaseDate} onChange={setPurchaseDate} isInline />
             )}
 
             {/* Dynamic Links: Max 3 */}
@@ -270,9 +247,9 @@ export function ItemFormModal({
                     gap: '8px',
                     marginBottom: '8px',
                     padding: '8px',
-                    border: '2px solid #252943',
+                    border: '2px solid var(--color-outline)',
                     borderRadius: '6px',
-                    backgroundColor: '#F5F7FB'
+                    backgroundColor: 'var(--color-canvas)'
                   }}
                 >
                   <input
@@ -281,7 +258,7 @@ export function ItemFormModal({
                     value={link.label}
                     onChange={(e) => handleLinkChange(idx, 'label', e.target.value)}
                     className="form-input"
-                    style={{ height: '36px', minHeight: '36px', width: '120px', border: '1.5px solid #252943', borderRadius: '4px', backgroundColor: '#FFFFFF', padding: '0 8px', fontSize: '12px' }}
+                    style={{ height: '36px', minHeight: '36px', width: '120px', border: '2px solid var(--color-outline)', borderRadius: '4px', backgroundColor: 'var(--color-surface)', padding: '0 8px', fontSize: '12px' }}
                   />
                   <input
                     type="url"
@@ -289,7 +266,7 @@ export function ItemFormModal({
                     value={link.url}
                     onChange={(e) => handleLinkChange(idx, 'url', e.target.value)}
                     className="form-input"
-                    style={{ height: '36px', minHeight: '36px', flex: 1, border: '1.5px solid #252943', borderRadius: '4px', backgroundColor: '#FFFFFF', padding: '0 8px', fontSize: '12px' }}
+                    style={{ height: '36px', minHeight: '36px', flex: 1, border: '2px solid var(--color-outline)', borderRadius: '4px', backgroundColor: 'var(--color-surface)', padding: '0 8px', fontSize: '12px' }}
                   />
                   <button
                     type="button"
@@ -317,10 +294,10 @@ export function ItemFormModal({
                 rows={3}
                 className="form-input form-textarea"
                 style={{
-                  border: '2px solid #252943',
+                  border: '2px solid var(--color-outline)',
                   borderRadius: '6px',
-                  backgroundColor: '#FFFFFF',
-                  color: '#252943'
+                  backgroundColor: 'var(--color-surface)',
+                  color: 'var(--color-ink)'
                 }}
               />
             </div>

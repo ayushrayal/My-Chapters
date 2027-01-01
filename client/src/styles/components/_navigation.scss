@@ -12,7 +12,7 @@
   justify-content: space-between;
   height: 54px;
   padding: 0 $spacing-md;
-  background-color: $color-white;
+  background-color: $color-surface;
   border-bottom: $border-navy-thick;
   position: sticky;
   top: 0;
@@ -35,31 +35,21 @@
     font-size: 16px;
     font-weight: $font-weight-extrabold;
     letter-spacing: -0.03em;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-transform: uppercase;
   }
 
   &__badge {
     font-size: 11px;
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
     background-color: $color-accent-lime;
-    border: 1.5px solid $color-deep-navy;
+    @include on-accent;
+    border: 1.5px solid $color-outline;
     padding: 2px 8px;
     border-radius: $radius-6;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
     @include truncate;
     max-width: 140px;
-  }
-
-  &__avatar-link {
-    display: flex;
-    align-items: center;
-    text-decoration: none;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
   }
 }
 
@@ -120,7 +110,7 @@
   &__username {
     font-size: $font-size-14;
     font-weight: $font-weight-bold;
-    color: $color-deep-navy;
+    color: $color-ink;
     max-width: 120px;
     @include truncate;
 
@@ -131,7 +121,7 @@
   }
 
   &__chevron {
-    color: $color-deep-navy;
+    color: $color-ink;
     transition: transform $transition-fast;
 
     &--open {
@@ -149,7 +139,7 @@
   top: calc(100% + 8px);
   width: 270px;
   max-width: calc(100vw - 24px);
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-10;
   box-shadow: $shadow-md;
@@ -192,7 +182,7 @@
     font-family: $font-family-heading;
     font-size: 15px;
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.2;
     @include truncate;
@@ -200,7 +190,7 @@
 
   &__email {
     font-size: 12px;
-    color: rgba(37, 41, 67, 0.7);
+    color: $color-ink-muted;
     margin: 2px 0 0 0;
     line-height: 1.2;
     @include truncate;
@@ -220,18 +210,18 @@
     letter-spacing: 0.05em;
     text-transform: uppercase;
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
-    border: 1.5px solid $color-deep-navy;
+    @include on-accent;
+    border: 1.5px solid $color-outline;
     padding: 2px 6px;
     border-radius: $radius-6;
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 
   &__space-badge {
     font-size: 11px;
-    color: $color-deep-navy;
+    color: $color-ink;
     background-color: $color-canvas;
-    border: 1px solid $color-deep-navy;
+    border: 1px solid $color-outline;
     padding: 2px 8px;
     border-radius: $radius-6;
     font-weight: $font-weight-bold;
@@ -241,7 +231,7 @@
 
   &__divider {
     height: 2px;
-    background-color: $color-deep-navy;
+    background-color: $color-inverse;
     margin: 6px 0;
   }
 
@@ -258,25 +248,27 @@
     gap: 10px;
     width: 100%;
     min-height: 44px;
+    justify-content: flex-start;
     padding: 8px 12px;
     border: none;
     background: transparent;
     border-radius: $radius-6;
     font-size: 13px;
     font-weight: $font-weight-bold;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: left;
     cursor: pointer;
     box-sizing: border-box;
     transition: background-color $transition-fast, transform $transition-fast;
 
     svg {
-      color: $color-deep-navy;
+      color: $color-ink;
       flex-shrink: 0;
     }
 
     &:hover {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     &:focus-visible {
@@ -291,7 +283,7 @@
       }
 
       &:hover {
-        background-color: #FEE2E2;
+        background-color: alpha($color-error-red, 8%);
         color: $color-error-red;
       }
     }
@@ -306,7 +298,7 @@
     position: sticky;
     top: 0;
     z-index: 500;
-    background-color: $color-white;
+    background-color: $color-surface;
     border-bottom: $border-navy-thick;
     width: 100%;
   }
@@ -349,7 +341,7 @@
       font-size: 18px;
       font-weight: $font-weight-extrabold;
       letter-spacing: -0.03em;
-      color: $color-deep-navy;
+      color: $color-ink;
       text-transform: uppercase;
       white-space: nowrap;
 
@@ -361,12 +353,12 @@
     &-badge {
       font-size: 11px;
       font-weight: $font-weight-extrabold;
-      color: $color-deep-navy;
       background-color: $color-accent-lime;
-      border: 2px solid $color-deep-navy;
+      @include on-accent;
+      border: 2px solid $color-outline;
       padding: 3px 10px;
       border-radius: $radius-6;
-      box-shadow: 2px 2px 0 $color-deep-navy;
+      box-shadow: 2px 2px 0 $color-shadow;
       max-width: 140px;
       text-transform: uppercase;
       @include truncate;
@@ -383,168 +375,6 @@
     display: flex;
     align-items: center;
     flex-shrink: 0;
-  }
-
-  &__user-menu {
-    position: relative;
-  }
-
-  &__avatar-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 12px 4px 4px;
-    background-color: $color-canvas;
-    border: $border-navy;
-    border-radius: $radius-button;
-    box-shadow: $shadow-xs;
-    cursor: pointer;
-    transition: transform $transition-fast, box-shadow $transition-fast;
-
-    &:hover {
-      transform: translate(-1px, -1px);
-      box-shadow: $shadow-sm;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-
-  &__username {
-    font-size: $font-size-14;
-    font-weight: $font-weight-bold;
-    color: $color-deep-navy;
-    max-width: 120px;
-    @include truncate;
-  }
-
-  &__chevron {
-    color: $color-deep-navy;
-    transition: transform $transition-fast;
-
-    &--open {
-      transform: rotate(180deg);
-    }
-  }
-
-  // Dropdown Menu
-  &__dropdown {
-    position: absolute;
-    right: 0;
-    top: calc(100% + 8px);
-    width: 250px;
-    background-color: $color-white;
-    border: $border-navy;
-    border-radius: $radius-card;
-    box-shadow: $shadow-md;
-    padding: 8px;
-    z-index: 600;
-  }
-
-  &__dropdown-header {
-    padding: 8px 10px;
-  }
-
-  &__dropdown-name {
-    font-family: $font-family-heading;
-    font-size: 14px;
-    font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
-    margin: 0 0 2px 0;
-    @include truncate;
-  }
-
-  &__dropdown-email {
-    font-size: 12px;
-    color: rgba(37, 41, 67, 0.7);
-    margin: 0 0 6px 0;
-    @include truncate;
-  }
-
-  &__dropdown-space {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-
-  &__dropdown-role {
-    font-size: 10px;
-    font-weight: $font-weight-extrabold;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    background-color: $color-accent-lime;
-    color: $color-deep-navy;
-    border: 1px solid $color-deep-navy;
-    padding: 2px 7px;
-    border-radius: $radius-6;
-  }
-
-  &__dropdown-spacename {
-    font-size: 11px;
-    color: rgba(37, 41, 67, 0.7);
-    font-weight: $font-weight-medium;
-    @include truncate;
-  }
-
-  &__dropdown-divider {
-    height: 2px;
-    background-color: $color-deep-navy;
-    margin: 6px 0;
-  }
-
-  &__dropdown-links,
-  &__dropdown-footer {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  &__dropdown-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    padding: 8px 10px;
-    border: none;
-    background: transparent;
-    border-radius: $radius-6;
-    font-size: 13px;
-    font-weight: $font-weight-bold;
-    color: $color-deep-navy;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color $transition-fast;
-
-    svg {
-      color: $color-deep-navy;
-    }
-
-    &:hover {
-      background-color: $color-accent-lime;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &--logout {
-      color: $color-error-red;
-
-      svg {
-        color: $color-error-red;
-      }
-
-      &:hover {
-        background-color: $color-error-red;
-        color: $color-white;
-
-        svg {
-          color: $color-white;
-        }
-      }
-    }
   }
 }
 
@@ -572,7 +402,7 @@
     border-radius: $radius-6;
     font-size: $font-size-13;
     font-weight: $font-weight-bold;
-    color: rgba(37, 41, 67, 0.75);
+    color: $color-ink-muted;
     text-decoration: none;
     text-transform: uppercase;
     letter-spacing: 0.02em;
@@ -604,8 +434,8 @@
     }
 
     &:hover:not(&--active) {
-      color: $color-deep-navy;
-      background-color: $color-subtle-border;
+      color: $color-ink;
+      background-color: $color-fill;
     }
 
     &:focus-visible {
@@ -614,10 +444,10 @@
 
     // Active item: Neo-Brutalist Lime Block with Navy border and shadow
     &--active {
-      color: $color-deep-navy;
       background-color: $color-accent-lime;
-      border: 2px solid $color-deep-navy;
-      box-shadow: 2px 2px 0 $color-deep-navy;
+      @include on-accent;
+      border: 2px solid $color-outline;
+      box-shadow: 2px 2px 0 $color-shadow;
     }
   }
 }
@@ -633,7 +463,7 @@
   left: 0;
   right: 0;
   z-index: 900;
-  background-color: $color-white;
+  background-color: $color-surface;
   border-top: $border-navy-thick;
   padding-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -655,12 +485,12 @@
     min-width: 0;
     height: 52px;
     @include flex-center;
-    color: rgba(37, 41, 67, 0.65);
+    color: $color-ink-subtle;
     text-decoration: none;
     border-radius: $radius-6;
 
     &:hover {
-      color: $color-deep-navy;
+      color: $color-ink;
     }
 
     &:focus-visible {
@@ -669,12 +499,13 @@
 
     // Active Tab State with Lime Block & Navy border
     &--active {
-      color: $color-deep-navy;
+      color: $color-ink;
 
       .mobile-bottom-nav__icon-wrapper {
         background-color: $color-accent-lime;
-        border-color: $color-deep-navy;
-        box-shadow: 2px 2px 0 $color-deep-navy;
+        @include on-accent;
+        border-color: $color-outline;
+        box-shadow: 2px 2px 0 $color-shadow;
       }
     }
   }

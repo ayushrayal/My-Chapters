@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { TimeField } from '../../../components/common/DatePicker.jsx';
 import {
   CloseIcon,
   PlusIcon,
@@ -430,21 +431,8 @@ export function TemplateEditorModal({
                       </div>
 
                       <div className="template-block-card__times-col">
-                        <input
-                          type="time"
-                          className="dayflow-input dayflow-input--sm"
-                          value={b.startTime}
-                          onChange={(e) => handleUpdateBlock(idx, 'startTime', e.target.value)}
-                          required
-                        />
-                        <span className="template-block-card__time-separator">to</span>
-                        <input
-                          type="time"
-                          className="dayflow-input dayflow-input--sm"
-                          value={b.endTime}
-                          onChange={(e) => handleUpdateBlock(idx, 'endTime', e.target.value)}
-                          required
-                        />
+                        <TimeField label="Starts" value={b.startTime} onChange={(time) => handleUpdateBlock(idx, 'startTime', time)} />
+                        <TimeField label="Ends" value={b.endTime} onChange={(time) => handleUpdateBlock(idx, 'endTime', time)} />
                       </div>
                     </div>
 

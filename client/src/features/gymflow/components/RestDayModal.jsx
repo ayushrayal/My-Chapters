@@ -63,7 +63,7 @@ export function RestDayModal({ isOpen, onClose, onConfirm }) {
       }
     >
       <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <p style={{ fontSize: '13.5px', color: 'rgba(37,41,67,0.7)', margin: 0, lineHeight: 1.45 }}>
+        <p style={{ fontSize: '13.5px', color: 'var(--color-ink-muted)', margin: 0, lineHeight: 1.45 }}>
           Taking an unexpected or recovery rest day? Enter a brief reason below. This date will be protected from completion score dilution.
         </p>
 

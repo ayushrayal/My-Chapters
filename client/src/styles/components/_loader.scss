@@ -16,14 +16,14 @@
     width: 100vw;
     height: 100vh;
     height: 100dvh;
-    background-color: $color-bg-app;
+    background-color: $color-canvas;
     z-index: 9999;
   }
 }
 
 .spinner {
   border-radius: $radius-pill;
-  border: 3px solid rgba(37, 41, 67, 0.16);
+  border: 3px solid $color-line;
   border-top-color: $color-primary-blue;
   animation: spin 0.7s linear infinite;
 
@@ -50,7 +50,7 @@
 .loader-text {
   font-family: $font-family-base;
   font-size: $font-size-sm;
-  color: $color-deep-navy;
+  color: $color-ink;
   font-weight: $font-weight-medium;
   letter-spacing: -0.01em;
 }

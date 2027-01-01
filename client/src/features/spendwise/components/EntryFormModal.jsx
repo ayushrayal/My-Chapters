@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { Input } from '../../../components/common/Input.jsx';
 import { Select } from '../../../components/common/Select.jsx';
 import { Textarea } from '../../../components/common/Textarea.jsx';
@@ -139,14 +140,15 @@ export function EntryFormModal({ kind, entry = null, today, onClose }) {
           {kind !== 'saving' && (
             <CategoryField type={kind} value={category} onChange={setCategory} error={errors.categoryId} />
           )}
-          <Input
+          <DateField
             label="Date"
-            name="date"
-            type="date"
+            min="2000-01-01"
             max={today}
             required
+            isClearable={false}
+            isInline
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={setDate}
             error={errors.date}
           />
           <Textarea

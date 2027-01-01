@@ -179,7 +179,7 @@ export function CategoryManagementModal({
                     Items in this category will be moved to <strong>Other</strong>.
                   </p>
                   {deleteError && (
-                    <p style={{ marginTop: '8px', color: '#DEE0ED' }}>{deleteError}</p>
+                    <p style={{ marginTop: '8px', color: 'var(--color-line)' }}>{deleteError}</p>
                   )}
                   <div className="category-delete-actions">
                     <Button

@@ -29,7 +29,7 @@
     font-family: $font-family-heading;
     font-size: 26px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.2;
 
@@ -41,7 +41,7 @@
   &__subtitle {
     font-size: 14px;
     font-weight: 500;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     margin: 0;
     line-height: 1.4;
 
@@ -83,7 +83,7 @@
 
 /* Calendar Card */
 .goodbits-cal-card {
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-card;
   box-shadow: $shadow-sm;
@@ -100,33 +100,6 @@
     .goodbits-cal-day {
       aspect-ratio: auto;
       height: 60px;
-    }
-  }
-
-  // Inside the entry form
-  &--picker {
-    margin-top: 10px;
-    padding: 12px;
-    background-color: $color-canvas;
-    box-shadow: $shadow-xs;
-
-    .goodbits-cal-day {
-      aspect-ratio: auto;
-      height: 40px;
-      background-color: $color-white;
-    }
-
-    .goodbits-cal-day--padding {
-      background-color: transparent;
-    }
-
-    .goodbits-cal-header {
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-
-      &__title {
-        font-size: 16px;
-      }
     }
   }
 }
@@ -148,7 +121,7 @@
     font-family: $font-family-heading;
     font-size: 18px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
 
     @include respond-to('tablet') {
@@ -182,23 +155,24 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-6;
   box-shadow: $shadow-xs;
-  color: $color-deep-navy;
+  color: $color-ink;
   cursor: pointer;
   transition: transform $transition-fast, box-shadow $transition-fast, background-color $transition-fast;
 
   &:hover {
     background-color: $color-accent-lime;
+    @include on-accent;
     transform: translate(-1px, -1px);
     box-shadow: $shadow-sm;
   }
 
   &:active {
     transform: translate(1px, 1px);
-    box-shadow: 1px 1px 0 $color-deep-navy;
+    box-shadow: 1px 1px 0 $color-shadow;
   }
 }
 
@@ -213,7 +187,7 @@
 .goodbits-cal-weekday {
   font-size: 11px;
   font-weight: 800;
-  color: $color-text-muted;
+  color: $color-ink-muted;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   padding: 4px 0;
@@ -234,21 +208,21 @@
   justify-content: center;
   gap: 3px;
   background-color: $color-canvas;
-  border: 2px solid $color-subtle-border;
+  border: 2px solid $color-line;
   border-radius: $radius-6;
   font-family: $font-family-heading;
   font-size: 14px;
   font-weight: 700;
-  color: $color-deep-navy;
+  color: $color-ink;
   cursor: pointer;
   padding: 0;
   transition: transform $transition-fast, background-color $transition-fast, border-color $transition-fast;
 
   &:hover:not(:disabled) {
-    background-color: $color-white;
-    border-color: $color-deep-navy;
+    background-color: $color-surface;
+    border-color: $color-outline;
     transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 $color-deep-navy;
+    box-shadow: 2px 2px 0 $color-shadow;
   }
 
   &--padding {
@@ -259,35 +233,37 @@
   }
 
   &--today {
-    background-color: $color-white;
+    background-color: $color-surface;
     border: 2px solid $color-primary-blue;
     color: $color-primary-blue;
     font-weight: 800;
   }
 
   &--has-entries {
-    background-color: $color-white;
-    border: 2px solid $color-deep-navy;
+    background-color: $color-surface;
+    border: 2px solid $color-outline;
   }
 
   &--selected {
     background-color: $color-primary-blue !important;
-    border: 2px solid $color-deep-navy !important;
-    color: $color-white !important;
+    border: 2px solid $color-outline !important;
+    color: $color-on-fill !important;
     box-shadow: $shadow-xs !important;
     transform: translate(-1px, -1px);
 
     .goodbits-cal-day__number {
-      color: $color-white !important;
+      color: $color-on-fill !important;
     }
 
     .goodbits-cal-day__dot {
       background-color: $color-accent-lime !important;
+      @include on-accent;
     }
 
     .goodbits-cal-day__badge {
       background-color: $color-accent-lime !important;
-      color: $color-deep-navy !important;
+      @include on-accent;
+      color: $color-ink !important;
     }
   }
 
@@ -295,7 +271,7 @@
     cursor: not-allowed;
     background-color: transparent;
     border-style: dashed;
-    color: $color-text-disabled;
+    color: $color-ink-disabled;
   }
 
   &__number {
@@ -313,7 +289,7 @@
     width: 8px;
     height: 8px;
     background-color: $color-primary-blue;
-    border: 1.5px solid $color-deep-navy;
+    border: $border-navy;
     border-radius: 2px;
   }
 
@@ -322,15 +298,15 @@
     font-size: 10px;
     font-weight: 800;
     line-height: 12px;
-    background-color: $color-deep-navy;
-    color: $color-white;
+    background-color: $color-inverse;
+    color: $color-on-fill;
     border-radius: 3px;
   }
 }
 
 /* Date Details Column */
 .goodbits-details-card {
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-card;
   box-shadow: $shadow-sm;
@@ -375,7 +351,7 @@
     font-family: $font-family-heading;
     font-size: 19px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
 
     @include respond-to('tablet') {
@@ -386,7 +362,7 @@
   &__sub {
     font-size: 13px;
     font-weight: 600;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     margin: 0;
   }
 }
@@ -411,7 +387,7 @@
   gap: 12px;
   padding: 48px 0;
   font-weight: 600;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 /* Empty State */
@@ -422,7 +398,7 @@
   text-align: center;
   padding: 40px 20px;
   background-color: $color-canvas;
-  border: 2px dashed $color-deep-navy;
+  border: 2px dashed $color-outline;
   border-radius: $radius-card;
   gap: 10px;
 
@@ -431,11 +407,11 @@
     height: 56px;
     border-radius: $radius-card;
     background-color: $color-accent-lime;
-    border: 2px solid $color-deep-navy;
+    @include on-accent;
+    border: 2px solid $color-outline;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $color-deep-navy;
     box-shadow: $shadow-xs;
     margin-bottom: 6px;
   }
@@ -444,14 +420,14 @@
     font-family: $font-family-heading;
     font-size: 17px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
   }
 
   &__desc {
     font-size: 13.5px;
     font-weight: 500;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     max-width: 420px;
     line-height: 1.45;
     margin: 0;
@@ -474,7 +450,7 @@
 }
 
 .goodbits-entry-card {
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-6;
   box-shadow: $shadow-xs;
@@ -509,7 +485,7 @@
     font-weight: 800;
     letter-spacing: 0;
     text-transform: none;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     line-height: 1.3;
     overflow-wrap: anywhere;
@@ -526,7 +502,7 @@
   &__time {
     font-size: 12px;
     font-weight: 500;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__actions {
@@ -543,7 +519,7 @@
   &__text {
     font-size: 14.5px;
     line-height: 1.55;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -604,56 +580,6 @@
   }
 }
 
-.goodbits-date-field {
-  &__trigger {
-    display: flex;
-    align-items: stretch;
-    width: 100%;
-    height: 50px;
-    padding: 0;
-    overflow: hidden;
-    background-color: $color-white;
-    border: $border-navy;
-    border-radius: $radius-input;
-    box-shadow: $shadow-xs;
-    color: $color-deep-navy;
-    cursor: pointer;
-    text-align: left;
-    transition: transform $transition-fast, box-shadow $transition-fast;
-
-    > svg {
-      align-self: center;
-      flex-shrink: 0;
-      margin-right: 14px;
-    }
-
-    &:hover:not(:disabled) {
-      transform: translate(-1px, -1px);
-      box-shadow: $shadow-sm;
-    }
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-
-    &:disabled {
-      background-color: $color-subtle-border;
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-  }
-
-  &__value {
-    flex: 1;
-    align-self: center;
-    min-width: 0;
-    padding: 0 14px;
-    font-family: $font-family-body;
-    font-size: $font-size-16;
-    font-weight: $font-weight-semibold;
-  }
-}
-
 .goodbits-char-counter {
   padding: 6px 12px;
   background-color: $color-canvas;
@@ -661,7 +587,7 @@
   font-size: 12px;
   font-weight: 700;
   text-align: right;
-  color: $color-deep-navy;
+  color: $color-ink;
 
   &--full {
     color: $color-error-red;
@@ -676,7 +602,7 @@
 
 .goodbits-reminder-header {
   background-color: $color-canvas;
-  border-bottom: 2px solid $color-deep-navy;
+  border-bottom: 2px solid $color-outline;
 
   &__title-wrap {
     display: flex;
@@ -689,11 +615,11 @@
     height: 38px;
     border-radius: 6px;
     background-color: $color-accent-lime;
-    border: 1.5px solid $color-deep-navy;
+    @include on-accent;
+    border: $border-navy;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: $color-deep-navy;
     box-shadow: $shadow-xs;
     flex-shrink: 0;
   }
@@ -712,7 +638,7 @@
 }
 
 .goodbits-reminder-card {
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy;
   border-radius: $radius-6;
   box-shadow: $shadow-xs;
@@ -731,14 +657,14 @@
     font-family: $font-family-heading;
     font-size: 16px;
     font-weight: 800;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
   }
 
   &__text {
     font-size: 14px;
     line-height: 1.5;
-    color: $color-deep-navy;
+    color: $color-ink;
     margin: 0;
     white-space: pre-wrap;
   }

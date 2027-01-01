@@ -44,7 +44,7 @@ export function DayProgressCard({ schedule }) {
           >
             {/* Background track: Subtle Border (#DEE0ED) */}
             <circle
-              stroke="#DEE0ED"
+              stroke="var(--color-line)"
               strokeWidth={stroke}
               fill="transparent"
               r={radius}
@@ -53,7 +53,7 @@ export function DayProgressCard({ schedule }) {
             />
             {/* Progress fill: Lime (#E3FF3B) */}
             <circle
-              stroke="#E3FF3B"
+              stroke="var(--color-lime)"
               strokeWidth={stroke}
               strokeDasharray={circumference}
               strokeDashoffset={strokeDashoffset}
@@ -74,7 +74,7 @@ export function DayProgressCard({ schedule }) {
               justifyContent: 'center',
               fontSize: '15px',
               fontWeight: 800,
-              color: '#252943',
+              color: 'var(--color-ink)',
               fontFamily: "'Plus Jakarta Sans', sans-serif"
             }}
           >
@@ -88,7 +88,7 @@ export function DayProgressCard({ schedule }) {
             style={{
               fontSize: '15px',
               fontWeight: 800,
-              color: '#252943',
+              color: 'var(--color-ink)',
               fontFamily: "'Plus Jakarta Sans', sans-serif"
             }}
           >
@@ -108,8 +108,8 @@ export function DayProgressCard({ schedule }) {
               <span
                 className="neo-tag"
                 style={{
-                  backgroundColor: '#DC2626',
-                  color: '#FFFFFF',
+                  backgroundColor: 'var(--color-danger)',
+                  color: 'var(--color-on-fill)',
                   fontSize: '11px',
                   fontWeight: 700
                 }}

@@ -51,7 +51,7 @@
   &__subtitle {
     margin: 8px 0 0;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__actions {
@@ -120,7 +120,7 @@
 
   &--loading {
     height: 280px;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &__link {
@@ -142,7 +142,7 @@
     @include flex-center;
     aspect-ratio: 4 / 3;
     border-bottom: $border-navy;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
 
     img {
       width: 100%;
@@ -159,6 +159,7 @@
     border: $border-navy;
     border-radius: $radius-chip;
     background-color: $color-accent-lime;
+    @include on-accent;
     font-size: $font-size-13;
     font-weight: $font-weight-extrabold;
   }
@@ -184,7 +185,7 @@
   &__meta {
     min-width: 0;
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__actions {
@@ -233,12 +234,13 @@
 
   &--selected {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &__preview {
     align-self: stretch;
     border-right: $border-navy;
-    background-color: $color-white;
+    background-color: $color-surface;
 
     svg {
       display: block;
@@ -279,7 +281,7 @@
     padding: 4px 16px 0;
     font-size: $font-size-14;
     line-height: 1.45;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__actions {
@@ -338,19 +340,7 @@
   }
 }
 
-%note-field {
-  .form-textarea {
-    border: $border-navy;
-    border-radius: $radius-input;
-
-    &:focus-visible {
-      @include focus-ring;
-    }
-  }
-}
-
 .memory-fields {
-  @extend %note-field;
   display: grid;
   gap: 16px;
 
@@ -366,83 +356,6 @@
 }
 
 // --- Travel date ---
-.travel-date {
-  position: relative;
-
-  &__control {
-    display: flex;
-    overflow: hidden;
-    border: $border-navy;
-    border-radius: $radius-input;
-    background-color: $color-white;
-    box-shadow: $shadow-xs;
-
-    &:focus-within {
-      @include focus-ring;
-    }
-
-    &--error {
-      border-color: $color-error-red;
-    }
-  }
-
-  &__trigger {
-    display: flex;
-    flex: 1;
-    align-items: stretch;
-    justify-content: flex-start;
-    min-width: 0;
-    height: 48px;
-    text-align: left;
-    cursor: pointer;
-
-    &:focus-visible {
-      outline: none; // the whole field has the ring
-    }
-
-    &:disabled {
-      background-color: $color-subtle-border;
-      cursor: not-allowed;
-    }
-  }
-
-  &__value {
-    align-self: center;
-    padding: 0 14px;
-    font-size: $font-size-16;
-    @include truncate;
-
-    &--empty {
-      font-size: $font-size-14;
-      color: $color-text-muted;
-    }
-  }
-
-  &__clear {
-    @include flex-center;
-    flex-shrink: 0;
-    width: 48px;
-    border-left: $border-navy;
-    cursor: pointer;
-
-    &:hover,
-    &:focus-visible {
-      outline: none;
-      background-color: $color-accent-lime;
-    }
-  }
-
-  &__popover {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 0;
-    z-index: 20;
-    width: 100%;
-    min-width: 280px;
-    max-width: 360px;
-    scroll-margin: 16px 0 96px; // clear of the navigation at the bottom of a phone
-  }
-}
 
 %calendar-button {
   @include flex-center;
@@ -454,115 +367,11 @@
   cursor: pointer;
 
   &:hover:not(:disabled) {
-    border-color: $color-deep-navy;
+    border-color: $color-outline;
   }
 
   &:focus-visible {
     @include focus-ring;
-  }
-}
-
-.travel-calendar {
-  padding: 12px;
-  @include neo-card($shadow: $shadow-md);
-
-  &__header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  &__arrow {
-    @extend %calendar-button;
-    flex-shrink: 0;
-    width: 44px;
-    border-color: $color-deep-navy;
-
-    &:hover:not(:disabled) {
-      background-color: $color-accent-lime;
-    }
-
-    &:disabled {
-      opacity: 0.35;
-      cursor: default;
-    }
-  }
-
-  &__titles {
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-    font-family: $font-family-heading;
-  }
-
-  &__title,
-  &__range {
-    @extend %calendar-button;
-    gap: 4px;
-    padding: 0 8px;
-    font-size: $font-size-16;
-    font-weight: $font-weight-extrabold;
-  }
-
-  &__range:hover:not(:disabled) {
-    border-color: transparent;
-    cursor: default;
-  }
-
-  &__week,
-  &__days {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 2px;
-  }
-
-  &__week {
-    margin: 10px 0 4px;
-    font-size: $font-size-12;
-    font-weight: $font-weight-bold;
-    color: $color-text-muted;
-    text-align: center;
-  }
-
-  &__day {
-    @extend %calendar-button;
-    font-size: $font-size-14;
-    font-variant-numeric: tabular-nums;
-  }
-
-  &__options {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 12px;
-  }
-
-  &__option {
-    @extend %calendar-button;
-    min-height: 52px;
-    border-color: $color-subtle-border;
-    font-size: $font-size-14;
-  }
-
-  &__day--today,
-  &__option--today {
-    background-color: $color-accent-lime;
-  }
-
-  &__day--selected,
-  &__option--selected {
-    border-color: $color-deep-navy;
-    background-color: $color-primary-blue;
-    color: $color-white;
-  }
-
-  &__footer {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 10px;
-    padding-top: 10px;
-    border-top: $border-subtle;
   }
 }
 
@@ -592,6 +401,7 @@
     border: $border-navy;
     border-radius: $radius-6;
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &__text {
@@ -605,7 +415,7 @@
 
   &__part {
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     font-variant-numeric: tabular-nums;
   }
 }
@@ -655,7 +465,6 @@
       flex: 1;
       min-width: 0;
       height: 28px;
-      accent-color: $color-primary-blue;
       cursor: pointer;
     }
   }
@@ -703,6 +512,7 @@
     &--selected,
     &--selected:hover {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     input {
@@ -752,7 +562,7 @@
     span {
       flex: 1;
       min-width: 0;
-      background-color: rgba($color-deep-navy, 0.28);
+      background-color: alpha($color-ink, 28%);
 
       &.is-in-part {
         background-color: $color-primary-blue;
@@ -764,8 +574,8 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    border-top: 4px solid $color-deep-navy;
-    border-bottom: 4px solid $color-deep-navy;
+    border-top: 4px solid $color-outline;
+    border-bottom: 4px solid $color-outline;
     cursor: grab;
 
     &:active {
@@ -787,7 +597,7 @@
     top: 0;
     bottom: 0;
     width: $handle;
-    background-color: $color-deep-navy;
+    background-color: $color-inverse;
     cursor: ew-resize;
 
     // The grip
@@ -855,7 +665,6 @@
     flex-shrink: 0;
     width: 20px;
     height: 20px;
-    accent-color: $color-primary-blue;
   }
 }
 
@@ -867,7 +676,7 @@
   padding: 32px 16px;
   border: $border-navy-dashed;
   border-radius: $radius-card;
-  background-color: $color-white;
+  background-color: $color-surface;
   text-align: center;
 
   &--compact {
@@ -879,6 +688,7 @@
 
   &--over {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--error {
@@ -887,7 +697,7 @@
 
   &__hint {
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -910,7 +720,7 @@
   border: $border-navy;
   border-radius: $radius-4;
   background-color: $color-accent-lime;
-  color: $color-deep-navy;
+  @include on-accent;
   font-size: $font-size-12;
   font-weight: $font-weight-extrabold;
 
@@ -929,7 +739,7 @@
     top: 6px;
     right: 6px;
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 }
 
@@ -956,10 +766,10 @@
   appearance: none;
   border: $border-navy;
   border-radius: $radius-4;
-  background-color: $color-subtle-border;
+  background-color: $color-fill;
 
   &::-webkit-progress-bar {
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
   }
 
   &::-webkit-progress-value {
@@ -1002,7 +812,7 @@
     aspect-ratio: 1;
     border: $border-navy;
     border-radius: $radius-6;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
 
     img,
     video {
@@ -1013,7 +823,7 @@
   }
 
   &--failed &__preview {
-    border: $border-width-thick solid $color-error-red;
+    border: 3px solid $color-error-red;
   }
 
   &__remove {
@@ -1029,7 +839,7 @@
       padding: 4px;
       border: $border-navy;
       border-radius: $radius-4;
-      background-color: $color-white;
+      background-color: $color-surface;
     }
 
     &:focus-visible {
@@ -1045,7 +855,7 @@
 
   &__name {
     margin-top: 6px;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     @include truncate;
   }
 
@@ -1082,6 +892,7 @@
 
   &--dragged {
     background-color: $color-accent-lime;
+    @include on-accent;
     box-shadow: $shadow-lg;
   }
 
@@ -1091,7 +902,7 @@
     width: 100%;
     aspect-ratio: 1;
     border-bottom: $border-navy;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
 
     img {
       width: 100%;
@@ -1124,7 +935,7 @@
 
     &:disabled {
       cursor: default;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     &:focus-visible {
@@ -1146,6 +957,7 @@
 
     &:hover {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     &:focus-visible {
@@ -1156,8 +968,6 @@
 }
 
 .media-details {
-  @extend %note-field;
-
   &__content {
     display: flex;
     flex-direction: column;
@@ -1197,7 +1007,7 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background-color: $color-white;
+  background-color: $color-surface;
 
   &--list {
     overflow-y: auto;
@@ -1218,9 +1028,15 @@
     inset: 0;
   }
 
+  // A drawn gallery looks the same in both themes, so the icons on it follow the scene and not the theme
+  &--scene {
+    --icon: #{$palette-navy};
+    --icon-edge: #{$palette-white};
+  }
+
   &--dark {
-    --icon: #{$color-white};
-    --icon-edge: #{rgba($color-deep-navy, 0.9)};
+    --icon: #{$palette-white};
+    --icon-edge: #{alpha($palette-navy, 90%)};
   }
 }
 
@@ -1235,7 +1051,7 @@
   display: flex;
   justify-content: space-between;
   padding: 8px;
-  color: var(--icon, #{$color-deep-navy});
+  color: var(--icon, $color-ink);
   pointer-events: none; // the gallery behind the empty part can still be dragged
 
   &__group {
@@ -1252,7 +1068,7 @@
     color: inherit;
     cursor: pointer;
     pointer-events: auto;
-    filter: drop-shadow(0 0 1px var(--icon-edge, #{$color-white})) drop-shadow(0 0 3px var(--icon-edge, #{$color-white}));
+    filter: drop-shadow(0 0 1px var(--icon-edge, $color-surface)) drop-shadow(0 0 3px var(--icon-edge, $color-surface));
 
     &:focus-visible {
       outline: 3px solid currentColor;
@@ -1276,7 +1092,7 @@
     cursor: pointer;
     pointer-events: auto;
     touch-action: none;
-    filter: drop-shadow(0 0 1px var(--icon-edge, #{$color-white})) drop-shadow(0 0 3px var(--icon-edge, #{$color-white}));
+    filter: drop-shadow(0 0 1px var(--icon-edge, $color-surface)) drop-shadow(0 0 3px var(--icon-edge, $color-surface));
 
     @mixin track {
       height: 3px;
@@ -1324,7 +1140,7 @@
   z-index: 5;
   @include flex-center;
   padding: 20px;
-  background-color: rgba($color-deep-navy, 0.5);
+  background-color: $color-overlay;
 
   &__card {
     display: flex;
@@ -1354,7 +1170,7 @@
   padding: 10px 12px 10px 10px;
   border: $border-navy;
   border-radius: $radius-6;
-  background-color: $color-white;
+  background-color: $color-surface;
   box-shadow: $shadow-xs;
 
   &--failed {
@@ -1369,10 +1185,10 @@
     border: $border-navy;
     border-radius: $radius-6;
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
 
     &:hover {
-      background-color: $color-deep-navy;
+      background-color: $color-inverse;
       color: $color-accent-lime;
     }
 
@@ -1417,7 +1233,7 @@
     margin: 6px 0 4px;
     border: $border-navy;
     border-radius: $radius-4;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
 
     &:focus-within {
       @include focus-ring;
@@ -1529,7 +1345,7 @@
 .orbit-gallery {
   &__stage {
     // Two hairlines divide the room, so that a drag can be felt against something that stands still
-    background: linear-gradient(to right, rgba($color-subtle-border, 0.1) 1px, transparent 1px) calc(100% / 3) 0 / calc(100% / 3) 100% repeat-x;
+    background: linear-gradient(to right, alpha($palette-white, 10%) 1px, transparent 1px) calc(100% / 3) 0 / calc(100% / 3) 100% repeat-x;
   }
 
   &__stage--moving .orbit-node {
@@ -1561,7 +1377,7 @@
     width: 8px;
     height: 8px;
     border-radius: $radius-full;
-    background-color: $color-white;
+    background-color: $palette-white;
   }
 
   &__label {
@@ -1572,7 +1388,7 @@
     flex-direction: column;
     width: max-content;
     max-width: 150px;
-    color: $color-white;
+    color: $palette-white;
     font-size: $font-size-12;
     line-height: 1.3;
     text-align: center;
@@ -1589,7 +1405,7 @@
     }
 
     span {
-      color: $color-text-on-dark-muted;
+      color: alpha($palette-white, 75%);
     }
   }
 }
@@ -1627,7 +1443,7 @@
     gap: 3px;
     padding: 2px 5px;
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
     font-size: 9px;
     font-weight: $font-weight-extrabold;
     line-height: 1.2;
@@ -1640,7 +1456,7 @@
     @include flex-center;
     padding: 4px;
     background-color: $color-canvas;
-    color: $color-deep-navy;
+    color: $color-ink;
     font-size: 10px;
     font-weight: $font-weight-semibold;
     line-height: 1.3;
@@ -1668,7 +1484,7 @@
     padding: 12px 14px;
     border: $border-navy;
     border-radius: $radius-card;
-    background-color: $color-white;
+    background-color: $color-surface;
     font-size: $font-size-14;
   }
 
@@ -1693,7 +1509,7 @@
     display: block;
     width: 100%;
     border: $border-navy;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
     box-shadow: $shadow-md;
 
     img {
@@ -1727,7 +1543,7 @@
   overflow: hidden;
 
   &--plain {
-    background-color: $color-white;
+    background-color: $color-surface;
   }
 
   &__area {
@@ -1761,7 +1577,7 @@
   }
 
   &__video {
-    background-color: $color-deep-navy;
+    background-color: $color-inverse;
   }
 
   // On the wall the picture has its own frame
@@ -1776,7 +1592,7 @@
     left: calc(50% - 18px);
     width: 36px;
     height: 36px;
-    border: 4px solid $color-deep-navy;
+    border: 4px solid $color-outline;
     border-right-color: transparent;
     border-radius: $radius-full;
     animation: btn-spin 0.8s linear infinite;
@@ -1805,7 +1621,7 @@
     padding: 18px;
     border: $border-navy;
     border-radius: $radius-card;
-    background-color: $color-white;
+    background-color: $color-surface;
     box-shadow: $shadow-md;
 
     &--hidden {

@@ -18,7 +18,7 @@
   border-radius: $radius-10;
   border: $border-navy;
   background-color: $color-primary-blue;
-  color: $color-white;
+  color: $color-on-fill;
   box-shadow: $shadow-xs;
   flex-shrink: 0;
   overflow: hidden;
@@ -30,7 +30,7 @@
     font-size: $font-size-16;
     font-weight: $font-weight-extrabold;
     line-height: 1;
-    color: $color-white;
+    color: $color-on-fill;
     text-transform: uppercase;
   }
 

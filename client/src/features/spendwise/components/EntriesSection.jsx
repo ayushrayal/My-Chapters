@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Button } from '../../../components/common/Button.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { FilterBar } from '../../../components/common/FilterControl/FilterBar.jsx';
 import { FilterSelect } from '../../../components/common/FilterControl/FilterSelect.jsx';
-import { Input } from '../../../components/common/Input.jsx';
 import { SectionHeader } from '../../../components/common/SectionHeader.jsx';
 import { WindowCard } from '../../../components/common/WindowCard.jsx';
 import { addDaysToDateString } from '../../../utils/date-utils.js';
@@ -119,21 +119,19 @@ export function EntriesSection({ kind, today }) {
       </FilterBar>
       {period === 'custom' && (
         <div className="spend-dates">
-          <Input
+          <DateField
             label="From"
-            name="startDate"
-            type="date"
-            max={today}
+            min="2000-01-01"
+            max={custom.endDate || today}
             value={custom.startDate}
-            onChange={(event) => setCustom({ ...custom, startDate: event.target.value })}
+            onChange={(startDate) => setCustom({ ...custom, startDate })}
           />
-          <Input
+          <DateField
             label="To"
-            name="endDate"
-            type="date"
+            min={custom.startDate || '2000-01-01'}
             max={today}
             value={custom.endDate}
-            onChange={(event) => setCustom({ ...custom, endDate: event.target.value })}
+            onChange={(endDate) => setCustom({ ...custom, endDate })}
             error={customError}
           />
         </div>

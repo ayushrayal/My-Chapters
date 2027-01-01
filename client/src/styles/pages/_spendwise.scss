@@ -25,7 +25,7 @@
     font-size: 26px;
     font-weight: $font-weight-extrabold;
     line-height: 1.2;
-    color: $color-deep-navy;
+    color: $color-ink;
 
     @include respond-to('tablet') {
       font-size: 32px;
@@ -35,7 +35,7 @@
   &__subtitle {
     margin: 8px 0 0;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -65,7 +65,7 @@
     border-radius: $radius-6;
     font-size: $font-size-13;
     font-weight: $font-weight-extrabold;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     text-decoration: none;
     white-space: nowrap;
 
@@ -80,8 +80,8 @@
     }
 
     &:hover {
-      color: $color-deep-navy;
-      background-color: $color-white;
+      color: $color-ink;
+      background-color: $color-surface;
     }
 
     &:focus-visible {
@@ -90,8 +90,8 @@
 
     &--active,
     &--active:hover {
-      color: $color-deep-navy;
       background-color: $color-accent-lime;
+      @include on-accent;
       border: $border-navy;
       box-shadow: $shadow-xs;
     }
@@ -130,7 +130,7 @@
   &__subtitle {
     margin: 4px 0 0;
     font-size: $font-size-14;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__actions {
@@ -188,10 +188,12 @@
 
   &--balance {
     background-color: $color-accent-lime;
+    @include on-accent;
     border-top: $border-navy;
 
     .neo-stat-card__icon {
-      background-color: $color-white;
+      background-color: $color-surface;
+      @include on-surface;
     }
   }
 
@@ -200,7 +202,7 @@
   }
 
   &--negative.spend-stat--balance {
-    background-color: $color-white;
+    background-color: $color-surface;
     border-top: 6px solid $color-error-red;
   }
 
@@ -270,7 +272,7 @@
 
 .spend-prompt {
   padding: 12px 16px;
-  background-color: $color-white;
+  background-color: $color-surface;
   border: $border-navy-dashed;
   border-radius: $radius-card;
   font-weight: $font-weight-semibold;
@@ -281,23 +283,23 @@
   align-items: center;
   gap: 8px;
   font-size: $font-size-14;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 
   svg {
     flex-shrink: 0;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 
   strong {
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
 .spend-period__text {
   font-size: $font-size-14;
   font-weight: $font-weight-semibold;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 // --- Record rows ---
@@ -338,6 +340,7 @@
 
     &--in {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
@@ -361,7 +364,7 @@
 
   &__detail {
     font-size: $font-size-12;
-    color: $color-text-muted;
+    color: $color-ink-muted;
     overflow-wrap: anywhere;
   }
 
@@ -415,7 +418,7 @@
 .spend-empty-text {
   margin: 0;
   font-size: $font-size-14;
-  color: $color-text-muted;
+  color: $color-ink-muted;
 }
 
 .spend-more {
@@ -436,7 +439,7 @@
   }
 
   dt {
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   dd {
@@ -456,7 +459,7 @@
     padding-top: 6px;
     font-size: $font-size-16;
     font-weight: $font-weight-extrabold;
-    color: $color-deep-navy;
+    color: $color-ink;
   }
 }
 
@@ -492,7 +495,7 @@
 
   &__text {
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 }
 
@@ -509,7 +512,7 @@
 
   &__label {
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   &__balance {
@@ -545,25 +548,27 @@
   white-space: nowrap;
 
   &--plain {
-    background-color: $color-white;
+    background-color: $color-surface;
   }
 
   &--lime {
     background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--success {
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
   }
 
   &--amber {
-    background-color: $color-warning-amber;
+    background-color: $color-accent-lime;
+    @include on-accent;
   }
 
   &--danger {
     background-color: $color-error-red;
-    color: $color-white;
+    color: $color-on-fill;
   }
 }
 
@@ -604,7 +609,7 @@
   &__foot {
     flex-wrap: wrap;
     font-size: $font-size-13;
-    color: $color-text-muted;
+    color: $color-ink-muted;
   }
 
   .spend-progress {
@@ -618,13 +623,13 @@
     top: 0;
     right: 0;
     bottom: 0;
-    border-left: 3px solid $color-deep-navy;
-    background: repeating-linear-gradient(45deg, $color-error-red 0 4px, $color-error-active 4px 8px);
+    border-left: 3px solid $color-outline;
+    background: repeating-linear-gradient(45deg, $color-error-red 0 4px, color-mix(in srgb, $color-error-red 70%, $palette-navy) 4px 8px);
   }
 
   &--warning .spend-progress__fill,
   &--full .spend-progress__fill {
-    background-color: $color-warning-amber;
+    background-color: $color-accent-lime;
   }
 
   &--over {
@@ -671,7 +676,7 @@
 
     dt {
       font-size: $font-size-13;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
 
     dd {
@@ -745,12 +750,12 @@
     border-radius: $radius-6;
     font: inherit;
     font-size: $font-size-14;
-    color: $color-deep-navy;
+    color: $color-ink;
     text-align: left;
 
     &--selected {
       background-color: $color-canvas;
-      border-color: $color-deep-navy;
+      border-color: $color-outline;
     }
   }
 
@@ -780,7 +785,7 @@
       min-width: 32px;
       font-size: $font-size-12;
       font-weight: $font-weight-medium;
-      color: $color-text-muted;
+      color: $color-ink-muted;
       text-align: right;
     }
   }
@@ -788,7 +793,7 @@
   &__track {
     grid-column: 1 / -1;
     height: 10px;
-    background-color: $color-subtle-border;
+    background-color: $color-fill;
     border-radius: 2px;
     overflow: hidden;
   }
@@ -817,25 +822,28 @@
     border: none;
     border-radius: $radius-6;
     font: inherit;
-    color: $color-deep-navy;
+    color: $color-ink;
     cursor: pointer;
 
     &:hover .spend-chart__bar {
       background-color: $color-secondary-blue;
+      @include on-accent;
     }
 
     &:focus-visible {
-      outline: 3px solid $color-deep-navy;
+      outline: 3px solid $color-outline;
       outline-offset: -3px;
     }
 
     &--selected .spend-chart__bar,
     &--selected:hover .spend-chart__bar {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
 
     &--selected .spend-chart__month {
       background-color: $color-accent-lime;
+      @include on-accent;
       border-radius: 0 0 $radius-6 $radius-6;
     }
   }
@@ -882,7 +890,7 @@
       display: block;
       font-size: 11px;
       font-weight: $font-weight-medium;
-      color: $color-text-muted;
+      color: $color-ink-muted;
     }
   }
 }
@@ -893,22 +901,9 @@
   flex-direction: column;
   gap: 16px;
 
-  &__pair {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
   .alert p,
   .form-hint {
     margin: 0;
-  }
-
-  .form-textarea {
-    border: $border-navy;
-    border-radius: $radius-input;
-    background-color: $color-white;
-    box-shadow: $shadow-xs;
   }
 }
 
@@ -946,12 +941,6 @@
   gap: 8px;
   margin-top: 10px;
   font-weight: $font-weight-bold;
-
-  input {
-    width: 18px;
-    height: 18px;
-    accent-color: $color-deep-navy;
-  }
 }
 
 .spend-link-btn {

@@ -1,137 +1,65 @@
 // ==============================================================================
-// MY CHAPTERS — NEO-BRUTALIST DESIGN SYSTEM SCSS VARIABLES
-// Thick outlines, hard offset shadows, flat bold fills, high-contrast typography.
+// MY CHAPTERS — SASS VARIABLES
+// Colours are names for the tokens in tokens.css, so every style follows the theme.
+// Pick one by its job (text, outline, surface), not by how it looks in one theme.
 // ==============================================================================
 
-// 1. Core Brand Colors (STRICT PALETTE ONLY)
-$color-white: #FFFFFF;
-$color-canvas: #F5F7FB;
-$color-bg-page: #F5F7FB;
-$color-surface-secondary: #F5F7FB;
-$color-bg-app: #F5F7FB;
+// A colour at part of its strength, for tints. Sass cannot calculate with a token.
+@function alpha($color, $percent) {
+  @return color-mix(in srgb, $color $percent, transparent);
+}
 
-$color-primary-blue: #3A4EFB;
-$color-primary-gradient: #3A4EFB; // Flat fill: no gradients
-$gradient-primary: #3A4EFB;
+// 1. Surfaces
+$color-bg-page: var(--color-bg-page);
+$color-surface: var(--color-surface);
+$color-canvas: var(--color-canvas);
+$color-fill: var(--color-fill);
 
-$color-secondary-blue: #33A4FA;
-$color-fresh-green: #168B68;
-$color-deep-navy: #252943;
-$color-ink-dark: #252943;
+// 2. Text
+$color-ink: var(--color-ink);
+$color-ink-muted: var(--color-ink-muted);
+$color-ink-subtle: var(--color-ink-subtle);
+$color-ink-disabled: var(--color-ink-disabled);
+$color-on-fill: var(--color-on-fill); // on Primary, Success, Danger and Inverse
+$color-on-fill-muted: alpha($color-on-fill, 80%);
 
-$color-subtle-border: #DEE0ED;
-$color-soft-surface: #DEE0ED;
-$color-soft-lavender: #DEE0ED;
+// 3. Lines and shadows
+$color-outline: var(--color-outline);
+$color-line: var(--color-line);
+$color-shadow: var(--color-shadow);
 
-$color-accent-lime: #E3FF3B;
-$color-lime-accent: #E3FF3B;
-$color-lime: #E3FF3B;
-$color-error-red: #DC2626;
+// 4. Brand and states
+$color-primary-blue: var(--color-primary);
+$color-secondary-blue: var(--color-secondary);
+$color-fresh-green: var(--color-success);
+$color-error-red: var(--color-danger);
+$color-accent-lime: var(--color-lime);
+$color-on-accent: var(--color-on-accent); // on Lime and Secondary Blue, see the mixin on-accent
+$color-inverse: var(--color-inverse);
+$color-hero: var(--color-hero); // large blue areas, always with white text
 
-// Extended Brand & Compatibility Tints
-$color-surface-tint: #F5F7FB;
-$color-shimmer-base: #DEE0ED;
-$color-shimmer-highlight: #FFFFFF;
-$color-accent-lime-hover: #D5F522;
-$color-lime-hover: #D5F522;
-$color-accent-lime-active: #C6E617;
-$color-lime-active: #C6E617;
-$color-accent-lime-border-dark: #252943;
-$color-lime-border-dark: #252943;
-$color-accent-lime-border-light: #252943;
-$color-lime-border-light: #252943;
-$color-accent-lime-accessible: #E3FF3B;
-$color-lime-accessible: #E3FF3B;
-$color-secondary-blue-dark: #0284C7;
-$color-secondary-blue-deep: #0369A1;
-$color-warning-amber: #D97706;
-$color-warning-amber-dark: #B45309;
-$color-success-hover: #127355;
-$color-success-active: #0E5B43;
-$color-error-hover: #B91C1C;
-$color-error-active: #991B1B;
+// 5. Effects
+$color-overlay: var(--color-overlay);
+$color-dots: var(--color-dots);
 
-// 2. Semantic Surfaces & Backgrounds
-$color-bg-surface: #FFFFFF;
-$color-bg-surface-elevated: #FFFFFF;
-$color-bg-surface-subtle: #F5F7FB;
-$color-bg-surface-hover: #F5F7FB;
+// 6. Borders and outlines (2px standard, 3px hero and modal)
+$border-navy: 2px solid $color-outline;
+$border-navy-thick: 3px solid $color-outline;
+$border-navy-dashed: 2px dashed $color-outline;
+$border-subtle: 2px solid $color-line;
 
-$color-bg-dark: #252943;
-$color-bg-dark-card: #252943;
-$color-bg-dark-subtle: #252943;
-$color-bg-dark-elevated: #252943;
+// 7. Fixed colours for drawn scenes, such as the Memory Book, that look the same in both themes
+$palette-navy: #252943;
+$palette-white: #FFFFFF;
+$palette-sky: #33A4FA;
+$palette-lime: #E3FF3B;
+$palette-red: #DC2626;
 
-// 3. Semantic Typography Colors
-$color-text-primary: #252943;
-$color-text-muted: rgba(37, 41, 67, 0.70);
-$color-text-subtle: rgba(37, 41, 67, 0.50);
-$color-text-disabled: rgba(37, 41, 67, 0.40);
-
-$color-text-on-dark: #FFFFFF;
-$color-text-on-dark-muted: rgba(255, 255, 255, 0.74);
-$color-text-on-dark-subtle: rgba(255, 255, 255, 0.52);
-
-$color-text-accent: #3A4EFB;
-$color-text-success: #168B68;
-$color-text-error: #DC2626;
-$color-text-lime: #252943; // Always Deep Navy on Lime
-
-// 4. Borders & Outlines (2px standard, 3px thick/hero/modal)
-$border-width-standard: 2px;
-$border-width-thick: 3px;
-$border-navy: 2px solid #252943;
-$border-navy-thick: 3px solid #252943;
-$border-navy-dashed: 2px dashed #252943;
-$border-light: 2px solid #252943;
-$border-light-hover: 2px solid #252943;
-$border-dark: 2px solid #252943;
-$border-dark-hover: 2px solid #252943;
-$border-subtle: 2px solid #DEE0ED;
-
-$color-border-light: #252943;
-$color-border-light-hover: #252943;
-$color-border-dark: #252943;
-$color-border-dark-hover: #252943;
-$color-border-focus: #252943;
-$color-border-lime: #252943;
-$color-border-error: #DC2626;
-
-// 5. Interactive & Action States
-$color-action-primary: #3A4EFB;
-$color-action-primary-hover: #3A4EFB;
-$color-action-primary-active: #3A4EFB;
-$color-action-primary-text: #FFFFFF;
-
-$color-action-secondary: #FFFFFF;
-$color-action-secondary-border: #252943;
-$color-action-secondary-hover: #F5F7FB;
-$color-action-secondary-text: #252943;
-
-$color-action-ghost-hover: #DEE0ED;
-
-// 6. Feedback Alerts
-$color-alert-error-bg: #FFFFFF;
-$color-alert-error-border: #252943;
-$color-alert-error-text: #DC2626;
-$color-alert-error-accent: #DC2626;
-
-$color-alert-success-bg: #FFFFFF;
-$color-alert-success-border: #252943;
-$color-alert-success-text: #168B68;
-$color-alert-success-accent: #168B68;
-
-$color-alert-notice-bg: #FFFFFF;
-$color-alert-notice-border: #252943;
-$color-alert-notice-text: #3A4EFB;
-
-// 7. Typography
+// 8. Typography
 $font-family-heading: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 $font-family-body: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 $font-family-base: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-$font-family-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
 
-$font-weight-regular: 400;
 $font-weight-medium: 500;
 $font-weight-semibold: 600;
 $font-weight-bold: 700;
@@ -144,40 +72,22 @@ $font-size-13: 0.8125rem; // 13px
 $font-size-14: 0.875rem;  // 14px
 $font-size-15: 0.9375rem; // 15px
 $font-size-16: 1rem;      // 16px
-$font-size-17: 1.0625rem; // 17px
 $font-size-18: 1.125rem;  // 18px
 $font-size-20: 1.25rem;   // 20px
 $font-size-28: 1.75rem;   // 28px
 $font-size-40: 2.5rem;    // 40px
-$font-size-56: 3.5rem;    // 56px
 
 // Compatibility aliases
-$font-size-2xs: 0.75rem;
 $font-size-xs: 0.75rem;
 $font-size-sm: 0.875rem;
 $font-size-base: 1rem;
-$font-size-lg: 1.125rem;
-$font-size-xl: 1.25rem;
-$font-size-2xl: 1.75rem;
-$font-size-3xl: 2.5rem;
-$font-size-4xl: 3.5rem;
 
 $line-height-tight: 1.15;
 $line-height-snug: 1.3;
 $line-height-normal: 1.5;
 $line-height-relaxed: 1.6;
 
-// 8. Spacing Scale (4px base)
-$space-1: 4px;
-$space-2: 8px;
-$space-3: 12px;
-$space-4: 16px;
-$space-5: 20px;
-$space-6: 24px;
-$space-8: 32px;
-$space-10: 40px;
-$space-12: 48px;
-$space-16: 64px;
+// 9. Spacing Scale (4px base)
 
 $spacing-2xs: 4px;
 $spacing-xs: 8px;
@@ -188,46 +98,35 @@ $spacing-xl: 32px;
 $spacing-2xl: 48px;
 $spacing-3xl: 64px;
 
-// 9. Radii Scale (TIGHT: 6px inputs/chips, 10px cards/modals/buttons)
+// 10. Radii Scale (TIGHT: 6px inputs/chips, 10px cards/modals/buttons)
 $radius-4: 4px;
 $radius-6: 6px;
 $radius-8: 6px;
 $radius-10: 10px;
-$radius-12: 10px;
-$radius-14: 10px;
 $radius-16: 10px;
-$radius-20: 10px;
-$radius-24: 10px;
 
-$radius-xs: 4px;
 $radius-sm: 6px;
 $radius-md: 6px;
 $radius-input: 6px;
 $radius-chip: 6px;
 $radius-button: 10px;
 $radius-card: 10px;
-$radius-lg: 10px;
 $radius-modal: 10px;
-$radius-xl: 10px;
 $radius-pill: 9999px;
 $radius-full: 9999px;
 
-// 10. Hard Offset Shadows (ZERO BLUR, #252943)
-$shadow-xs: 2px 2px 0 #252943;
-$shadow-sm: 3px 3px 0 #252943;
-$shadow-md: 4px 4px 0 #252943;
-$shadow-card: 4px 4px 0 #252943;
-$shadow-lg: 6px 6px 0 #252943;
-$shadow-xl: 6px 6px 0 #252943;
-$shadow-modal: 6px 6px 0 #252943;
-$shadow-float: 4px 4px 0 #252943;
-$shadow-nav: 0 0 0 transparent;
+// 11. Hard offset shadows (zero blur)
+$shadow-xs: 2px 2px 0 $color-shadow;
+$shadow-sm: 3px 3px 0 $color-shadow;
+$shadow-md: 4px 4px 0 $color-shadow;
+$shadow-card: 4px 4px 0 $color-shadow;
+$shadow-lg: 6px 6px 0 $color-shadow;
+$shadow-modal: 6px 6px 0 $color-shadow;
 
-// 11. Transitions (120ms crisp)
+// 12. Transitions (120ms crisp)
 $transition-fast: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
-$transition-normal: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 
-// 12. Responsive Breakpoints
+// 13. Responsive Breakpoints
 $bp-mobile-sm: 360px;
 $bp-mobile: 480px;
 $bp-tablet: 768px;

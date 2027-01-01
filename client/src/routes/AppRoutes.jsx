@@ -33,13 +33,13 @@ function PageFallback() {
 
 function NotFound() {
   return (
-    <div className="auth-layout">
-      <div className="auth-card" style={{ textAlign: 'center' }}>
+    <div className="not-found">
+      <div className="auth-card">
         <h2 className="auth-card__title">404 — Page Not Found</h2>
         <p className="auth-card__subtitle">
           The page you are looking for does not exist in My Chapters.
         </p>
-        <Link to="/dashboard" className="btn btn--primary btn--full" style={{ marginTop: '16px' }}>
+        <Link to="/dashboard" className="btn btn--primary btn--full">
           Return to Dashboard
         </Link>
       </div>

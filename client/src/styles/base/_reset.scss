@@ -13,7 +13,8 @@ html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
-  background-color: $color-canvas;
+  background-color: $color-bg-page;
+  scrollbar-color: $color-outline transparent;
 }
 
 body {
@@ -22,9 +23,9 @@ body {
   font-family: $font-family-body;
   font-size: $font-size-16;
   line-height: $line-height-normal;
-  color: $color-deep-navy;
-  background-color: $color-canvas;
-  background-image: radial-gradient(rgba(37, 41, 67, 0.06) 1px, transparent 1px);
+  color: $color-ink;
+  background-color: $color-bg-page;
+  background-image: radial-gradient($color-dots 1px, transparent 1px);
   background-size: 20px 20px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -107,4 +108,10 @@ input::-ms-clear {
     transform: none !important;
     scroll-behavior: auto !important;
   }
+}
+
+// One colour for every empty field, instead of the browser's grey
+::placeholder {
+  color: $color-ink-subtle;
+  opacity: 1;
 }

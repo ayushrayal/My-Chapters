@@ -73,24 +73,24 @@ export function DiscardWorkoutModal({
 
         <div
           style={{
-            backgroundColor: '#FFF5F5',
-            border: '1px solid #FFE3E3',
-            borderRadius: '12px',
+            backgroundColor: 'color-mix(in srgb, var(--color-danger) 8%, transparent)',
+            border: '2px solid var(--color-danger)',
+            borderRadius: '10px',
             padding: '16px',
             display: 'flex',
             flexDirection: 'column',
             gap: '8px'
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#D32F2F', fontWeight: 800 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--color-danger)', fontWeight: 800 }}>
             <TrashIcon size={18} />
             <span>Are you sure you want to discard this workout?</span>
           </div>
-          <p style={{ margin: 0, fontSize: '13.5px', color: '#252943', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '13.5px', color: 'var(--color-ink)', lineHeight: 1.5 }}>
             This unfinished workout session, including all logged sets, exercise progress, and treadmill records for{' '}
             <strong>{formattedDate}</strong>, will be permanently removed.
           </p>
-          <p style={{ margin: 0, fontSize: '13px', color: 'rgba(37,41,67,0.7)', lineHeight: 1.4 }}>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--color-ink-muted)', lineHeight: 1.4 }}>
             Once discarded, the date will become free so you can start a fresh routine or pick a different template.
           </p>
         </div>

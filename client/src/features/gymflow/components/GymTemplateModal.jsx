@@ -469,7 +469,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
 
         {/* Template Name */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label htmlFor="gym-tpl-name" style={{ fontSize: '13px', fontWeight: 700, color: '#252943' }}>
+          <label htmlFor="gym-tpl-name" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink)' }}>
             Template Name *
           </label>
           <input
@@ -488,7 +488,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
 
         {/* Parent Workout Architecture: Two Mutually Exclusive Options */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <label style={{ fontSize: '13px', fontWeight: 700, color: '#252943' }}>
+          <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink)' }}>
             Workout Structure
           </label>
           <div
@@ -501,17 +501,17 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
             {/* Option A Card */}
             <button
               type="button"
-              className={`neo-radio-card ${parentOption === 'SEPARATE' ? 'neo-radio-card--selected' : ''}`}
+              className={`neo-radio-card ${parentOption === 'SEPARATE' ? 'neo-radio-card--selected on-accent' : ''}`}
               onClick={() => {
                 setParentOption('SEPARATE');
                 setSelectedParentWorkout('');
               }}
               style={{
-                border: '2px solid #252943',
-                borderRadius: '8px',
+                border: '2px solid var(--color-outline)',
+                borderRadius: '6px',
                 padding: '12px 14px',
-                backgroundColor: parentOption === 'SEPARATE' ? '#E3FF3B' : '#FFFFFF',
-                boxShadow: parentOption === 'SEPARATE' ? '2px 2px 0px #252943' : 'none',
+                backgroundColor: parentOption === 'SEPARATE' ? 'var(--color-lime)' : 'var(--color-surface)',
+                boxShadow: parentOption === 'SEPARATE' ? '2px 2px 0px var(--color-shadow)' : 'none',
                 cursor: 'pointer',
                 textAlign: 'left',
                 display: 'flex',
@@ -521,7 +521,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
               aria-pressed={parentOption === 'SEPARATE'}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                <span style={{ fontSize: '14px', fontWeight: 800, color: '#252943' }}>
+                <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-ink)' }}>
                   Create a Separate Workout
                 </span>
                 <span
@@ -529,13 +529,13 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                     width: '16px',
                     height: '16px',
                     borderRadius: '50%',
-                    border: '2px solid #252943',
-                    backgroundColor: parentOption === 'SEPARATE' ? '#252943' : '#FFFFFF',
+                    border: '2px solid var(--color-outline)',
+                    backgroundColor: parentOption === 'SEPARATE' ? 'var(--color-inverse)' : 'var(--color-surface)',
                     display: 'inline-block'
                   }}
                 />
               </div>
-              <span style={{ fontSize: '11px', color: '#252943', opacity: 0.85, fontWeight: 500 }}>
+              <span style={{ fontSize: '11px', color: 'var(--color-ink)', opacity: 0.85, fontWeight: 500 }}>
                 Independent parent routine with its own variations
               </span>
             </button>
@@ -543,7 +543,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
             {/* Option B Card */}
             <button
               type="button"
-              className={`neo-radio-card ${parentOption === 'EXISTING' ? 'neo-radio-card--selected' : ''}`}
+              className={`neo-radio-card ${parentOption === 'EXISTING' ? 'neo-radio-card--selected on-accent' : ''}`}
               onClick={() => {
                 setParentOption('EXISTING');
                 if (!selectedParentWorkout && availableParents.length > 0) {
@@ -551,11 +551,11 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                 }
               }}
               style={{
-                border: '2px solid #252943',
-                borderRadius: '8px',
+                border: '2px solid var(--color-outline)',
+                borderRadius: '6px',
                 padding: '12px 14px',
-                backgroundColor: parentOption === 'EXISTING' ? '#E3FF3B' : '#FFFFFF',
-                boxShadow: parentOption === 'EXISTING' ? '2px 2px 0px #252943' : 'none',
+                backgroundColor: parentOption === 'EXISTING' ? 'var(--color-lime)' : 'var(--color-surface)',
+                boxShadow: parentOption === 'EXISTING' ? '2px 2px 0px var(--color-shadow)' : 'none',
                 cursor: 'pointer',
                 textAlign: 'left',
                 display: 'flex',
@@ -565,7 +565,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
               aria-pressed={parentOption === 'EXISTING'}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
-                <span style={{ fontSize: '14px', fontWeight: 800, color: '#252943' }}>
+                <span style={{ fontSize: '14px', fontWeight: 800, color: 'var(--color-ink)' }}>
                   Add to Existing Parent Workout
                 </span>
                 <span
@@ -573,13 +573,13 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                     width: '16px',
                     height: '16px',
                     borderRadius: '50%',
-                    border: '2px solid #252943',
-                    backgroundColor: parentOption === 'EXISTING' ? '#252943' : '#FFFFFF',
+                    border: '2px solid var(--color-outline)',
+                    backgroundColor: parentOption === 'EXISTING' ? 'var(--color-inverse)' : 'var(--color-surface)',
                     display: 'inline-block'
                   }}
                 />
               </div>
-              <span style={{ fontSize: '11px', color: '#252943', opacity: 0.85, fontWeight: 500 }}>
+              <span style={{ fontSize: '11px', color: 'var(--color-ink)', opacity: 0.85, fontWeight: 500 }}>
                 Variation that shares progression history with parent
               </span>
             </button>
@@ -595,7 +595,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                       display: 'block',
                       fontSize: '12px',
                       fontWeight: 800,
-                      color: '#252943',
+                      color: 'var(--color-ink)',
                       marginBottom: '6px',
                       textTransform: 'uppercase',
                       letterSpacing: '0.04em'
@@ -614,11 +614,11 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
               ) : (
                 <div
                   style={{
-                    border: '1.5px dashed #252943',
-                    borderRadius: '8px',
+                    border: '2px dashed var(--color-outline)',
+                    borderRadius: '6px',
                     padding: '12px',
-                    backgroundColor: '#FFFFFF',
-                    color: '#252943',
+                    backgroundColor: 'var(--color-surface)',
+                    color: 'var(--color-ink)',
                     fontSize: '13px',
                     fontWeight: 600
                   }}
@@ -632,7 +632,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
 
         {/* Template Description */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <label htmlFor="gym-tpl-desc" style={{ fontSize: '13px', fontWeight: 700, color: '#252943' }}>
+          <label htmlFor="gym-tpl-desc" style={{ fontSize: '13px', fontWeight: 700, color: 'var(--color-ink)' }}>
             Description (Optional)
           </label>
           <input
@@ -651,10 +651,10 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
         {/* Body Parts & Exercises Section */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginTop: '6px' }}>
           <div>
-            <h3 style={{ fontSize: '15px', fontWeight: 800, margin: '0 0 4px', color: '#252943' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: 800, margin: '0 0 4px', color: 'var(--color-ink)' }}>
               Body Parts & Exercises
             </h3>
-            <p style={{ fontSize: '13px', color: 'rgba(37,41,67,0.65)', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'var(--color-ink-subtle)', margin: 0 }}>
               Add body parts, rename, reorder, and configure planned sets (1–20) for each exercise.
             </p>
           </div>
@@ -700,9 +700,9 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                 <div
                   key={cid}
                   style={{
-                    backgroundColor: '#F8FAFD',
-                    border: '1px solid #E6E9F2',
-                    borderRadius: '12px',
+                    backgroundColor: 'var(--color-canvas)',
+                    border: '2px solid var(--color-outline)',
+                    borderRadius: '10px',
                     padding: '14px',
                     display: 'flex',
                     flexDirection: 'column',
@@ -724,8 +724,8 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                         style={{
                           fontSize: '12px',
                           fontWeight: 800,
-                          backgroundColor: '#DEE0ED',
-                          color: '#252943',
+                          backgroundColor: 'var(--color-fill)',
+                          color: 'var(--color-ink)',
                           padding: '2px 8px',
                           borderRadius: '6px'
                         }}
@@ -739,8 +739,8 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                           height: '36px',
                           fontSize: '15px',
                           fontWeight: 800,
-                          color: '#252943',
-                          backgroundColor: '#ffffff',
+                          color: 'var(--color-ink)',
+                          backgroundColor: 'var(--color-surface)',
                           flex: 1
                         }}
                         value={bp.name}
@@ -798,10 +798,10 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                           padding: '12px',
                           textAlign: 'center',
                           fontSize: '13px',
-                          color: 'rgba(37,41,67,0.5)',
-                          backgroundColor: '#ffffff',
-                          borderRadius: '8px',
-                          border: '1px dashed #DEE0ED'
+                          color: 'var(--color-ink-subtle)',
+                          backgroundColor: 'var(--color-surface)',
+                          borderRadius: '6px',
+                          border: '2px dashed var(--color-line)'
                         }}
                       >
                         No exercises yet in {bp.name}. Add one below.
@@ -820,9 +820,9 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                               display: 'flex',
                               flexDirection: 'column',
                               gap: '6px',
-                              backgroundColor: '#ffffff',
-                              border: '1px solid #DEE0ED',
-                              borderRadius: '8px',
+                              backgroundColor: 'var(--color-surface)',
+                              border: '2px solid var(--color-outline)',
+                              borderRadius: '6px',
                               padding: '8px 10px'
                             }}
                           >
@@ -870,7 +870,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                                   height: '36px',
                                   fontSize: '14px',
                                   fontWeight: 700,
-                                  color: '#252943'
+                                  color: 'var(--color-ink)'
                                 }}
                                 value={ex.name}
                                 onChange={(e) => handleRenameExercise(bpIdx, exIdx, e.target.value)}
@@ -966,7 +966,7 @@ export function GymTemplateModal({ isOpen, template, onClose, onSave, parentWork
                                   style={{
                                     height: '32px',
                                     fontSize: '12.5px',
-                                    backgroundColor: '#FAFBFC'
+                                    backgroundColor: 'var(--color-canvas)'
                                   }}
                                   placeholder="Form cues, warmup instructions, grip or equipment notes..."
                                   value={ex.notes || ''}

@@ -6,7 +6,7 @@ import { BottomNavigation } from '../../../components/navigation/BottomNavigatio
 import { DesktopNavigation } from '../../../components/navigation/DesktopNavigation.jsx';
 import { ToastProvider } from '../../../context/ToastContext.jsx';
 import { AppRoutes } from '../../../routes/AppRoutes.jsx';
-import { addDaysToDateString, getLocalDateString } from '../../../utils/date-utils.js';
+import { addDaysToDateString, formatDisplayDate, getLocalDateString } from '../../../utils/date-utils.js';
 import * as authHook from '../../auth/hooks/useAuth.js';
 import { spendwiseApi } from '../services/spendwise.api.js';
 import {
@@ -395,8 +395,8 @@ describe('SpendWise expenses', () => {
     const user = open('/expenses');
     await user.click(await screen.findByRole('button', { name: '+ Add Expense' }));
     const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByLabelText(/Date/).value).toBe(today);
-    await waitFor(() => expect(within(dialog).getByLabelText(/Category/).value).toBe('c0'));
+    expect(within(dialog).getByLabelText(/Date/).textContent).toBe(formatDisplayDate(today));
+    await waitFor(() => expect(within(dialog).getByLabelText(/Category/).textContent).toBe('Other'));
 
     await user.click(within(dialog).getByRole('button', { name: 'Add Expense' }));
     expect(within(dialog).getByText('Amount is required')).toBeDefined();
@@ -415,7 +415,7 @@ describe('SpendWise expenses', () => {
     expect(screen.getByText('Budget amount is required')).toBeDefined();
     expect(spendwiseApi.createCategory).not.toHaveBeenCalled();
     await user.type(screen.getByLabelText('New category budget'), '1500{Enter}');
-    await waitFor(() => expect(screen.getByRole('dialog').querySelector('select').value).toBe('c2'));
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /Category/ }).textContent).toBe('Travel'));
     expect(spendwiseApi.createCategory).toHaveBeenCalledWith('expense', { name: 'Travel', budget: 1500 });
   });
 

@@ -3,6 +3,7 @@ import { useAuth } from '../../auth/hooks/useAuth.js';
 import { useToast } from '../../../context/ToastContext.jsx';
 import { WindowCard } from '../../../components/common/WindowCard.jsx';
 import { CalendarIcon, CheckIcon } from '../../../components/common/Icons.jsx';
+import { ThemeSwitch } from '../components/ThemeSwitch.jsx';
 
 function LineIcon({ children }) {
   return (
@@ -130,6 +131,10 @@ export function Profile() {
           />
           <DetailTile label="Member Since" value={memberSince} tone="muted" icon={<CalendarIcon size={20} />} />
         </dl>
+      </WindowCard>
+
+      <WindowCard title="Appearance" headerBg="canvas">
+        <ThemeSwitch />
       </WindowCard>
     </div>
   );

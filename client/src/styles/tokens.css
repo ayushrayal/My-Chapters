@@ -1,159 +1,97 @@
 /**
  * ==============================================================================
- * MY CHAPTERS — MASTER DESIGN TOKENS & SYSTEM SPECIFICATION
- * NEO-BRUTALIST DESIGN SYSTEM
- * Thick outlines, hard offset shadows, flat bold fills, high-contrast typography.
+ * MY CHAPTERS — DESIGN TOKENS
+ * The only place where colours are defined. Every colour is named for its job, and
+ * each theme gives that job a value. Styles use these through the Sass variables in
+ * abstracts/_variables.scss; components use var(--color-...).
+ *
+ * The theme is the data-theme attribute of <html>, set by /theme-init.js before the
+ * first paint and by lib/theme.js afterwards. An element can also carry the
+ * attribute to keep one theme for everything inside it.
  * ==============================================================================
  */
 
-:root {
-  /* --- 1. CORE BRAND PALETTE (STRICT) --- */
-  --color-white: #FFFFFF;
-  --color-bg-white: #FFFFFF;
-  --color-canvas: #F5F7FB;
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* --- Surfaces, from back to front --- */
   --color-bg-page: #F5F7FB;
-  
-  --color-primary-blue: #3A4EFB;
-  --color-primary-solid: #3A4EFB;
-  --color-primary-gradient: #3A4EFB; /* Flat fill: no gradients */
+  --color-surface: #FFFFFF; /* cards, dialogs, inputs, buttons */
+  --color-canvas: #F5F7FB; /* quiet areas inside a card: headers, footers, tiles */
+  --color-fill: #DEE0ED; /* tracks, hover and disabled */
 
-  --color-secondary-blue: #33A4FA;
-  --color-fresh-green: #168B68;
-  --color-deep-navy: #252943;
-  --color-ink-dark: #252943;
-  
-  --color-subtle-border: #DEE0ED;
-  --color-soft-surface: #DEE0ED;
-  
-  --color-accent-lime: #E3FF3B;
-  --color-lime-accent: #E3FF3B;
-  --color-error-red: #DC2626;
+  /* --- Text --- */
+  --theme-ink: #252943;
+  --theme-ink-muted: rgba(37, 41, 67, 0.74);
+  --theme-ink-subtle: rgba(37, 41, 67, 0.7);
+  --theme-ink-disabled: rgba(37, 41, 67, 0.5);
 
-  /* State & Feedback Colors */
-  --color-error: #DC2626;
-  --color-error-bg: #FFFFFF;
-  --color-error-border: #252943;
-  --color-error-subtle: #FEF2F2;
+  /* --- Lines and hard shadows --- */
+  --color-outline: #252943;
+  --color-line: #DEE0ED;
+  --color-shadow: #252943;
 
+  /* --- Brand and states --- */
+  --color-primary: #3A4EFB;
+  --color-secondary: #33A4FA;
   --color-success: #168B68;
-  --color-success-bg: #FFFFFF;
-  --color-success-border: #252943;
-  --color-success-subtle: #ECFDF5;
+  --color-danger: #DC2626;
+  --color-lime: #E3FF3B;
+  --color-inverse: #252943; /* small solid labels, tooltips */
+  --color-on-fill: #FFFFFF; /* text on primary, success, danger and inverse */
+  --color-hero: #3A4EFB; /* large blue areas, always with white text */
 
-  /* Ink / Text Hierarchy */
-  --color-ink-primary: #252943;
-  --color-ink-muted: rgba(37, 41, 67, 0.70);
-  --color-ink-subtle: rgba(37, 41, 67, 0.50);
-  --color-ink-disabled: rgba(37, 41, 67, 0.40);
-  --color-ink-on-dark: #FFFFFF;
-  --color-ink-on-dark-muted: rgba(255, 255, 255, 0.74);
-  --color-accent-lime-text: #252943; /* Always Deep Navy text on Lime */
+  /* --- Effects --- */
+  --color-overlay: rgba(37, 41, 67, 0.5);
+  --color-dots: rgba(37, 41, 67, 0.06);
+  --color-unrecorded: rgba(37, 41, 67, 0.28);
+}
 
-  /* Surfaces */
-  --color-surface-card: #FFFFFF;
-  --color-surface-hover: #F5F7FB;
-  --color-surface-subtle: #F5F7FB;
-  --color-border-subtle: #DEE0ED;
+[data-theme='dark'] {
+  color-scheme: dark;
 
-  /* --- 2. NEO-BRUTALIST BORDERS & OUTLINES --- */
-  --border-width-standard: 2px;
-  --border-width-thick: 3px;
-  --border-color: #252943;
-  --border-standard: 2px solid #252943;
-  --border-thick: 3px solid #252943;
-  --border-dashed: 2px dashed #252943;
-  --border-muted: 2px solid #DEE0ED;
+  --color-bg-page: #101218;
+  --color-surface: #222738;
+  --color-canvas: #191D29;
+  --color-fill: #343B50;
 
-  /* --- 3. HARD OFFSET SHADOWS (ZERO BLUR) --- */
-  --shadow-none: 0 0 0 transparent;
-  --shadow-xs: 2px 2px 0 #252943;
-  --shadow-sm: 3px 3px 0 #252943;
-  --shadow-md: 4px 4px 0 #252943;
-  --shadow-lg: 6px 6px 0 #252943;
-  --shadow-card: 4px 4px 0 #252943;
-  --shadow-modal: 6px 6px 0 #252943;
-  --shadow-float: 4px 4px 0 #252943;
-  --shadow-nav: 0 0 0 transparent; /* Nav uses 3px border instead of shadow */
+  --theme-ink: #F5F7FB;
+  --theme-ink-muted: #B3BACB;
+  --theme-ink-subtle: #A8B0C2;
+  --theme-ink-disabled: #7A839A;
 
-  /* Mobile Hard Shadows */
-  --shadow-mobile-sm: 2px 2px 0 #252943;
-  --shadow-mobile-md: 3px 3px 0 #252943;
-  --shadow-mobile-lg: 4px 4px 0 #252943;
+  /* Light outlines keep the drawn look; the shadow is the same slab, further back */
+  --color-outline: #6B7694;
+  --color-line: #41495D;
+  --color-shadow: #41495D;
 
-  /* --- 4. RADIUS SCALE (TIGHT: 6px inputs/chips, 10px cards/modals/buttons) --- */
-  --radius-xs: 4px;
-  --radius-6: 6px;
-  --radius-8: 6px;
-  --radius-10: 10px;
-  --radius-12: 10px;
-  --radius-14: 10px;
-  --radius-16: 10px;
-  --radius-20: 10px;
-  --radius-24: 10px;
-  
-  --radius-input: 6px;
-  --radius-chip: 6px;
-  --radius-badge: 6px;
-  --radius-button: 10px;
-  --radius-card: 10px;
-  --radius-modal: 10px;
-  
-  /* Pill / Fully round strictly for user avatars and status dots */
-  --radius-pill: 9999px;
-  --radius-full: 9999px;
+  /* Brighter, so they carry dark text */
+  --color-primary: #7C8CFF;
+  --color-secondary: #55B8FF;
+  --color-success: #38B987;
+  --color-danger: #FF6262;
+  --color-lime: #E3FF3B;
+  --color-inverse: #D5DAE8;
+  --color-on-fill: #101218;
+  --color-hero: #3344C4; /* deeper than primary: a large bright area would glare */
 
-  /* --- 5. TYPOGRAPHY --- */
-  --font-heading: 'Plus Jakarta Sans', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-body: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --color-overlay: rgba(6, 7, 11, 0.72);
+  --color-dots: rgba(168, 176, 194, 0.08);
+  --color-unrecorded: #5A6379;
+}
 
-  /* Type Scale */
-  --font-size-11: 0.6875rem;
-  --font-size-12: 0.75rem;   /* 12px - tags, labels, badges */
-  --font-size-13: 0.8125rem;
-  --font-size-14: 0.875rem;  /* 14px - body small, buttons, inputs */
-  --font-size-15: 0.9375rem;
-  --font-size-16: 1rem;      /* 16px - body regular, card titles, mobile inputs */
-  --font-size-18: 1.125rem;
-  --font-size-20: 1.25rem;   /* 20px - section headings, card hero */
-  --font-size-28: 1.75rem;   /* 28px - page headings, modal titles */
-  --font-size-40: 2.5rem;    /* 40px - hero stats, display numbers */
-  --font-size-56: 3.5rem;    /* 56px - jumbo hero banners */
-
-  --font-weight-regular: 400;
-  --font-weight-medium: 500;
-  --font-weight-semibold: 600;
-  --font-weight-bold: 700;
-  --font-weight-extrabold: 800;
-
-  --line-height-tight: 1.15;
-  --line-height-snug: 1.3;
-  --line-height-normal: 1.5;
-  --line-height-relaxed: 1.6;
-
-  /* --- 6. SPACING SCALE (4px base) --- */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
-  --space-16: 64px;
-
-  /* --- 7. TRANSITION TIMING (Crisp 120ms) --- */
-  --transition-fast: 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
-  --transition-normal: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* --- 8. FOCUS RING (3px Lime outline + 2px Navy offset ring) --- */
-  --focus-ring-color: #E3FF3B;
-  --focus-ring-navy: #252943;
-  --focus-ring: 0 0 0 2px #252943, 0 0 0 5px #E3FF3B;
-
-  /* --- 9. CANVAS DOT-GRID PATTERN --- */
-  --dot-grid-pattern: radial-gradient(#252943 1px, transparent 1px);
-  --dot-grid-size: 20px 20px;
-  --dot-grid-opacity: 0.06;
+/**
+ * Text follows its background. Lime and Secondary Blue are bright in both themes, so everything on
+ * them is navy (mixin `on-accent`), and a surface inside them goes back to the theme's own text
+ * (mixin `on-surface`).
+ */
+:root,
+[data-theme] {
+  --color-on-accent: #252943;
+  --color-ink: var(--theme-ink);
+  --color-ink-muted: var(--theme-ink-muted);
+  --color-ink-subtle: var(--theme-ink-subtle);
+  --color-ink-disabled: var(--theme-ink-disabled);
+  color: var(--color-ink);
 }

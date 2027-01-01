@@ -272,7 +272,7 @@ Before going live:
 | --- | --- |
 | [API documentation](docs/API_DOCUMENTATION.md) | Authentication endpoints and response format |
 | [Frontend documentation](docs/FRONTEND_DOCUMENTATION.md) | Routing, authentication state and styling |
-| [Design system](docs/DESIGN_SYSTEM.md) | Colours, typography and components |
+| [Design system](docs/DESIGN_SYSTEM.md) | Colours, light and dark theme, typography and components |
 | [Security](docs/SECURITY.md) | Sessions, cookies and request protection |
 | [Testing](docs/TESTING.md) | Authentication tests and Postman guide |
 | [Someday API](docs/SOMEDAY_API.md) | Someday endpoints and rules |

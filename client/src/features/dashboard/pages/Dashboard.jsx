@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/hooks/useAuth.js';
 import { dashboardApi } from '../services/dashboard.api.js';
 import { queryClient } from '../../../lib/queryClient.js';
 import { queryKeys } from '../../../lib/queryKeys.js';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { WindowCard } from '../../../components/common/WindowCard.jsx';
 import { Ticker } from '../../../components/common/Ticker.jsx';
 import { CheckIcon } from '../../../components/common/Icons.jsx';
@@ -124,21 +125,8 @@ export function Dashboard() {
 
         {selectedRange === 'custom' && (
           <div className="dashboard-filter-bar__custom">
-            <input
-              type="date"
-              value={customStartDate}
-              onChange={(e) => setCustomStartDate(e.target.value)}
-              className="dashboard-filter-bar__date"
-              aria-label="Start Date"
-            />
-            <span className="dashboard-filter-bar__to">TO</span>
-            <input
-              type="date"
-              value={customEndDate}
-              onChange={(e) => setCustomEndDate(e.target.value)}
-              className="dashboard-filter-bar__date"
-              aria-label="End Date"
-            />
+            <DateField label="Start date" value={customStartDate} max={customEndDate || undefined} onChange={setCustomStartDate} isClearable={false} />
+            <DateField label="End date" value={customEndDate} min={customStartDate || undefined} onChange={setCustomEndDate} isClearable={false} />
           </div>
         )}
 

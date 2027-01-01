@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DateField, TimeField } from '../../../components/common/DatePicker.jsx';
 import { Input } from '../../../components/common/Input.jsx';
 import { Select } from '../../../components/common/Select.jsx';
 import { useSpendwiseAction } from '../hooks/useSpendwise.js';
@@ -119,27 +120,18 @@ export function PayLoanModal({ loan, today, onClose }) {
             error={errors.amount}
             autoFocus
           />
-          <div className="spend-form__pair">
-            <Input
-              label="Payment date"
-              name="date"
-              type="date"
-              max={today}
-              required
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-              error={errors.date}
-            />
-            <Input
-              label="Payment time"
-              name="time"
-              type="time"
-              required
-              value={time}
-              onChange={(event) => setTime(event.target.value)}
-              error={errors.time}
-            />
-          </div>
+          <DateField
+            label="Payment date"
+            min="2000-01-01"
+            max={today}
+            required
+            isClearable={false}
+            isInline
+            value={date}
+            onChange={setDate}
+            error={errors.date}
+          />
+          <TimeField label="Payment time" value={time} onChange={setTime} error={errors.time} />
           {date && <p className="form-hint">{coverage}</p>}
         </>
       )}

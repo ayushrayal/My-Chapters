@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from './Button.jsx';
 import { CalendarIcon, ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, CloseIcon } from './Icons.jsx';
+import { SelectBox } from './Select.jsx';
 import { addDaysToDateString, formatDisplayDate, getLocalDateString, padZero, parseLocalDate } from '../../utils/date-utils.js';
 
 const YEARS_PER_PAGE = 12;
@@ -213,6 +214,8 @@ export function DateField({
   max,
   placeholder = 'Choose a date',
   error,
+  hint,
+  required = false,
   disabled = false,
   isInline = false,
   isClearable = true,
@@ -252,7 +255,10 @@ export function DateField({
       onBlur={(event) => !isInline && event.relatedTarget && !fieldRef.current.contains(event.relatedTarget) && setIsOpen(false)}
     >
       <label htmlFor={id} className="form-label">
-        {label}
+        <span>
+          {label}
+          {required && <span className="form-label__required" aria-hidden="true">*</span>}
+        </span>
       </label>
       <div className={`date-field__control ${error ? 'date-field__control--error' : ''}`}>
         <button
@@ -262,7 +268,7 @@ export function DateField({
           className="date-field__trigger"
           disabled={disabled}
           aria-expanded={isOpen}
-          aria-describedby={`${id}-value${error ? ` ${id}-error` : ''}`}
+          aria-describedby={`${id}-value${error ? ` ${id}-error` : hint ? ` ${id}-hint` : ''}`}
           onClick={() => setIsOpen(!isOpen)}
         >
           <CalendarIcon size={18} />
@@ -279,6 +285,11 @@ export function DateField({
       {error && (
         <span id={`${id}-error`} className="form-error" role="alert">
           {error}
+        </span>
+      )}
+      {!error && hint && (
+        <span id={`${id}-hint`} className="form-hint">
+          {hint}
         </span>
       )}
       {isOpen && (
@@ -298,14 +309,14 @@ export function DateField({
   );
 }
 
-const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const MINUTES = Array.from({ length: 60 }, (_, minute) => minute);
+const HOURS = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((hour) => ({ value: hour, label: String(hour) }));
+const MINUTES = Array.from({ length: 60 }, (_, minute) => ({ value: minute, label: padZero(minute) }));
 const PERIODS = ['AM', 'PM'];
 
 /** Time of day as hour, minute and AM/PM. `value` is HH:mm on a 24-hour clock. */
 export function TimeField({ label, value, onChange, error }) {
   const id = useId();
-  const [hours, minutes] = value.split(':').map(Number);
+  const [hours, minutes] = (value || '00:00').split(':').map(Number);
   const change = (hour12, minute, period) => onChange(`${padZero((hour12 % 12) + (period === 'PM' ? 12 : 0))}:${padZero(minute)}`);
   const [hour12, period] = [hours % 12 || 12, hours < 12 ? 'AM' : 'PM'];
 
@@ -315,25 +326,9 @@ export function TimeField({ label, value, onChange, error }) {
         {label}
       </span>
       <div className="time-field__controls">
-        <div className="select-wrapper">
-          <select className="form-input form-select" aria-label="Hour" value={hour12} onChange={(event) => change(Number(event.target.value), minutes, period)}>
-            {HOURS.map((hour) => (
-              <option key={hour} value={hour}>
-                {hour}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectBox aria-label="Hour" value={hour12} options={HOURS} onSelect={(hour) => change(hour, minutes, period)} />
         <span aria-hidden="true">:</span>
-        <div className="select-wrapper">
-          <select className="form-input form-select" aria-label="Minute" value={minutes} onChange={(event) => change(hour12, Number(event.target.value), period)}>
-            {MINUTES.map((minute) => (
-              <option key={minute} value={minute}>
-                {padZero(minute)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectBox aria-label="Minute" value={minutes} options={MINUTES} onSelect={(minute) => change(hour12, minute, period)} />
         <div className="time-field__periods">
           {PERIODS.map((item) => (
             <button

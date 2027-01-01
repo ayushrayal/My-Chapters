@@ -10,7 +10,7 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(37, 41, 67, 0.5);
+  background-color: $color-overlay;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,11 +24,7 @@
 }
 
 .modal-container {
-  background-color: $color-white;
-  color: $color-deep-navy;
-  border: $border-navy-thick;
-  border-radius: $radius-modal;
-  box-shadow: $shadow-modal;
+  @include dialog-frame;
   width: 100%;
   max-height: 90vh;
   display: flex;
@@ -50,13 +46,6 @@
 
   @include mobile-only {
     max-height: 85vh;
-    border-bottom: none;
-    border-left: none;
-    border-right: none;
-    border-top: $border-navy-thick;
-    border-bottom-left-radius: 0;
-    border-bottom-right-radius: 0;
-    box-shadow: 0 -4px 0 $color-deep-navy;
     margin-bottom: 0;
     animation: sheetSlideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
@@ -81,13 +70,7 @@
 }
 
 .modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px $spacing-lg;
-  border-bottom: $border-navy;
-  background-color: $color-canvas;
-  gap: $spacing-sm;
+  @include dialog-header;
 
   &__meta {
     display: flex;
@@ -103,53 +86,17 @@
 }
 
 .modal-title {
-  font-family: $font-family-heading;
-  font-size: $font-size-18;
-  font-weight: $font-weight-extrabold;
-  color: $color-deep-navy;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  margin: 0;
+  @include dialog-title;
 }
 
 .modal-subtitle {
   font-size: $font-size-12;
-  color: rgba(37, 41, 67, 0.7);
+  color: $color-ink-muted;
   margin-top: 2px;
 }
 
 .modal-close-btn {
-  width: 32px;
-  height: 32px;
-  border: $border-navy;
-  border-radius: $radius-6;
-  background-color: $color-white;
-  color: $color-deep-navy;
-  font-size: 20px;
-  font-weight: 800;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  box-shadow: $shadow-xs;
-  transition: transform $transition-fast, box-shadow $transition-fast;
-
-  &:hover {
-    background-color: $color-error-red;
-    color: $color-white;
-    transform: translate(-1px, -1px);
-    box-shadow: 2px 2px 0 $color-deep-navy;
-  }
-
-  &:active {
-    transform: translate(1px, 1px);
-    box-shadow: none;
-  }
-
-  &:focus-visible {
-    @include focus-ring;
-  }
+  @include dialog-close;
 }
 
 .modal-body {
@@ -176,7 +123,7 @@
 .bottom-sheet-drag-handle {
   width: 44px;
   height: 6px;
-  background-color: $color-deep-navy;
+  background-color: $color-inverse;
   border-radius: $radius-pill;
   margin: 10px auto 4px auto;
 }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Input } from '../../../components/common/Input.jsx';
+import { DateField } from '../../../components/common/DatePicker.jsx';
 import { Select } from '../../../components/common/Select.jsx';
 import { useSpendwiseAction } from '../hooks/useSpendwise.js';
 import { spendwiseApi } from '../services/spendwise.api.js';
@@ -156,15 +156,16 @@ export function ConfirmSalaryModal({ monthlyAmount, currentCycle, cycle = null, 
     >
       {(errors) => (
         <>
-          <Input
+          <DateField
             label="Date received"
-            name="receivedDate"
-            type="date"
+            min="2000-01-01"
             max={today}
             required
+            isClearable={false}
+            isInline
             value={date}
-            onChange={(event) => {
-              setDate(event.target.value);
+            onChange={(next) => {
+              setDate(next);
               setCloseWarning(null);
               setIsSeparate(false);
             }}
@@ -186,7 +187,7 @@ export function ConfirmSalaryModal({ monthlyAmount, currentCycle, cycle = null, 
               <div className="alert__content">
                 <p>{closeWarning}. Is this a different salary payment?</p>
                 <label className="spend-check">
-                  <input type="checkbox" checked={isSeparate} onChange={(event) => setIsSeparate(event.target.checked)} />
+                  <input type="checkbox" className="checkbox" checked={isSeparate} onChange={(event) => setIsSeparate(event.target.checked)} />
                   Yes, record it as a separate salary
                 </label>
               </div>

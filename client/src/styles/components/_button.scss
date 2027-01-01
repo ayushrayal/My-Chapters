@@ -30,7 +30,7 @@
 
   &:hover:not(:disabled) {
     transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 $color-deep-navy;
+    box-shadow: 5px 5px 0 $color-shadow;
   }
 
   &:active:not(:disabled) {
@@ -45,7 +45,7 @@
   // 1. Primary Blue Variant: Flat #3A4EFB with white text
   &--primary {
     background-color: $color-primary-blue;
-    color: $color-white;
+    color: $color-on-fill;
 
     &:hover:not(:disabled) {
       background-color: $color-primary-blue;
@@ -55,8 +55,8 @@
   // 2. Secondary Variant: Flat White with Deep Navy text
   &--secondary,
   &--outline {
-    background-color: $color-white;
-    color: $color-deep-navy;
+    background-color: $color-surface;
+    color: $color-ink;
 
     &:hover:not(:disabled) {
       background-color: $color-canvas;
@@ -66,12 +66,12 @@
   // 3. Ghost / Dashed Variant
   &--ghost {
     background-color: transparent;
-    color: $color-deep-navy;
+    color: $color-ink;
     border-style: dashed;
     box-shadow: none;
 
     &:hover:not(:disabled) {
-      background-color: $color-subtle-border;
+      background-color: $color-fill;
       box-shadow: $shadow-xs;
       transform: translate(-1px, -1px);
     }
@@ -86,17 +86,18 @@
   &--lime,
   &--accent {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
 
     &:hover:not(:disabled) {
       background-color: $color-accent-lime;
+      @include on-accent;
     }
   }
 
   // 5. Danger / Error Variant: Error Red with white text
   &--danger {
     background-color: $color-error-red;
-    color: $color-white;
+    color: $color-on-fill;
 
     &:hover:not(:disabled) {
       background-color: $color-error-red;
@@ -106,7 +107,7 @@
   // 6. Success Variant: Fresh Green with white text
   &--success {
     background-color: $color-fresh-green;
-    color: $color-white;
+    color: $color-on-fill;
 
     &:hover:not(:disabled) {
       background-color: $color-fresh-green;
@@ -124,7 +125,7 @@
 
     &:hover:not(:disabled) {
       transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0 #{$color-deep-navy};
+      box-shadow: 3px 3px 0 $color-shadow;
     }
 
     &:active:not(:disabled) {
@@ -149,7 +150,7 @@
 
     &:hover:not(:disabled) {
       transform: translate(-2px, -2px);
-      box-shadow: 6px 6px 0 #{$color-deep-navy};
+      box-shadow: 6px 6px 0 $color-shadow;
     }
   }
 
@@ -166,8 +167,8 @@
   &:disabled,
   &--disabled {
     cursor: not-allowed;
-    background-color: $color-subtle-border !important;
-    color: rgba(37, 41, 67, 0.4) !important;
+    background-color: $color-fill !important;
+    color: $color-ink-disabled !important;
     border-style: dashed !important;
     box-shadow: none !important;
     transform: none !important;
@@ -205,8 +206,8 @@
   min-height: 44px;
   border-radius: $radius-10;
   border: $border-navy;
-  background-color: $color-white;
-  color: $color-deep-navy;
+  background-color: $color-surface;
+  color: $color-ink;
   box-shadow: $shadow-xs;
   cursor: pointer;
   transition: transform $transition-fast, box-shadow $transition-fast, background-color $transition-fast;
@@ -215,7 +216,7 @@
   &:hover:not(:disabled) {
     background-color: $color-canvas;
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 #{$color-deep-navy};
+    box-shadow: 3px 3px 0 $color-shadow;
   }
 
   &:active:not(:disabled) {
@@ -244,22 +245,22 @@
 
   &--primary {
     background-color: $color-primary-blue;
-    color: $color-white;
+    color: $color-on-fill;
     &:hover:not(:disabled) {
       background-color: $color-secondary-blue;
-      color: $color-deep-navy;
+      @include on-accent;
     }
   }
 
   &--accent,
   &--lime {
     background-color: $color-accent-lime;
-    color: $color-deep-navy;
+    @include on-accent;
   }
 
   &--destructive {
     background-color: $color-error-red;
-    color: $color-white;
+    color: $color-on-fill;
   }
 }
 

@@ -12,26 +12,47 @@ My Chapters employs a **Neo-Brutalist** product design language:
 
 ---
 
-## 2. Strict Brand Color Palette
+## 2. Colours and the Two Themes
 
-No colors outside this official brand palette are permitted anywhere in the application:
+Every colour is a **token with a role**, defined once per theme in `client/src/styles/tokens.css`. SCSS uses it
+through the variables in `styles/abstracts/_variables.scss` (`$color-ink`, `$color-surface`, ...), JSX through
+`var(--color-...)`. Never write a hex or rgba value in a component. Dark is designed on its own; it is not the light
+theme inverted.
 
-| Token Name | Hex Code | Role & Usage Rules |
-| :--- | :--- | :--- |
-| **White** | `#FFFFFF` | Primary card surfaces, clean backgrounds, input fields, modals. |
-| **Canvas** | `#F5F7FB` | Main page background with subtle 6% Deep Navy dot-grid pattern (`20px 20px`). |
-| **Primary Blue** | `#3A4EFB` | Primary call-to-actions, hero cards, prominent links (Text: `#FFFFFF`). Flat fill only. |
-| **Secondary Blue** | `#33A4FA` | Secondary elements, info states, planned/pending markers (Text: `#252943`). |
-| **Fresh Green** | `#168B68` | Success states, completed tasks, purchased items, finished workouts (Text: `#FFFFFF`). |
-| **Deep Navy** | `#252943` | All borders/outlines, primary text, icons, and hard shadows. The anchoring ink of the app. |
-| **Subtle Border** | `#DEE0ED` | Subtle dividers, disabled background fills, empty track backgrounds. |
-| **Accent Lime** | `#E3FF3B` | Highlighting stickers, active segmented tabs, "Today" markers. **ALWAYS `#252943` Deep Navy text** (WCAG AA). Never use Lime as text color on white. |
-| **Error Red** | `#DC2626` | Destructive actions, validation errors, rest day markers (Text: `#FFFFFF`). |
-| **Muted Text** | `rgba(37, 41, 67, 0.70)` | Secondary labels, descriptions, timestamps, counters. |
+| Role | Light | Dark | Used for |
+| :--- | :--- | :--- | :--- |
+| **Page** | `#F5F7FB` | `#101218` | The page behind everything, with the dot grid |
+| **Surface** | `#FFFFFF` | `#222738` | Cards, inputs, dialogs, menus |
+| **Canvas** | `#F5F7FB` | `#191D29` | Panels inside a card, headers, field icons |
+| **Fill** | `#DEE0ED` | `#343B50` | Empty tracks, disabled fills |
+| **Ink** | `#252943` | `#F5F7FB` | Text and icons (with muted, subtle and disabled steps) |
+| **Outline** | `#252943` | `#6B7694` | Borders of every component |
+| **Shadow** | `#252943` | `#41495D` | Hard offset shadows |
+| **Primary** | `#3A4EFB` | `#7C8CFF` | Main actions, links, progress |
+| **Secondary** | `#33A4FA` | `#55B8FF` | Planned, pending and info states |
+| **Success** | `#168B68` | `#38B987` | Done, purchased, avoided |
+| **Danger** | `#DC2626` | `#FF6262` | Errors, deleting, over budget |
+| **Hero** | `#3A4EFB` | `#3344C4` | Large blue cards, always with white text |
+| **Accent Lime** | `#E3FF3B` | `#E3FF3B` | Selected, today, highlights. Always navy text |
+
+Text on a coloured area:
+- Lime and Secondary Blue: add `@include on-accent` (or the class `on-accent` in JSX). It turns all text inside navy.
+- Primary, Success and Danger: `$color-on-fill` (white in Light, near black in Dark).
+- Large blue areas: `@include hero-fill`.
+
+The theme is the `data-theme` attribute of `<html>`:
+- `client/public/theme-init.js` sets it before the first paint. It is a file because the production CSP blocks inline scripts.
+- `client/src/lib/theme.js` changes it (`useTheme`, `setTheme`) and remembers it in this browser under `mc-theme`.
+- The switch is in Profile, under Appearance.
+
+The drawn MemoSpace galleries (Curved, Orbit, 3D World, Memory Book) are artwork and look the same in both themes. They
+use the fixed `$palette-*` values, and so do the icons on top of them.
 
 ---
 
 ## 3. Borders, Shadows & Radii
+
+The values below are those of Light. In code use `$border-navy`, `$shadow-md` and so on, which follow the theme.
 
 ### Borders
 - **Standard**: `2px solid #252943` on all cards, inputs, buttons, and chips.
@@ -85,6 +106,18 @@ High-contrast marquee ticker strip:
 
 ---
 
+### Form controls
+No browser-drawn controls. Use these from `components/common`:
+- `DateField`, `TimeField` (`DatePicker.jsx`): the one calendar of the app, with `min`, `max` and keyboard support.
+- `Select` and `SelectBox` (`Select.jsx`): dropdowns. `onChange` gets `{ target: { name, value } }`, like a native select.
+- Checkboxes, radios, ranges, number fields and textareas are styled globally in `styles/components/_input.scss`.
+- A plain `title` attribute is shown as an app tooltip (`Tooltip.jsx`).
+
+### Dialogs
+Every dialog, sheet and confirmation is built on the mixins `dialog-frame`, `dialog-header`, `dialog-title` and `dialog-close`.
+
+---
+
 ## 6. Do's and Don'ts
 
 ### DO:
@@ -98,5 +131,5 @@ High-contrast marquee ticker strip:
 1. **NO GRADIENTS**: Never use CSS linear gradients for backgrounds or text.
 2. **NO BLUR**: Never use `backdrop-filter: blur(...)` or `filter: blur(...)`.
 3. **NO SOFT SHADOWS**: Never use diffuse box-shadows like `rgba(0,0,0,0.1) 0 4px 16px`.
-4. **NO OFF-PALETTE COLORS**: Do not introduce purple, coral, pink, yellow, or teal.
+4. **NO OFF-PALETTE COLORS**: Do not introduce purple, coral, pink, yellow, or teal, and check every new component in both themes.
 5. **NO 1px BORDERS**: Borders must be 2px (or 3px for hero/modals).
